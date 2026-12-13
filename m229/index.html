@@ -9379,7 +9379,7 @@ async function buildDeck(mon) {
   return {
     mon, sun, pMon, pSun, wkNo: L.fiscalWeek(mon), prevWkNo: L.fiscalWeek(pMon),
     store: st, target: st.target, tgPct, est, ideal, lob, monthLabel: BULAN_PJ[Number(ym.slice(5, 7)) - 1] + ' ' + ym.slice(0, 4),
-    cats: weekly.cats, wk, cur, prev, kendala, preparedBy: (ME && ME.name) || ''
+    cats: weekly.cats, wk, cur, prev, kendala, preparedBy: (window.STORE ? (window.STORE.code + ' Digimap ' + (window.STORE.full || window.STORE.name)) : 'Digimap')
   };
 }
 
@@ -9416,7 +9416,7 @@ function slidesHtml(d) {
     <div class="sl-cover-kicker">Weekly Review</div>
     <div class="sl-cover-wk">W${d.wkNo}</div>
     <div class="sl-cover-range">${rangeTxt(d.mon, d.sun)} · Senin–Minggu</div>
-    <div class="sl-cover-by">${d.preparedBy ? 'Disiapkan oleh ' + esc(d.preparedBy) : ''}</div>
+    <div class="sl-cover-by">${esc(d.preparedBy || '')}</div>
   </div>`);
 
   const ach = d.target ? st.totalSales / d.target * 100 : 0;
@@ -9588,7 +9588,7 @@ function buildPptx(d) {
   s.addText('WEEKLY REVIEW', { x: 0.8, y: 2.0, w: 11, h: 0.5, fontSize: 18, bold: true, color: 'D6E6FB', charSpacing: 2, fontFace: FONT });
   s.addText('W' + d.wkNo, { x: 0.8, y: 2.5, w: 11, h: 1.6, fontSize: 96, bold: true, color: C.white, fontFace: FONT });
   s.addText(rangeTxt(d.mon, d.sun) + ' · Senin–Minggu', { x: 0.8, y: 4.2, w: 11, h: 0.5, fontSize: 22, color: C.white, fontFace: FONT });
-  if (d.preparedBy) s.addText('Disiapkan oleh ' + d.preparedBy, { x: 0.8, y: 6.4, w: 11, h: 0.4, fontSize: 13, color: 'D6E6FB', fontFace: FONT });
+  if (d.preparedBy) s.addText(d.preparedBy, { x: 0.8, y: 6.4, w: 11, h: 0.4, fontSize: 13, color: 'D6E6FB', fontFace: FONT });
 
   // 2 MTD
   const st = d.store, gap = st.totalSales - d.ideal, ach = d.target ? st.totalSales / d.target * 100 : 0;
