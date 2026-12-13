@@ -2572,7 +2572,7 @@ window.DigimapLogic = (function () {
   <!-- TAB STOK (SOH) -->
   <div id="tab-soh" class="tab-content">
     <div class="dropdown-container" style="margin-bottom: 10px;">
-      <input type="text" id="searchInput" class="search-box" placeholder="Cari nama barang..." onkeyup="renderSOH()">
+      <input type="text" id="searchInput" name="soh-search" autocomplete="off" class="search-box" placeholder="Cari nama barang..." onkeyup="renderSOH()" oninput="renderSOH()">
       <input type="hidden" id="catSelect" value="Semua">
     </div>
     <div class="chip-row" id="sohFilterChips">
@@ -9284,6 +9284,20 @@ function openTeamOrder() {
   }
   window.__podiumRefresh = force => { loadBios(!!force).then(paintPhotos); };
   render();
+})();
+
+// Cegah browser "mengembalikan" isi kolom (mis. angka target) ke kolom pencarian stok saat halaman dibuka ulang
+(function noFormRestore() {
+  const fix = () => {
+    document.querySelectorAll('input:not([type=password]):not([type=email]):not([type=hidden]), textarea').forEach(el => {
+      if (el.closest('#fbLoginOverlay, .fb-login-overlay')) return;
+      el.setAttribute('autocomplete', 'off');
+    });
+    const s = document.getElementById('searchInput');
+    if (s && s.value && !s.matches(':focus')) { s.value = ''; if (window.renderSOH) try { window.renderSOH(); } catch (e) {} }
+  };
+  fix();
+  window.addEventListener('pageshow', fix);
 })();
 
 
