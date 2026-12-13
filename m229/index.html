@@ -2222,6 +2222,9 @@ window.DigimapLogic = (function () {
     .tgh-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0 4px; }
     :root { --bg-main:#FFFFFF; --border:#EBEBEB; }
     html, body, .fb-login-overlay { background-color:#FFFFFF; }
+    .fb-revoked-title { margin:14px 0 6px; font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em; }
+    .fb-revoked-row { opacity:.75; }
+    .fb-revoked-row .fb-restore { padding:6px 12px; font-size:12px; }
     .tg-panel { background:#F2F2F2; border-radius:22px; padding:14px 12px 12px; margin:0 -4px 16px; }
     .tg-panel > .section-title, .tg-panel > .daily-header-row { margin:0 4px 10px !important; padding:0 !important; }
     .tg-panel > .app-head { margin:0 4px 12px; padding:0; }
@@ -7586,7 +7589,10 @@ async function saveBonusForm() {
 async function refreshUserList() {
   if (isDemo()) { $('fbUserList').innerHTML = '<div class="fb-demo-note">Daftar akun disembunyikan dalam mode demo.</div>'; return; }
   try {
-    const [list, bios] = await Promise.all([listCollection('users'), listCollection('biodata')]);
+    const [all, bios] = await Promise.all([listCollection('users'), listCollection('biodata')]);
+    const list = all.filter(u => !String(u.id).startsWith('_'));
+    const revokedDoc = all.find(u => u.id === REVOKED_ID);
+    const revoked = revokedDoc ? Object.entries(revokedDoc.list || {}) : [];
     const bioOpts = (sel) => '<option value="">Biodata: belum dipilih</option>' + bios.map(b => `<option value="${esc(b.id)}" ${b.id === sel ? 'selected' : ''}>Biodata: ${esc(b.name)}</option>`).join('');
     $('fbUserList').innerHTML = list.length ? list.map(u => {
       const auto = findBioFor(bios, u.bioId, u.name);
@@ -7600,6 +7606,17 @@ async function refreshUserList() {
       <select class="fb-bio-link" data-uid="${esc(u.id)}">${bioOpts(auto ? auto.id : '')}</select></div>`;
     }).join('')
       : '<div style="color:var(--text-muted);font-size:12px;">Belum ada akun.</div>';
+    if (revoked.length) {
+      $('fbUserList').insertAdjacentHTML('beforeend', `<div class="fb-revoked-title">Akses dicabut</div>` + revoked.map(([uid, r]) => `
+        <div class="fb-user-row fb-revoked-row"><div class="fb-user-main"><div><b>${esc(r.name || '-')}</b><small>${esc(r.username || '')} · dicabut</small></div>
+        <button type="button" class="btn-outline fb-restore" data-uid="${esc(uid)}">Pulihkan</button></div></div>`).join(''));
+      $('fbUserList').querySelectorAll('button.fb-restore').forEach(b => b.addEventListener('click', async () => {
+        b.disabled = true;
+        try { const r = await restoreRevoked(b.dataset.uid); setStatus('fbUsStatus', true, 'Akses ' + (r.username || '') + ' dipulihkan. Password-nya tetap yang lama.'); }
+        catch (e) { setStatus('fbUsStatus', false, 'Gagal memulihkan: ' + e.message); b.disabled = false; }
+        refreshUserList();
+      }));
+    }
     $('fbUserList').querySelectorAll('select.fb-bio-link').forEach(sel => sel.addEventListener('change', async () => {
       try {
         await setDoc(doc(db, 'users', sel.dataset.uid), { bioId: sel.value }, { merge: true });
@@ -7609,12 +7626,34 @@ async function refreshUserList() {
     }));
     $('fbUserList').querySelectorAll('button[data-uid]').forEach(b => b.addEventListener('click', async () => {
       if (!confirm('Cabut akses akun ini? Akun tidak bisa membuka portal lagi.')) return;
-      await deleteDoc(doc(db, 'users', b.dataset.uid));
+      try {
+        const uid = b.dataset.uid;
+        const snap = await getDoc(doc(db, 'users', uid));
+        if (snap.exists()) await setDoc(doc(db, 'users', REVOKED_ID), { list: { [uid]: { ...snap.data(), revokedAt: Date.now() } } }, { merge: true });
+        await deleteDoc(doc(db, 'users', uid));
+      } catch (e) { setStatus('fbUsStatus', false, 'Gagal mencabut: ' + e.message); }
       refreshUserList();
     }));
     const names = await knownStaffNames((await getMeta()).activeYm);
     $('fbUsNameList').innerHTML = Object.values(names).map(n => `<option value="${esc(n)}">`).join('');
   } catch (e) { $('fbUserList').textContent = 'Gagal memuat akun: ' + e.message; }
+}
+
+// Akun yang dicabut disimpan di users/_revoked (hanya admin yang bisa baca), supaya username-nya bisa dipulihkan
+const REVOKED_ID = '_revoked';
+async function getRevokedMap() {
+  const s = await getDoc(doc(db, 'users', REVOKED_ID));
+  return (s.exists() && s.data().list) || {};
+}
+async function restoreRevoked(uid, patch) {
+  const map = await getRevokedMap();
+  const r = map[uid];
+  if (!r) throw new Error('Data akun lama tidak ditemukan');
+  const { revokedAt, ...rest } = r;
+  await setDoc(doc(db, 'users', uid), { ...rest, ...(patch || {}), restoredAt: tsNow() });
+  delete map[uid];
+  await setDoc(doc(db, 'users', REVOKED_ID), { list: map });
+  return { ...rest, ...(patch || {}) };
 }
 
 async function createUserAccount() {
@@ -7638,7 +7677,36 @@ async function createUserAccount() {
     refreshUserList();
   } catch (e) {
     const c = e && e.code || '';
-    setStatus('fbUsStatus', false, c.indexOf('email-already-in-use') !== -1 ? 'Username sudah dipakai.' : ('Gagal: ' + (e.message || c)));
+    if (c.indexOf('email-already-in-use') !== -1) {
+      try {
+        const active = (await listCollection('users')).find(u => !String(u.id).startsWith('_') && u.username === username);
+        if (active) { setStatus('fbUsStatus', false, 'Username ' + username + ' masih aktif dipakai ' + (active.name || '') + '.'); return; }
+        const patch = { name, staffKey: L.staffKey(name), username, role };
+        // 1) username ini pernah dicabut lewat portal: pulihkan
+        const map = await getRevokedMap();
+        const uid = Object.keys(map).find(k => map[k].username === username);
+        if (uid) {
+          await restoreRevoked(uid, patch);
+          setStatus('fbUsStatus', true, 'Username ' + username + ' pernah dicabut, sekarang dipulihkan untuk ' + name + '. Password-nya tetap password lama (password baru tidak bisa dipasang dari portal).');
+          $('fbUsName').value = ''; $('fbUsUser').value = ''; $('fbUsPass').value = '';
+          refreshUserList(); return;
+        }
+        // 2) dicabut sebelum fitur ini ada: coba masuk dengan password yang diisi
+        try {
+          const sec2 = initializeApp(FIREBASE_CONFIG, 'relink-' + Date.now());
+          const a2 = initializeAuth(sec2, { persistence: inMemoryPersistence });
+          const cr = await signInWithEmailAndPassword(a2, usernameToEmail(username), pass);
+          await setDoc(doc(db, 'users', cr.user.uid), { ...patch, createdAt: tsNow() });
+          await signOut(a2); deleteApp(sec2).catch(() => {});
+          setStatus('fbUsStatus', true, 'Akun ' + username + ' diaktifkan lagi dengan password tersebut.');
+          $('fbUsName').value = ''; $('fbUsUser').value = ''; $('fbUsPass').value = '';
+          refreshUserList(); return;
+        } catch (e2) { /* password beda */ }
+        setStatus('fbUsStatus', false, 'Username ' + username + ' pernah dipakai dan dicabut sebelumnya. Isi password lamanya untuk mengaktifkan lagi, atau hapus akunnya di Firebase Console → Authentication lalu buat ulang.');
+      } catch (e3) { setStatus('fbUsStatus', false, 'Gagal: ' + (e3.message || e3)); }
+      return;
+    }
+    setStatus('fbUsStatus', false, 'Gagal: ' + (e.message || c));
   } finally {
     btn.disabled = false;
     if (sec) deleteApp(sec).catch(() => {});
@@ -9251,7 +9319,7 @@ function openTeamOrder() {
   let userLinks = null;
   function loadUserLinks() {
     if (userLinks || !ME || ME.role !== 'admin') return Promise.resolve(userLinks || {});
-    return listCollection('users').then(us => { userLinks = {}; (us || []).forEach(u => { if (u.bioId) userLinks[u.staffKey || L.staffKey(u.name)] = u.bioId; }); return userLinks; }).catch(() => ({}));
+    return listCollection('users').then(us => { userLinks = {}; (us || []).forEach(u => { if (u.bioId && !String(u.id).startsWith('_')) userLinks[u.staffKey || L.staffKey(u.name)] = u.bioId; }); return userLinks; }).catch(() => ({}));
   }
   const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); return d[a.length][b.length]; };
   const toks = s => L.staffKey(s).replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(w => w.length >= 3);
