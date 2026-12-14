@@ -473,10 +473,7 @@ window.DigimapLogic = (function () {
     var daysToSat = (5 - dow + 7) % 7;
     var end = isoAdd(iso, daysToSat);
     var start = isoAdd(end, -6);
-    var mStart = iso.slice(0, 8) + '01';
-    var mEnd = isoFromDate(new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)), 0));
-    if (start < mStart) start = mStart;
-    if (end > mEnd) end = mEnd;
+    // minggu penuh Minggu–Sabtu, boleh menyeberang bulan (sesuai minggu fiskal)
     return { start: start, end: end };
   }
   // Minggu fiskal (kalender Apple): tahun fiskal mulai hari Minggu setelah Sabtu terakhir
