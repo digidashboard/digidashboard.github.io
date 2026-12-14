@@ -2239,6 +2239,70 @@ window.DigimapLogic = (function () {
     .tg-panel > .section-title { margin:0 4px 10px !important; padding:0 !important; }
     .tg-panel > .card, .tg-panel > .pf-hero, .tg-panel > .pf-menu { margin-left:0; margin-right:0; }
     #pfWeek.tg-panel:empty { display:none; }
+    .ak-card h2 { text-align:left !important; margin:0 0 2px; }
+    .ak-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:12px; }
+    .ak-head .fb-sub { text-align:left; margin:0; }
+    .ak-chip { flex-shrink:0; font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; border:1px solid var(--border); color:var(--text-muted); background:#fff; }
+    .ak-list { border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+    .ak-row { border-bottom:1px solid var(--border); }
+    .ak-list .ak-row:last-child { border-bottom:0; }
+    .ak-main { display:flex; align-items:center; gap:10px; padding:11px 12px; }
+    .ak-av { position:relative; width:40px; height:40px; border-radius:50%; flex-shrink:0; overflow:hidden; display:flex; align-items:center; justify-content:center; background:#EEF0F3; color:#475569; font-weight:700; font-size:13px; }
+    .ak-av img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .ak-txt { flex:1; min-width:0; }
+    .ak-nm { font-size:14px; font-weight:600; color:var(--text-main); display:flex; align-items:center; gap:6px; min-width:0; }
+    .ak-n { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+    .ak-role { flex-shrink:0; }
+    .ak-role { display:inline-block; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:999px; background:#F1F1F1; color:#4B5563; }
+    .ak-role.adm { background:#EAF2FD; color:#1D5FBF; }
+    .ak-meta { font-size:12px; color:var(--text-muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .ak-warn { color:#B45309; font-weight:600; }
+    .ak-more { all:unset; cursor:pointer; width:32px; height:32px; border-radius:50%; text-align:center; line-height:32px; font-size:18px; color:#9CA3AF; flex-shrink:0; }
+    .ak-more:active, .ak-row.open .ak-more { background:#F1F1F1; color:var(--text-main); }
+    .ak-detail { display:none; padding:0 12px 12px 62px; }
+    .ak-row.open .ak-detail { display:block; }
+    .ak-detail label { margin-top:0 !important; font-size:12px; }
+    .ak-revoke { all:unset; cursor:pointer; display:block; margin-top:10px; padding:9px 12px; border-radius:10px; background:#FDECEC; color:#DC2626; font-weight:600; font-size:13px; text-align:center; }
+    .ak-empty { padding:16px; text-align:center; color:var(--text-muted); font-size:13px; }
+    .ak-rev { margin-top:12px; }
+    .ak-rev summary { cursor:pointer; font-size:12.5px; font-weight:600; color:var(--text-muted); padding:6px 4px; list-style:none; display:flex; justify-content:space-between; }
+    .ak-rev summary::-webkit-details-marker { display:none; }
+    .ak-rev summary::after { content:'▾'; }
+    .ak-rev[open] summary::after { content:'▴'; }
+    .ak-rev .ak-row { opacity:.8; border:1px solid var(--border); border-radius:14px; margin-top:6px; }
+    .ak-rev .fb-restore { padding:6px 12px; font-size:12px; width:auto; margin:0; }
+    .ak-add { all:unset; box-sizing:border-box; cursor:pointer; width:100%; margin-top:14px; padding:12px; border-radius:14px; background:#1F2937; color:#fff; font-weight:600; font-size:14px; display:flex; align-items:center; justify-content:center; gap:8px; }
+    .ak-add svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .ak-sheet-bg { position:fixed; inset:0; z-index:9000; background:rgba(15,23,42,.45); display:flex; align-items:flex-end; justify-content:center; opacity:0; pointer-events:none; transition:opacity .2s; }
+    .ak-sheet-bg.open { opacity:1; pointer-events:auto; }
+    .ak-sheet { width:100%; max-width:520px; max-height:92vh; overflow-y:auto; background:#fff; border-radius:22px 22px 0 0; padding:10px 18px calc(18px + env(safe-area-inset-bottom)); transform:translateY(100%); transition:transform .25s cubic-bezier(.2,.8,.2,1); }
+    .ak-sheet-bg.open .ak-sheet { transform:none; }
+    @media (min-width:700px) { .ak-sheet-bg { align-items:center; } .ak-sheet { border-radius:22px; } }
+    .ak-grip { width:40px; height:4px; border-radius:4px; background:#D4D4D4; margin:0 auto 10px; }
+    .ak-sheet-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; font-size:17px; }
+    .ak-x { all:unset; cursor:pointer; width:32px; height:32px; border-radius:50%; background:#F1F1F1; text-align:center; line-height:30px; font-size:20px; color:#6B7280; }
+    .ak-field { position:relative; display:flex; align-items:center; gap:6px; }
+    .ak-field input, .ak-field select { flex:1; margin-bottom:0 !important; }
+    .ak-field + label, .ak-seg + select + label { margin-top:12px !important; }
+    .ak-note { position:absolute; right:12px; font-size:11px; font-weight:700; pointer-events:none; color:var(--text-muted); background:var(--surface-2); padding-left:6px; }
+    .ak-field:has(.ak-ico) .ak-note, .ak-field select + .ak-note { right:30px; }
+    .ak-note.ok { color:#15803D; } .ak-note.bad { color:#DC2626; } .ak-note.warn { color:#B45309; }
+    .ak-ico { all:unset; cursor:pointer; flex-shrink:0; width:40px; height:40px; border-radius:10px; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; color:#6B7280; }
+    .ak-ico svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .ak-ico.copied { background:#DCF5E3; color:#15803D; border-color:#DCF5E3; }
+    .ak-seg { display:grid; grid-template-columns:repeat(3,1fr); background:#F1F1F1; border-radius:12px; padding:3px; }
+    .ak-seg button { all:unset; cursor:pointer; text-align:center; padding:8px; border-radius:10px; font-size:13px; color:#6B7280; }
+    .ak-seg button.on { background:#fff; color:var(--text-main); font-weight:700; box-shadow:0 1px 2px rgba(0,0,0,.06); }
+    #akForm .btn-primary { margin-top:16px; }
+    #akDone { text-align:center; padding:8px 0 4px; }
+    .ak-done-ic { width:48px; height:48px; border-radius:50%; background:#DCF5E3; color:#15803D; font-size:24px; font-weight:800; line-height:48px; margin:6px auto 10px; }
+    .ak-done-t { font-size:16px; font-weight:700; }
+    .ak-done-s { font-size:13px; color:var(--text-muted); margin:4px 0 14px; }
+    .ak-done-b { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .ak-done-b .btn-outline { margin:0; }
+    .ak-done-b .btn-outline.copied { background:#DCF5E3; color:#15803D; }
+    .ak-wa { display:flex; align-items:center; justify-content:center; border-radius:12px; background:#DCF5E3; color:#157F3B; font-weight:700; text-decoration:none; font-size:14px; padding:10px; }
+    .ak-link { all:unset; cursor:pointer; display:block; margin:14px auto 0; font-size:13px; font-weight:600; color:var(--primary); }
     .tg-panel { background:#F2F2F2; border-radius:22px; padding:14px 12px 12px; margin:0 -4px 16px; }
     .tg-panel > .section-title, .tg-panel > .daily-header-row { margin:0 4px 10px !important; padding:0 !important; }
     .tg-panel > .app-head { margin:0 4px 12px; padding:0; }
@@ -7526,21 +7590,35 @@ function buildAdminPanel() {
       <div class="fb-status" id="fbBnStatus"></div>
     </div></div>
 
-    <div id="admin-sub-akun" class="admin-sub" style="display:none;"><div class="card">
-      <h2>Akun Pengguna</h2>
-      <p class="fb-sub">Setiap staf login dengan username dan password. Nama staf harus sama persis dengan nama di file SPW supaya slip gajinya cocok.</p>
-      <div id="fbUserList" class="fb-user-list">Memuat...</div>
-      <label>Nama Staf</label>
-      <input type="text" id="fbUsName" list="fbUsNameList" placeholder="Nama sesuai SPW">
-      <datalist id="fbUsNameList"></datalist>
-      <div class="fb-grid2">
-        <div><label>Username</label><input type="text" id="fbUsUser" placeholder="mis. sigit" autocapitalize="off"></div>
-        <div><label>Password Awal</label><input type="text" id="fbUsPass" placeholder="min 6 karakter"></div>
+    <div id="admin-sub-akun" class="admin-sub" style="display:none;"><div class="card ak-card">
+      <div class="ak-head"><div><h2>Akun Pengguna</h2><p class="fb-sub">Staf login dengan username dan password.</p></div><span class="ak-chip" id="akCount">-</span></div>
+      <div id="fbUserList" class="ak-list">Memuat...</div>
+      <div id="akRevoked"></div>
+      <button type="button" class="ak-add" id="akAddBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>Tambah akun</button>
+      <div class="fb-status" id="akListStatus"></div>
+    </div></div>
+    <div class="ak-sheet-bg fb-admin" id="akSheet"><div class="ak-sheet" role="dialog" aria-label="Tambah akun">
+      <div class="ak-grip"></div>
+      <div class="ak-sheet-head"><b>Tambah akun</b><button type="button" class="ak-x" id="akClose" aria-label="Tutup">×</button></div>
+      <div id="akForm">
+        <label>Nama staf (dari SPW)</label>
+        <input type="text" id="fbUsName" list="fbUsNameList" placeholder="Ketik atau pilih nama" autocomplete="off">
+        <datalist id="fbUsNameList"></datalist>
+        <label>Username</label>
+        <div class="ak-field"><input type="text" id="fbUsUser" placeholder="mis. atha" autocapitalize="off" autocomplete="off"><span id="akUserNote" class="ak-note"></span></div>
+        <label>Password awal</label>
+        <div class="ak-field"><input type="text" id="fbUsPass" placeholder="min 6 karakter" autocomplete="off">
+          <button type="button" class="ak-ico" id="akGen" title="Buat password acak" aria-label="Buat password acak"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+          <button type="button" class="ak-ico" id="akCopyPass" title="Salin" aria-label="Salin password"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
+        <label>Peran</label>
+        <div class="ak-seg" id="akRoleSeg"><button type="button" data-r="staff" class="on">Staf</button><button type="button" data-r="admin">Admin</button><button type="button" data-r="demo">Demo</button></div>
+        <select id="fbUsRole" style="display:none"><option value="staff">Staf</option><option value="admin">Admin</option><option value="demo">Demo (hanya lihat)</option></select>
+        <label>Tautkan biodata</label>
+        <div class="ak-field"><select id="akBio"><option value="">Belum dipilih</option></select><span id="akBioNote" class="ak-note"></span></div>
+        <button class="btn-primary" id="fbUsCreate">Buat akun</button>
+        <div class="fb-status" id="fbUsStatus"></div>
       </div>
-      <label>Peran</label>
-      <select id="fbUsRole"><option value="staff">Staf</option><option value="admin">Admin</option><option value="demo">Demo (hanya lihat)</option></select>
-      <button class="btn-primary" id="fbUsCreate">Buat Akun</button>
-      <div class="fb-status" id="fbUsStatus"></div>
+      <div id="akDone" style="display:none"></div>
     </div></div>`;
   const slideSub = document.createElement('div');
   slideSub.id = 'admin-sub-slide'; slideSub.className = 'admin-sub'; slideSub.style.display = 'none';
@@ -7554,6 +7632,7 @@ function buildAdminPanel() {
   $('fbBnSave').addEventListener('click', saveBonusForm);
   $('fbBnTunjAdd').addEventListener('click', () => addTunjRow('', 0));
   $('fbUsCreate').addEventListener('click', createUserAccount);
+  akWire();
   wrap.addEventListener('input', e => {
     const t = e.target;
     if (t.matches('input[inputmode="numeric"]')) { const n = num(t.value); t.value = t.value.trim() === '' ? '' : fmt(n); }
@@ -7650,57 +7729,158 @@ async function saveBonusForm() {
   finally { btn.disabled = false; }
 }
 
+let AK = { users: [], bios: [], revoked: {} };
+const akTitle = s => String(s || '').toLowerCase().replace(/(^|[\s'-])\S/g, c => c.toUpperCase());
+const akInit = s => akTitle(s).trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('');
+const akRole = r => r === 'admin' ? 'Admin' : (r === 'demo' ? 'Demo' : 'Staf');
+function akAvatar(name, bio) {
+  return bio && bio.photo ? `<span class="ak-av"><img src="${esc(bio.photo)}" alt=""></span>` : `<span class="ak-av">${esc(akInit(name))}</span>`;
+}
 async function refreshUserList() {
   if (isDemo()) { $('fbUserList').innerHTML = '<div class="fb-demo-note">Daftar akun disembunyikan dalam mode demo.</div>'; return; }
   try {
     const [all, bios] = await Promise.all([listCollection('users'), listCollection('biodata')]);
-    const list = all.filter(u => !String(u.id).startsWith('_'));
+    const list = all.filter(u => !String(u.id).startsWith('_')).sort((a, b) => (a.id === ME.uid ? -1 : b.id === ME.uid ? 1 : 0) || (a.role === 'admin' ? -1 : 0) - (b.role === 'admin' ? -1 : 0) || String(a.name).localeCompare(String(b.name)));
     const revokedDoc = all.find(u => u.id === REVOKED_ID);
-    const revoked = revokedDoc ? Object.entries(revokedDoc.list || {}) : [];
-    const bioOpts = (sel) => '<option value="">Biodata: belum dipilih</option>' + bios.map(b => `<option value="${esc(b.id)}" ${b.id === sel ? 'selected' : ''}>Biodata: ${esc(b.name)}</option>`).join('');
+    AK = { users: list, bios, revoked: (revokedDoc && revokedDoc.list) || {} };
+    $('akCount').textContent = list.length + ' aktif';
+    const bioOpts = (sel) => '<option value="">Belum ditautkan</option>' + bios.map(b => `<option value="${esc(b.id)}" ${b.id === sel ? 'selected' : ''}>${esc(b.name)}</option>`).join('');
     $('fbUserList').innerHTML = list.length ? list.map(u => {
       const auto = findBioFor(bios, u.bioId, u.name);
       if (auto && !u.bioId) {
         setDoc(doc(db, 'users', u.id), { bioId: auto.id }, { merge: true }).catch(() => {});
         if (u.id === ME.uid) ME.bioId = auto.id;
       }
-      return `
-      <div class="fb-user-row fb-user-row-wrap"><div class="fb-user-main"><div><b>${esc(u.name || '-')}</b><small>${esc(u.username || '')} · ${u.role === 'admin' ? 'Admin' : (u.role === 'demo' ? 'Demo' : 'Staf')}</small></div>
-      ${u.id === ME.uid ? '<small style="color:var(--text-muted)">Kamu</small>' : `<button type="button" class="lfl-del" data-uid="${esc(u.id)}">Cabut Akses</button>`}</div>
-      <select class="fb-bio-link" data-uid="${esc(u.id)}">${bioOpts(auto ? auto.id : '')}</select></div>`;
-    }).join('')
-      : '<div style="color:var(--text-muted);font-size:12px;">Belum ada akun.</div>';
-    if (revoked.length) {
-      $('fbUserList').insertAdjacentHTML('beforeend', `<div class="fb-revoked-title">Akses dicabut</div>` + revoked.map(([uid, r]) => `
-        <div class="fb-user-row fb-revoked-row"><div class="fb-user-main"><div><b>${esc(r.name || '-')}</b><small>${esc(r.username || '')} · dicabut</small></div>
-        <button type="button" class="btn-outline fb-restore" data-uid="${esc(uid)}">Pulihkan</button></div></div>`).join(''));
-      $('fbUserList').querySelectorAll('button.fb-restore').forEach(b => b.addEventListener('click', async () => {
-        b.disabled = true;
-        try { const r = await restoreRevoked(b.dataset.uid); setStatus('fbUsStatus', true, 'Akses ' + (r.username || '') + ' dipulihkan. Password-nya tetap yang lama.'); }
-        catch (e) { setStatus('fbUsStatus', false, 'Gagal memulihkan: ' + e.message); b.disabled = false; }
-        refreshUserList();
-      }));
-    }
+      const me = u.id === ME.uid;
+      return `<div class="ak-row" data-uid="${esc(u.id)}">
+        <div class="ak-main">${akAvatar(u.name, auto)}
+          <div class="ak-txt"><div class="ak-nm"><span class="ak-n">${esc(akTitle(u.name) || '-')}</span><span class="ak-role ${u.role === 'admin' ? 'adm' : ''}">${akRole(u.role)}</span></div>
+          <div class="ak-meta">@${esc(u.username || '')}${me ? ' · Kamu' : ''} · ${auto ? 'biodata ✓' : '<span class="ak-warn">biodata belum ditautkan</span>'}</div></div>
+          <button type="button" class="ak-more" aria-label="Pilihan akun">⋮</button></div>
+        <div class="ak-detail"><label>Tautkan biodata</label><select class="fb-bio-link" data-uid="${esc(u.id)}">${bioOpts(auto ? auto.id : '')}</select>
+          ${me ? '' : `<button type="button" class="ak-revoke" data-uid="${esc(u.id)}">Cabut akses</button>`}</div>
+      </div>`;
+    }).join('') : '<div class="ak-empty">Belum ada akun.</div>';
+    $('fbUserList').querySelectorAll('.ak-more').forEach(b => b.addEventListener('click', () => {
+      const row = b.closest('.ak-row'); const open = !row.classList.contains('open');
+      $('fbUserList').querySelectorAll('.ak-row.open').forEach(r => r.classList.remove('open'));
+      row.classList.toggle('open', open);
+    }));
+    const rev = Object.entries(AK.revoked);
+    $('akRevoked').innerHTML = rev.length ? `<details class="ak-rev"><summary>Akses dicabut (${rev.length})</summary>` + rev.map(([uid, r]) => `
+        <div class="ak-row"><div class="ak-main">${akAvatar(r.name, null)}<div class="ak-txt"><div class="ak-nm"><span class="ak-n">${esc(akTitle(r.name) || '-')}</span></div><div class="ak-meta">@${esc(r.username || '')} · dicabut</div></div>
+        <button type="button" class="btn-outline fb-restore" data-uid="${esc(uid)}">Pulihkan</button></div></div>`).join('') + '</details>' : '';
+    $('akRevoked').querySelectorAll('button.fb-restore').forEach(b => b.addEventListener('click', async () => {
+      b.disabled = true;
+      try { const r = await restoreRevoked(b.dataset.uid); setStatus('akListStatus', true, 'Akses ' + (r.username || '') + ' dipulihkan. Password-nya tetap yang lama.'); }
+      catch (e) { setStatus('akListStatus', false, 'Gagal memulihkan: ' + e.message); b.disabled = false; }
+      refreshUserList();
+    }));
     $('fbUserList').querySelectorAll('select.fb-bio-link').forEach(sel => sel.addEventListener('change', async () => {
       try {
         await setDoc(doc(db, 'users', sel.dataset.uid), { bioId: sel.value }, { merge: true });
         if (sel.dataset.uid === ME.uid) { ME.bioId = sel.value; renderProfile(); }
-        setStatus('fbUsStatus', true, 'Biodata akun tersambung.');
-      } catch (e) { setStatus('fbUsStatus', false, 'Gagal menyambungkan: ' + e.message); }
+        setStatus('akListStatus', true, 'Biodata akun tersambung.');
+        refreshUserList();
+      } catch (e) { setStatus('akListStatus', false, 'Gagal menyambungkan: ' + e.message); }
     }));
-    $('fbUserList').querySelectorAll('button[data-uid]').forEach(b => b.addEventListener('click', async () => {
-      if (!confirm('Cabut akses akun ini? Akun tidak bisa membuka portal lagi.')) return;
+    $('fbUserList').querySelectorAll('button.ak-revoke').forEach(b => b.addEventListener('click', async () => {
+      if (!confirm('Cabut akses akun ini? Akun tidak bisa membuka portal lagi, tapi bisa dipulihkan nanti.')) return;
       try {
         const uid = b.dataset.uid;
         const snap = await getDoc(doc(db, 'users', uid));
         if (snap.exists()) await setDoc(doc(db, 'users', REVOKED_ID), { list: { [uid]: { ...snap.data(), revokedAt: Date.now() } } }, { merge: true });
         await deleteDoc(doc(db, 'users', uid));
-      } catch (e) { setStatus('fbUsStatus', false, 'Gagal mencabut: ' + e.message); }
+        setStatus('akListStatus', true, 'Akses dicabut.');
+      } catch (e) { setStatus('akListStatus', false, 'Gagal mencabut: ' + e.message); }
       refreshUserList();
     }));
+    $('akBio').innerHTML = '<option value="">Belum dipilih</option>' + bios.map(b => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');
     const names = await knownStaffNames((await getMeta()).activeYm);
-    $('fbUsNameList').innerHTML = Object.values(names).map(n => `<option value="${esc(n)}">`).join('');
+    const taken = new Set(list.map(u => L.staffKey(u.name)));
+    $('fbUsNameList').innerHTML = Object.values(names).filter(n => !taken.has(L.staffKey(n))).map(n => `<option value="${esc(n)}">`).join('');
   } catch (e) { $('fbUserList').textContent = 'Gagal memuat akun: ' + e.message; }
+}
+
+// ---- Lembar "Tambah akun" ----
+function akOpenSheet() {
+  $('akForm').style.display = ''; $('akDone').style.display = 'none';
+  $('fbUsName').value = ''; $('fbUsUser').value = ''; $('fbUsUser').dataset.auto = '1'; $('fbUsPass').value = akGenPass();
+  $('akBio').value = ''; $('akBioNote').textContent = ''; $('akUserNote').textContent = ''; $('fbUsStatus').textContent = '';
+  akSetRole('staff');
+  $('akSheet').classList.add('open');
+}
+function akCloseSheet() { $('akSheet').classList.remove('open'); }
+function akGenPass() {
+  const w = String((window.STORE && (window.STORE.short || window.STORE.name)) || 'digi').toLowerCase().replace(/[^a-z]/g, '').slice(0, 5) || 'digi';
+  return w + '-' + String(Math.floor(1000 + Math.random() * 9000));
+}
+function akSetRole(r) {
+  $('fbUsRole').value = r;
+  $('akRoleSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.r === r));
+}
+function akCheckUser() {
+  const u = $('fbUsUser').value.trim().toLowerCase(), note = $('akUserNote');
+  if (!u) { note.textContent = ''; note.className = 'ak-note'; return; }
+  if (!/^[a-z0-9._-]{3,}$/.test(u)) { note.textContent = 'min 3, huruf kecil/angka'; note.className = 'ak-note bad'; return; }
+  const act = AK.users.find(x => x.username === u);
+  if (act) { note.textContent = 'dipakai ' + akTitle(act.name).split(' ')[0]; note.className = 'ak-note bad'; return; }
+  const rv = Object.values(AK.revoked).find(x => x.username === u);
+  if (rv) { note.textContent = 'pernah dicabut, akan dipulihkan'; note.className = 'ak-note warn'; return; }
+  note.textContent = 'tersedia ✓'; note.className = 'ak-note ok';
+}
+function akSuggestUser(name) {
+  const w = L.staffKey(name).replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean);
+  if (!w.length) return '';
+  const used = new Set(AK.users.map(x => x.username));
+  let u = w[0];
+  if (used.has(u) && w[1]) u = w[0] + '.' + w[1][0];
+  if (used.has(u) && w[1]) u = w[1];
+  return u;
+}
+function akOnName() {
+  const name = $('fbUsName').value.trim();
+  if ($('fbUsUser').dataset.auto === '1') $('fbUsUser').value = akSuggestUser(name);
+  const b = name ? findBioFor(AK.bios, '', name) : null;
+  $('akBio').value = b ? b.id : '';
+  $('akBioNote').textContent = b ? 'cocok otomatis' : '';
+  akCheckUser();
+}
+function akCopy(text, btn) {
+  const done = () => { if (btn) { const t = btn.innerHTML; btn.classList.add('copied'); setTimeout(() => btn.classList.remove('copied'), 1200); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => {});
+  else { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove(); }
+}
+function akShowDone(name, username, pass, oldPass) {
+  const link = location.origin + location.pathname;
+  const msg = `Akun Digimap Staff Portal\nLink: ${link}\nUsername: ${username}\nPassword: ${oldPass ? '(password lama)' : pass}\n\nSilakan ganti password setelah login (menu Profil).`;
+  const bio = AK.bios.find(b => b.id === $('akBio').value) || findBioFor(AK.bios, '', name);
+  let wa = bio && bio.wa ? String(bio.wa).replace(/\D/g, '') : '';
+  if (wa.startsWith('0')) wa = '62' + wa.slice(1);
+  const waUrl = 'https://wa.me/' + (wa || '') + '?text=' + encodeURIComponent(msg);
+  $('akForm').style.display = 'none';
+  const d = $('akDone'); d.style.display = '';
+  d.innerHTML = `<div class="ak-done-ic">✓</div><div class="ak-done-t">Akun ${esc(akTitle(name).split(' ')[0])} siap</div>
+    <div class="ak-done-s">Username <b>${esc(username)}</b> · password <b>${oldPass ? 'tetap yang lama' : esc(pass)}</b></div>
+    <div class="ak-done-b"><button type="button" class="btn-outline" id="akDoneCopy">Salin</button><a class="ak-wa" href="${esc(waUrl)}" target="_blank" rel="noopener">Kirim WA</a></div>
+    <button type="button" class="ak-link" id="akDoneMore">Tambah akun lain</button>`;
+  $('akDoneCopy').addEventListener('click', e => akCopy(msg, e.currentTarget));
+  $('akDoneMore').addEventListener('click', akOpenSheet);
+}
+function akWire() {
+  if (!$('akAddBtn') || $('akAddBtn').dataset.wired) return;
+  $('akAddBtn').dataset.wired = '1';
+  document.body.appendChild($('akSheet'));
+  $('akAddBtn').addEventListener('click', akOpenSheet);
+  $('akClose').addEventListener('click', akCloseSheet);
+  $('akSheet').addEventListener('click', e => { if (e.target.id === 'akSheet') akCloseSheet(); });
+  $('fbUsName').addEventListener('input', akOnName);
+  $('fbUsName').addEventListener('change', akOnName);
+  $('fbUsUser').addEventListener('input', () => { $('fbUsUser').dataset.auto = $('fbUsUser').value ? '' : '1'; akCheckUser(); });
+  $('akGen').addEventListener('click', () => { $('fbUsPass').value = akGenPass(); });
+  $('akCopyPass').addEventListener('click', e => akCopy($('fbUsPass').value, e.currentTarget));
+  $('akRoleSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => akSetRole(b.dataset.r)));
+  $('akBio').addEventListener('change', () => { $('akBioNote').textContent = ''; });
 }
 
 // Akun yang dicabut disimpan di users/_revoked (hanya admin yang bisa baca), supaya username-nya bisa dipulihkan
@@ -7734,10 +7914,9 @@ async function createUserAccount() {
     sec = initializeApp(FIREBASE_CONFIG, 'create-' + Date.now());
     const secAuth = initializeAuth(sec, { persistence: inMemoryPersistence });
     const cred = await createUserWithEmailAndPassword(secAuth, usernameToEmail(username), pass);
-    await setDoc(doc(db, 'users', cred.user.uid), { name, staffKey: L.staffKey(name), username, role, createdAt: tsNow() });
+    await setDoc(doc(db, 'users', cred.user.uid), { name, staffKey: L.staffKey(name), username, role, ...($('akBio').value ? { bioId: $('akBio').value } : {}), createdAt: tsNow() });
     await signOut(secAuth);
-    setStatus('fbUsStatus', true, 'Akun ' + username + ' dibuat. Beri tahu password awalnya ke ' + name + '.');
-    $('fbUsName').value = ''; $('fbUsUser').value = ''; $('fbUsPass').value = '';
+    akShowDone(name, username, pass, false);
     refreshUserList();
   } catch (e) {
     const c = e && e.code || '';
@@ -7745,14 +7924,13 @@ async function createUserAccount() {
       try {
         const active = (await listCollection('users')).find(u => !String(u.id).startsWith('_') && u.username === username);
         if (active) { setStatus('fbUsStatus', false, 'Username ' + username + ' masih aktif dipakai ' + (active.name || '') + '.'); return; }
-        const patch = { name, staffKey: L.staffKey(name), username, role };
+        const patch = { name, staffKey: L.staffKey(name), username, role, ...($('akBio').value ? { bioId: $('akBio').value } : {}) };
         // 1) username ini pernah dicabut lewat portal: pulihkan
         const map = await getRevokedMap();
         const uid = Object.keys(map).find(k => map[k].username === username);
         if (uid) {
           await restoreRevoked(uid, patch);
-          setStatus('fbUsStatus', true, 'Username ' + username + ' pernah dicabut, sekarang dipulihkan untuk ' + name + '. Password-nya tetap password lama (password baru tidak bisa dipasang dari portal).');
-          $('fbUsName').value = ''; $('fbUsUser').value = ''; $('fbUsPass').value = '';
+          akShowDone(name, username, pass, true);
           refreshUserList(); return;
         }
         // 2) dicabut sebelum fitur ini ada: coba masuk dengan password yang diisi
@@ -7762,8 +7940,7 @@ async function createUserAccount() {
           const cr = await signInWithEmailAndPassword(a2, usernameToEmail(username), pass);
           await setDoc(doc(db, 'users', cr.user.uid), { ...patch, createdAt: tsNow() });
           await signOut(a2); deleteApp(sec2).catch(() => {});
-          setStatus('fbUsStatus', true, 'Akun ' + username + ' diaktifkan lagi dengan password tersebut.');
-          $('fbUsName').value = ''; $('fbUsUser').value = ''; $('fbUsPass').value = '';
+          akShowDone(name, username, pass, false);
           refreshUserList(); return;
         } catch (e2) { /* password beda */ }
         setStatus('fbUsStatus', false, 'Username ' + username + ' pernah dipakai dan dicabut sebelumnya. Isi password lamanya untuk mengaktifkan lagi, atau hapus akunnya di Firebase Console → Authentication lalu buat ulang.');
