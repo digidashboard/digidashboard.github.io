@@ -2234,6 +2234,11 @@ window.DigimapLogic = (function () {
     .bd-stat-cmp { margin-top:4px; font-size:11px; font-weight:600; color:var(--text-muted); }
     .bd-qty-badge.zero { opacity:.45; }
     #bdCmpHint { font-size:12px; color:var(--text-muted); margin:-4px 2px 8px; }
+    .tg-panel > .hero-header { background:transparent !important; border:0 !important; padding:0 4px !important; margin:0 0 12px !important; box-shadow:none !important; }
+    .tg-panel > .lfl-seg, .tg-panel > .lfl-controls { margin-bottom:10px; }
+    .tg-panel > .section-title { margin:0 4px 10px !important; padding:0 !important; }
+    .tg-panel > .card, .tg-panel > .pf-hero, .tg-panel > .pf-menu { margin-left:0; margin-right:0; }
+    #pfWeek.tg-panel:empty { display:none; }
     .tg-panel { background:#F2F2F2; border-radius:22px; padding:14px 12px 12px; margin:0 -4px 16px; }
     .tg-panel > .section-title, .tg-panel > .daily-header-row { margin:0 4px 10px !important; padding:0 !important; }
     .tg-panel > .app-head { margin:0 4px 12px; padding:0; }
@@ -9427,6 +9432,38 @@ function openTeamOrder() {
   };
   fix();
   window.addEventListener('pageshow', fix);
+})();
+
+// =========================================================
+// Tema panel abu (seperti Target) untuk tab lain
+// =========================================================
+(function setupPanelsOtherTabs() {
+  const wrap = (els) => {
+    els = els.filter(Boolean);
+    if (!els.length || els[0].parentNode.classList.contains('tg-panel')) return;
+    const p = document.createElement('div'); p.className = 'tg-panel';
+    els[0].parentNode.insertBefore(p, els[0]);
+    els.forEach(e => p.appendChild(e));
+  };
+  const observed = new WeakSet();
+  const watch = el => { if (el && !observed.has(el)) { observed.add(el); new MutationObserver(() => apply()).observe(el, { childList: true }); } };
+  function apply() {
+    document.querySelectorAll('#staffHubChoice, #adminHubChoice, #sub-laporan, #sub-links, #sub-bonus, #sub-biodata, #sub-jadwal, .admin-sub, #lflYoyWrap, #wowWrap, #pfWeek').forEach(el => el.classList.add('tg-panel'));
+    const lfl = document.getElementById('tab-lfl');
+    if (lfl) { wrap([lfl.querySelector(':scope > .hero-header'), lfl.querySelector(':scope > .wow-view-seg')]); watch(lfl); }
+    const soh = document.getElementById('tab-soh');
+    if (soh) wrap([...soh.children].filter(e => !e.classList.contains('app-credit') && !e.classList.contains('tg-panel') && e.tagName !== 'SCRIPT'));
+    const pb = document.getElementById('profilBody');
+    if (pb) {
+      wrap([pb.querySelector(':scope > .pf-hero'), pb.querySelector(':scope > #pfPerf')]);
+      const t = pb.querySelector(':scope > .section-title'), mnu = pb.querySelector(':scope > .pf-menu');
+      if (t && mnu) wrap([t, mnu]);
+      watch(pb);
+    }
+  }
+  apply();
+  document.addEventListener('click', () => { setTimeout(apply, 60); setTimeout(apply, 700); }, true);
+  window.addEventListener('load', apply);
 })();
 
 
