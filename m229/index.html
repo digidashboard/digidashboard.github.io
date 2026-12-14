@@ -2225,6 +2225,10 @@ window.DigimapLogic = (function () {
     .fb-revoked-title { margin:14px 0 6px; font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em; }
     .fb-revoked-row { opacity:.75; }
     .fb-revoked-row .fb-restore { padding:6px 12px; font-size:12px; }
+    .wow-row.wow-tap { cursor:pointer; -webkit-tap-highlight-color:transparent; border-radius:10px; }
+    .wow-row.wow-tap:active { background:var(--bg-main, #F4F6F9); }
+    .wow-row.wow-tap .wow-cat { color:var(--primary); font-weight:700; }
+    .wow-chev { margin-left:4px; opacity:.6; }
     .tg-panel { background:#F2F2F2; border-radius:22px; padding:14px 12px 12px; margin:0 -4px 16px; }
     .tg-panel > .section-title, .tg-panel > .daily-header-row { margin:0 4px 10px !important; padding:0 !important; }
     .tg-panel > .app-head { margin:0 4px 12px; padding:0; }
@@ -6216,11 +6220,15 @@ window.DigimapLogic = (function () {
       return s;
     }
 
-    function openProductBreakdownModal(scope, lob) {
+    function openProductBreakdownModal(scope, lob, rangeStart, rangeEnd) {
       bdCurrentScope = scope || 'store';
       bdCurrentLob = lob || 'iPhone';
 
-      if (bdCurrentScope === 'staff') {
+      if (rangeStart) {
+        bdCurrentStartDate = rangeStart;
+        bdCurrentEndDate = rangeEnd || rangeStart;
+        bdCurrentStaff = '';
+      } else if (bdCurrentScope === 'staff') {
         bdCurrentStartDate = (document.getElementById('dailyStartDate')?.value) || getTodayLocalStr();
         bdCurrentEndDate = (document.getElementById('dailyEndDate')?.value) || bdCurrentStartDate;
         bdCurrentStaff = currentSelectedStaff || '';
@@ -8518,8 +8526,10 @@ function renderWow() {
   const rows = wowData.cats.map(c => {
     const cur = w.cats[c.key], pr = pv.cats[c.key];
     const dd = wowDiffHtml(cur.sales, pr.sales);
-    return `<div class="wow-row">
-      <div class="wow-cat">${esc(c.label)}</div>
+    const bdLob = { 'iPhone': 'iPhone', 'iPad': 'iPad', 'Mac': 'Mac', 'Apple Watch': 'Watch', 'AirPods': 'AirPods' }[c.key];
+    const tap = bdLob && cur.qty ? ` wow-tap" role="button" tabindex="0" onclick="openProductBreakdownModal('store','${bdLob}','${w.start}','${w.end}')` : '';
+    return `<div class="wow-row${tap}">
+      <div class="wow-cat">${esc(c.label)}${tap ? '<span class="wow-chev">›</span>' : ''}</div>
       <div class="wow-qty">${cur.qty ? fmt(cur.qty) : '-'}</div>
       <div class="wow-sales">${cur.sales ? fmt(cur.sales) : '-'}</div>
       <div class="wow-diff">${dd.d}${dd.p ? '<div>' + dd.p + '</div>' : ''}</div>
@@ -8530,7 +8540,7 @@ function renderWow() {
     <div class="lfl-section lfl-full">
       <h3>Total Sales per Minggu</h3>
       <div class="wow-bars" style="grid-template-columns:repeat(${weeks.length}, 1fr);">${bars}</div>
-      <div class="wow-hint">Ketuk batang untuk memilih minggu</div>
+      <div class="wow-hint">Ketuk batang untuk memilih minggu · ketuk iPhone, iPad, Mac, Watch, atau AirPods untuk rincian tipenya</div>
     </div>
 
     <div class="lfl-hero lfl-full">
