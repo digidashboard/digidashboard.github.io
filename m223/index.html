@@ -2229,6 +2229,11 @@ window.DigimapLogic = (function () {
     .wow-row.wow-tap:active { background:var(--bg-main, #F4F6F9); }
     .wow-row.wow-tap .wow-cat { color:var(--primary); font-weight:700; }
     .wow-chev { margin-left:4px; opacity:.6; }
+    .bd-dif { display:inline-block; margin-top:3px; font-size:11px; font-weight:700; white-space:nowrap; }
+    .bd-dif.up { color:#15803D; } .bd-dif.down { color:#DC2626; } .bd-dif.flat { color:var(--text-muted); font-weight:600; }
+    .bd-stat-cmp { margin-top:4px; font-size:11px; font-weight:600; color:var(--text-muted); }
+    .bd-qty-badge.zero { opacity:.45; }
+    #bdCmpHint { font-size:12px; color:var(--text-muted); margin:-4px 2px 8px; }
     .tg-panel { background:#F2F2F2; border-radius:22px; padding:14px 12px 12px; margin:0 -4px 16px; }
     .tg-panel > .section-title, .tg-panel > .daily-header-row { margin:0 4px 10px !important; padding:0 !important; }
     .tg-panel > .app-head { margin:0 4px 12px; padding:0; }
@@ -2981,6 +2986,7 @@ window.DigimapLogic = (function () {
         Belum ada penjualan produk pada kategori dan periode ini.
       </div>
 
+      <div id="bdCmpHint" style="display:none;"></div>
       <div class="bd-table-wrap" id="bdTableWrap" style="display:none;">
         <table class="bd-table">
           <thead>
@@ -6220,7 +6226,9 @@ window.DigimapLogic = (function () {
       return s;
     }
 
-    function openProductBreakdownModal(scope, lob, rangeStart, rangeEnd) {
+    let bdPrev = null; // { start, end, label } saat dibuka dari VS Weekly
+    function openProductBreakdownModal(scope, lob, rangeStart, rangeEnd, prevStart, prevEnd, prevLabel) {
+      bdPrev = (rangeStart && prevStart) ? { start: prevStart, end: prevEnd || prevStart, label: prevLabel || 'minggu lalu' } : null;
       bdCurrentScope = scope || 'store';
       bdCurrentLob = lob || 'iPhone';
 
@@ -6298,7 +6306,22 @@ window.DigimapLogic = (function () {
       if (colProd) colProd.innerText = bdCurrentMode === 'model' ? 'Model Produk' : 'Detail Varian (SKU)';
     }
 
+    async function loadBreakdownPrev() {
+      if (!bdPrev) return;
+      const key = `${bdPrev.start}|${bdPrev.end}|`;
+      if (productBreakdownCache[key]) return;
+      try {
+        const r = await fetch(`${API_URL}?action=getProductBreakdown&startDate=${encodeURIComponent(bdPrev.start)}&endDate=${encodeURIComponent(bdPrev.end)}&staff=`, { redirect: 'follow' });
+        const j = await r.json();
+        if (j && j.status === 'success' && Array.isArray(j.details)) {
+          productBreakdownCache[key] = { details: j.details, summary: null };
+          renderProductBreakdownTable();
+        }
+      } catch (e) {}
+    }
+
     async function loadProductBreakdownData() {
+      loadBreakdownPrev();
       const cacheKey = `${bdCurrentStartDate}|${bdCurrentEndDate}|${bdCurrentStaff}`;
       if (productBreakdownCache[cacheKey]) {
         renderProductBreakdownTable();
@@ -6369,6 +6392,29 @@ window.DigimapLogic = (function () {
       const cacheKey = `${bdCurrentStartDate}|${bdCurrentEndDate}|${bdCurrentStaff}`;
       const cached = productBreakdownCache[cacheKey];
       const rawDetails = (cached && Array.isArray(cached.details)) ? cached.details : [];
+      const prevCached = bdPrev ? productBreakdownCache[`${bdPrev.start}|${bdPrev.end}|`] : null;
+      const groupDetails = (details) => {
+        const m = {};
+        details.forEach(item => {
+          if (!isActualDeviceProduct(item)) return;
+          const name = String(item.product || item.description || item.name || '').trim();
+          const lob = normalizeLobCategory(item.lob || item.category, name);
+          if (!lob) return;
+          if (bdCurrentLob !== 'Semua' && lob.toLowerCase() !== bdCurrentLob.toLowerCase()) return;
+          const qty = Number(item.qty) || 0;
+          const sales = Number(item.sales || item.totalSales || item.amount) || 0;
+          if (qty === 0 && sales === 0) return;
+          const label = (bdCurrentMode === 'model') ? deriveBaseModelName(name, lob) : name.toUpperCase();
+          const k = `${lob}|${label}`;
+          if (!m[k]) m[k] = { lob, label, qty: 0, sales: 0 };
+          m[k].qty += qty; m[k].sales += sales;
+        });
+        return m;
+      };
+      const prevMap = prevCached ? groupDetails(prevCached.details || []) : null;
+      const shortRp = n => { const a = Math.abs(n); return a >= 1e9 ? (n / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' M' : a >= 1e6 ? (n / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' jt' : formatAngka(n); };
+      const diffQ = (c, p) => { const d = c - p; return d > 0 ? `<span class="bd-dif up">▲${d}</span>` : d < 0 ? `<span class="bd-dif down">▼${-d}</span>` : `<span class="bd-dif flat">=</span>`; };
+      const diffS = (c, p) => { const d = c - p; return d > 0 ? `<span class="bd-dif up">+${shortRp(d)}</span>` : d < 0 ? `<span class="bd-dif down">−${shortRp(-d)}</span>` : `<span class="bd-dif flat">sama</span>`; };
 
       const filteredVariants = [];
       rawDetails.forEach(item => {
@@ -6398,14 +6444,19 @@ window.DigimapLogic = (function () {
         groupedMap[mapKey].sales += row.sales;
       });
 
-      const rows = Object.values(groupedMap).sort((a, b) => (b.qty - a.qty) || (b.sales - a.sales));
+      if (prevMap) Object.keys(prevMap).forEach(k => { if (!groupedMap[k]) groupedMap[k] = { lob: prevMap[k].lob, label: prevMap[k].label, qty: 0, sales: 0 }; });
+      const rows = Object.values(groupedMap).sort((a, b) => (b.qty - a.qty) || (b.sales - a.sales) || (((prevMap && prevMap[`${b.lob}|${b.label}`]) || {}).qty || 0) - (((prevMap && prevMap[`${a.lob}|${a.label}`]) || {}).qty || 0));
       const totalQty = rows.reduce((acc, r) => acc + r.qty, 0);
       const totalSales = rows.reduce((acc, r) => acc + r.sales, 0);
+      const pTotQ = prevMap ? Object.values(prevMap).reduce((s, r) => s + r.qty, 0) : 0;
+      const pTotS = prevMap ? Object.values(prevMap).reduce((s, r) => s + r.sales, 0) : 0;
 
       const totalQtyEl = document.getElementById('bdTotalQty');
       const totalSalesEl = document.getElementById('bdTotalSales');
-      if (totalQtyEl) totalQtyEl.innerText = `${formatAngka(totalQty)} Unit`;
-      if (totalSalesEl) totalSalesEl.innerText = formatAngka(totalSales);
+      if (totalQtyEl) totalQtyEl.innerHTML = `${formatAngka(totalQty)} Unit` + (prevMap ? `<div class="bd-stat-cmp">${escapeHtml(bdPrev.label)}: ${formatAngka(pTotQ)} ${diffQ(totalQty, pTotQ)}</div>` : '');
+      if (totalSalesEl) totalSalesEl.innerHTML = formatAngka(totalSales) + (prevMap ? `<div class="bd-stat-cmp">${escapeHtml(bdPrev.label)}: ${shortRp(pTotS)} ${diffS(totalSales, pTotS)}</div>` : '');
+      const hint = document.getElementById('bdCmpHint');
+      if (hint) { hint.style.display = bdPrev ? '' : 'none'; hint.innerHTML = bdPrev ? (prevMap ? `Panah = naik/turun dibanding <b>${escapeHtml(bdPrev.label)}</b>` : `Memuat data ${escapeHtml(bdPrev.label)}...`) : ''; }
 
       if (rows.length === 0) {
         if (tableWrap) tableWrap.style.display = 'none';
@@ -6426,8 +6477,8 @@ window.DigimapLogic = (function () {
               <div class="bd-prod-name">${escapeHtml(r.label)}</div>
               ${bdCurrentLob === 'Semua' ? `<div class="bd-prod-sub">${escapeHtml(r.lob)}</div>` : ''}
             </td>
-            <td style="text-align:center;"><span class="bd-qty-badge">${formatAngka(r.qty)}</span></td>
-            <td class="bd-sales-cell">${r.sales > 0 ? formatAngka(r.sales) : '-'}</td>
+            <td style="text-align:center;"><span class="bd-qty-badge${r.qty ? '' : ' zero'}">${formatAngka(r.qty)}</span>${prevMap ? '<div>' + diffQ(r.qty, (prevMap[`${r.lob}|${r.label}`] || {}).qty || 0) + '</div>' : ''}</td>
+            <td class="bd-sales-cell">${r.sales > 0 ? formatAngka(r.sales) : '-'}${prevMap ? '<div>' + diffS(r.sales, (prevMap[`${r.lob}|${r.label}`] || {}).sales || 0) + '</div>' : ''}</td>
           </tr>
         `).join('');
       }
@@ -8527,7 +8578,7 @@ function renderWow() {
     const cur = w.cats[c.key], pr = pv.cats[c.key];
     const dd = wowDiffHtml(cur.sales, pr.sales);
     const bdLob = { 'iPhone': 'iPhone', 'iPad': 'iPad', 'Mac': 'Mac', 'Apple Watch': 'Watch', 'AirPods': 'AirPods' }[c.key];
-    const tap = bdLob && cur.qty ? ` wow-tap" role="button" tabindex="0" onclick="openProductBreakdownModal('store','${bdLob}','${w.start}','${w.end}')` : '';
+    const tap = bdLob && (cur.qty || pr.qty) ? ` wow-tap" role="button" tabindex="0" onclick="openProductBreakdownModal('store','${bdLob}','${w.start}','${w.end}','${pv.start}','${pv.end}','W${pv.wk}')` : '';
     return `<div class="wow-row${tap}">
       <div class="wow-cat">${esc(c.label)}${tap ? '<span class="wow-chev">›</span>' : ''}</div>
       <div class="wow-qty">${cur.qty ? fmt(cur.qty) : '-'}</div>
