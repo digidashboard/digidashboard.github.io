@@ -140,19 +140,33 @@
 // Semua fungsi di sini murni: tidak mengakses database.
 // =========================================================
 window.DigimapLogic = (function () {
-  var CATS = ['iPhone','iPad','Apple Watch','Mac','Proteksi','Halo','Indosat','AirPods','Accessories'];
+  var CATS = ['iPhone','iPad','Apple Watch','Mac','Proteksi','Halo','Indosat','XL','AirPods','Accessories'];
   var CAT_DISPLAY_NAME = {'Proteksi': 'Qoala', 'Halo': 'Telkomsel'};
   function displayName(cat) { return CAT_DISPLAY_NAME[cat] || cat; }
   var GROUPS = [['Device', ['iPhone','iPad','Apple Watch','Mac'], 60], ['Accessories', ['Accessories','AirPods'], 30], ['VAS', ['Halo','Proteksi','Indosat','XL'], 10]];
-  var FLAT_ORDER = ['Mac','iPhone','iPad','Apple Watch','Halo','AirPods','Indosat'];
+  var FLAT_ORDER = ['Mac','iPhone','iPad','Apple Watch','Halo','AirPods','Indosat','XL'];
   var EXCLUDED_PRODUCT_KEYWORDS = ['SHOPPING BAG', 'WARRANTY CARD'];
   var DEVICE_CATS = ['iPhone', 'iPad', 'Apple Watch', 'Mac'];
 
   function staffKey(name) { return String(name || '').trim().toLowerCase().replace(/\//g, '_'); }
 
+  // Indosat: nama produk mengandung IDT / IDTPLATINUM; XL: XXL / XXLMYPRIO
+  function isIdtName(pn) { return pn.indexOf('INDOSAT') !== -1 || /(^|[^A-Z])IDT/.test(pn); }
+  function isXlName(pn) { return /(^|[^A-Z])XXL/.test(pn) || pn.indexOf('XLPRIO') !== -1 || pn.indexOf('XL PRIORITAS') !== -1; }
+  // Perbaiki kategori VAS untuk data yang sudah terunggah sebelum aturan IDT/XXL
+  function fixVasCat(cat, productName) {
+    if (DEVICE_CATS.indexOf(cat) !== -1 || cat === 'Proteksi' || cat === 'Halo') return cat;
+    var pn = String(productName || '').toUpperCase();
+    if (isIdtName(pn)) return 'Indosat';
+    if (isXlName(pn)) return 'XL';
+    return cat;
+  }
+
   function mapCategory(brand, rawCat, productName) {
     var rc = String(rawCat || '').toUpperCase().trim();
     var pn = String(productName || '').toUpperCase().trim();
+    if (isIdtName(pn) || rc === 'IDT') return 'Indosat';
+    if (isXlName(pn)) return 'XL';
     var accWords = [
       'CASE', 'COVER', 'BAND', 'STRAP', 'CABLE', 'CHARGER', 'ADAPTER', 'POWER',
       'SCREEN', 'PROTECTOR', 'KEYBOARD', 'PENCIL', 'FOLIO', 'MOUSE', 'TRACKPAD',
@@ -163,7 +177,6 @@ window.DigimapLogic = (function () {
     if (isAcc || rc === 'PROMOTION' || rc === 'ACCESSORIES') return 'Accessories';
     if (pn.indexOf('AIRPOD') !== -1 && pn.indexOf('CASE') === -1) return 'AirPods';
     if (pn.indexOf('TELKOMSEL') !== -1 || pn.indexOf('HALO') !== -1 || /(^|[^A-Z])TSL([^A-Z]|$)/.test(pn) || rc === 'TSL') return 'Halo';
-    if (pn.indexOf('INDOSAT') !== -1 || /(^|[^A-Z])IDT([^A-Z]|$)/.test(pn) || rc === 'IDT') return 'Indosat';
     if (pn.indexOf('XLPRIO') !== -1 || pn.indexOf('XL PRIORITAS') !== -1 || /\bXL\b/.test(pn)) return 'XL';
     if (pn.indexOf('QOALA') !== -1 || pn.indexOf('PROTECTION') !== -1 || pn.indexOf('PROTEKSI') !== -1) return 'Proteksi';
     if (pn.indexOf('IPHONE') !== -1 || rc === 'PHONE' || rc === 'SMARTPHONE') return 'iPhone';
@@ -618,7 +631,7 @@ window.DigimapLogic = (function () {
         accSales: (s.sales_Accessories || 0) + (s.sales_AirPods || 0), accTarget: accTarget,
         qoalaSales: s.sales_Proteksi || 0, qoalaTarget: qoalaTarget,
         qty_iphone: s['qty_iPhone'], qty_ipad: s['qty_iPad'], qty_mac: s['qty_Mac'], qty_aw: s['qty_Apple Watch'], qty_airpods: s['qty_AirPods'],
-        telkomselSales: s.sales_Halo || 0, indosatSales: s.sales_Indosat || 0
+        telkomselSales: s.sales_Halo || 0, indosatSales: s.sales_Indosat || 0, xlSales: s.sales_XL || 0
       };
     });
     var storeTarget = Number(tg.store) || 0;
@@ -637,7 +650,8 @@ window.DigimapLogic = (function () {
   }
 
   function isTelkomselRow(cat, prodUpper) { return cat === 'Halo' || prodUpper.indexOf('TELKOMSEL') !== -1 || prodUpper.indexOf('HALO') !== -1 || /(^|[^A-Z])TSL([^A-Z]|$)/.test(prodUpper); }
-  function isIndosatRow(cat, prodUpper) { return cat === 'Indosat' || prodUpper.indexOf('INDOSAT') !== -1 || /(^|[^A-Z])IDT([^A-Z]|$)/.test(prodUpper); }
+  function isIndosatRow(cat, prodUpper) { return cat === 'Indosat' || isIdtName(prodUpper); }
+  function isXlRow(cat, prodUpper) { return cat === 'XL' || isXlName(prodUpper) || /\bXL\b/.test(prodUpper) && cat !== 'Accessories'; }
 
   function computeDailySales(rows, dateIso) {
     var staffMap = {};
@@ -648,7 +662,7 @@ window.DigimapLogic = (function () {
       var sales = Number(r.a) || 0;
       var qty = sales < 0 ? -1 : 1;
       var cat = String(r.c || '').trim();
-      if (!staffMap[name]) staffMap[name] = { total: 0, device: 0, acc: 0, qoala: 0, telkomsel: 0, indosat: 0, trx: 0, qty_iphone: 0, qty_ipad: 0, qty_mac: 0, qty_aw: 0, qty_airpods: 0 };
+      if (!staffMap[name]) staffMap[name] = { total: 0, device: 0, acc: 0, qoala: 0, telkomsel: 0, indosat: 0, xl: 0, trx: 0, qty_iphone: 0, qty_ipad: 0, qty_mac: 0, qty_aw: 0, qty_airpods: 0 };
       var s = staffMap[name];
       s.total += sales; s.trx += 1;
       var isQoala = (cat === 'Proteksi' || cat.toLowerCase().indexOf('qoala') !== -1);
@@ -656,6 +670,7 @@ window.DigimapLogic = (function () {
       else if (isQoala) s.qoala += sales;
       else if (isTelkomselRow(cat, prodUpper)) s.telkomsel += sales;
       else if (isIndosatRow(cat, prodUpper)) s.indosat += sales;
+      else if (isXlRow(cat, prodUpper)) s.xl += sales;
       else if (cat === 'Accessories' || cat === 'AirPods') s.acc += sales;
       if (cat === 'iPhone') s.qty_iphone += qty;
       else if (cat === 'iPad') s.qty_ipad += qty;
@@ -676,7 +691,7 @@ window.DigimapLogic = (function () {
       monthSales += sales;
       var isQoala = (cat === 'Proteksi' || prodUpper.indexOf('QOALA') !== -1 || prodUpper.indexOf('PROTEKSI') !== -1);
       var isTel = isTelkomselRow(cat, prodUpper), isInd = isIndosatRow(cat, prodUpper);
-      var isXL = (cat === 'XL' || prodUpper.indexOf('XLPRIO') !== -1 || prodUpper.indexOf('XL PRIORITAS') !== -1 || /\bXL\b/.test(prodUpper));
+      var isXL = !isTel && !isInd && isXlRow(cat, prodUpper);
       if (isQoala) m.qoala += sales; else if (isTel) m.telkomsel += sales; else if (isInd) m.indosat += sales; else if (isXL) m.xl += sales;
       if (r.date === dateIso) {
         d.sales += sales;
@@ -781,7 +796,7 @@ window.DigimapLogic = (function () {
   }
 
   return {
-    CATS: CATS, FLAT_ORDER: FLAT_ORDER, displayName: displayName, staffKey: staffKey, toIsoDate: toIsoDate,
+    CATS: CATS, FLAT_ORDER: FLAT_ORDER, fixVasCat: fixVasCat, displayName: displayName, staffKey: staffKey, toIsoDate: toIsoDate,
     mapCategory: mapCategory, parseIndonesianNumber: parseIndonesianNumber, buildSkuMap: buildSkuMap,
     parseSpw: parseSpw, parseSalesReturn: parseSalesReturn, resolveReturns: resolveReturns, parseFlatRawSheet: parseFlatRawSheet, parseStock: parseStock, parsePriceList: parsePriceList, plKey: plKey,
     computeDashboard: computeDashboard, computeDailySales: computeDailySales, computeClosingReport: computeClosingReport,
@@ -2027,8 +2042,8 @@ window.DigimapLogic = (function () {
       .wow-row { grid-template-columns:minmax(0,2fr) 60px minmax(0,1.5fr) minmax(0,1.5fr); font-size:13.5px; }
       .wow-view-seg { max-width:420px; }
     }
-    .rank-chips { display:grid; grid-template-columns:repeat(5, 1fr); gap:5px; padding:10px; border-bottom:1px solid var(--border); }
-    .rank-chips .chip-btn { padding:7px 4px; font-size:12px; text-align:center; }
+    .rank-chips { display:grid; grid-template-columns:repeat(6, 1fr); gap:4px; padding:10px; border-bottom:1px solid var(--border); }
+    .rank-chips .chip-btn { padding:7px 2px; font-size:11.5px; text-align:center; min-width:0; }
     /* ===== Laporan kendala ===== */
     .rep-box { margin-bottom:6px; }
     .rep-title { display:flex; align-items:center; gap:6px; }
@@ -2544,13 +2559,14 @@ window.DigimapLogic = (function () {
         <div class="dsc-label" id="lblStoreDailyTotalTitle">Total Harian</div>
         <div class="dsc-total" id="valStoreDailyTotal">0</div>
         <div id="storeDailyMetaInfo" class="dsc-meta">Memuat data harian toko...</div>
-        <div class="dsc-bar" id="storeDailyBar"><span style="background:#378ADD;width:0%"></span><span style="background:#7F77DD;width:0%"></span><span style="background:#1D9E75;width:0%"></span><span style="background:#D85A30;width:0%"></span><span style="background:#BA7517;width:0%"></span></div>
+        <div class="dsc-bar" id="storeDailyBar"><span style="background:#378ADD;width:0%"></span><span style="background:#7F77DD;width:0%"></span><span style="background:#1D9E75;width:0%"></span><span style="background:#D85A30;width:0%"></span><span style="background:#BA7517;width:0%"></span><span style="background:#D4537E;width:0%"></span></div>
         <div class="dsc-rows">
           <div class="dsc-row"><span class="dsc-dot" style="background:#378ADD"></span><span class="dsc-name">Device</span><b id="valStoreDailyDevice">0</b></div>
           <div class="dsc-row"><span class="dsc-dot" style="background:#7F77DD"></span><span class="dsc-name">Accessories</span><b id="valStoreDailyAcc">0</b></div>
           <div class="dsc-row"><span class="dsc-dot" style="background:#1D9E75"></span><span class="dsc-name">Qoala</span><b id="valStoreDailyQoala">0</b></div>
           <div class="dsc-row"><span class="dsc-dot" style="background:#D85A30"></span><span class="dsc-name">Telkomsel</span><b id="valStoreDailyTelkomsel">0</b></div>
           <div class="dsc-row"><span class="dsc-dot" style="background:#BA7517"></span><span class="dsc-name">Indosat</span><b id="valStoreDailyIndosat">0</b></div>
+          <div class="dsc-row"><span class="dsc-dot" style="background:#D4537E"></span><span class="dsc-name">XL</span><b id="valStoreDailyXL">0</b></div>
         </div>
         <div class="dsc-units">
           <button type="button" class="dsc-unit" onclick="openProductBreakdownModal('store', 'iPhone')" title="Lihat detail penjualan iPhone"><b id="storeDailyQtyIphone">0</b><span>iPhone</span></button>
@@ -2636,13 +2652,14 @@ window.DigimapLogic = (function () {
         <div class="dsc-label" id="lblDailyTotalTitle">Total Harian</div>
         <div class="dsc-total" id="valDailyTotal">0</div>
         <div id="dailyMetaInfo" class="dsc-meta">Memuat data harian...</div>
-        <div class="dsc-bar" id="dailyBar"><span style="background:#378ADD;width:0%"></span><span style="background:#7F77DD;width:0%"></span><span style="background:#1D9E75;width:0%"></span><span style="background:#D85A30;width:0%"></span><span style="background:#BA7517;width:0%"></span></div>
+        <div class="dsc-bar" id="dailyBar"><span style="background:#378ADD;width:0%"></span><span style="background:#7F77DD;width:0%"></span><span style="background:#1D9E75;width:0%"></span><span style="background:#D85A30;width:0%"></span><span style="background:#BA7517;width:0%"></span><span style="background:#D4537E;width:0%"></span></div>
         <div class="dsc-rows">
           <div class="dsc-row"><span class="dsc-dot" style="background:#378ADD"></span><span class="dsc-name">Device</span><b id="valDailyDevice">0</b></div>
           <div class="dsc-row"><span class="dsc-dot" style="background:#7F77DD"></span><span class="dsc-name">Accessories</span><b id="valDailyAcc">0</b></div>
           <div class="dsc-row"><span class="dsc-dot" style="background:#1D9E75"></span><span class="dsc-name">Qoala</span><b id="valDailyQoala">0</b></div>
           <div class="dsc-row"><span class="dsc-dot" style="background:#D85A30"></span><span class="dsc-name">Telkomsel</span><b id="valDailyTelkomsel">0</b></div>
           <div class="dsc-row"><span class="dsc-dot" style="background:#BA7517"></span><span class="dsc-name">Indosat</span><b id="valDailyIndosat">0</b></div>
+          <div class="dsc-row"><span class="dsc-dot" style="background:#D4537E"></span><span class="dsc-name">XL</span><b id="valDailyXL">0</b></div>
         </div>
         <div class="dsc-units">
           <button type="button" class="dsc-unit" onclick="openProductBreakdownModal('staff', 'iPhone')" title="Lihat detail penjualan iPhone"><b id="dailyQtyIphone">0</b><span>iPhone</span></button>
@@ -4049,7 +4066,7 @@ window.DigimapLogic = (function () {
       try {
         const results = await Promise.all(dateList.map(d => fetchDailyRawForDate(d)));
 
-        let total = 0, device = 0, acc = 0, qoala = 0, telkomsel = 0, indosat = 0;
+        let total = 0, device = 0, acc = 0, qoala = 0, telkomsel = 0, indosat = 0, xl = 0;
         let iphone = 0, ipad = 0, mac = 0, watch = 0, airpods = 0;
         let activeDaysCount = 0;
         let effectiveStartStr = startStr;
@@ -4077,6 +4094,7 @@ window.DigimapLogic = (function () {
           qoala = pickNum(rec, ['qoalaSales', 'qoala', 'vas', 'vasSales', 'qoalaAmount', 'salesQoala']);
           telkomsel = pickNum(rec, ['telkomselSales', 'telkomsel', 'halo', 'haloSales', 'salesTelkomsel']);
           indosat = pickNum(rec, ['indosatSales', 'indosat', 'isat', 'salesIndosat']);
+          xl = pickNum(rec, ['xlSales', 'xl']);
           total = pickNum(rec, ['totalSales', 'total', 'sales', 'amount', 'totalAmount', 'penjualan', 'omzet', 'totalHarian']) || (device + acc + qoala + telkomsel + indosat);
           iphone = pickNum(rec, ['qty_iphone', 'qtyIphone', 'iphoneQty', 'iPhone', 'iphone']);
           ipad = pickNum(rec, ['qty_ipad', 'qtyIpad', 'ipadQty', 'iPad', 'ipad']);
@@ -4101,6 +4119,7 @@ window.DigimapLogic = (function () {
             const dQoa = pickNum(rec, ['qoalaSales', 'qoala', 'vas', 'vasSales', 'qoalaAmount', 'salesQoala']);
             const dTel = pickNum(rec, ['telkomselSales', 'telkomsel', 'halo', 'haloSales', 'salesTelkomsel']);
             const dInd = pickNum(rec, ['indosatSales', 'indosat', 'isat', 'salesIndosat']);
+            const dXl = pickNum(rec, ['xlSales', 'xl']);
             const dTot = pickNum(rec, ['totalSales', 'total', 'sales', 'amount', 'totalAmount', 'penjualan', 'omzet', 'totalHarian']) || (dDev + dAcc + dQoa + dTel + dInd);
             const dIph = pickNum(rec, ['qty_iphone', 'qtyIphone', 'iphoneQty', 'iPhone', 'iphone']);
             const dIpd = pickNum(rec, ['qty_ipad', 'qtyIpad', 'ipadQty', 'iPad', 'ipad']);
@@ -4113,6 +4132,7 @@ window.DigimapLogic = (function () {
             qoala += dQoa;
             telkomsel += dTel;
             indosat += dInd;
+            xl += dXl;
             total += dTot;
             iphone += dIph;
             ipad += dIpd;
@@ -4130,9 +4150,10 @@ window.DigimapLogic = (function () {
         document.getElementById('valDailyQoala').innerText = formatAngka(qoala);
         document.getElementById('valDailyTelkomsel').innerText = formatAngka(telkomsel);
         document.getElementById('valDailyIndosat').innerText = formatAngka(indosat);
+        document.getElementById('valDailyXL').innerText = formatAngka(xl);
         (function () {
           const bar = document.getElementById('dailyBar'); if (!bar) return;
-          const parts = [device, acc, qoala, telkomsel, indosat].map(v => Math.max(0, Number(v) || 0));
+          const parts = [device, acc, qoala, telkomsel, indosat, xl].map(v => Math.max(0, Number(v) || 0));
           const sum = parts.reduce((x, y) => x + y, 0);
           Array.from(bar.children).forEach((el, i) => { el.style.width = sum > 0 ? (parts[i] / sum * 100) + '%' : '0%'; });
         })();
@@ -4245,7 +4266,7 @@ window.DigimapLogic = (function () {
 
     function extractStoreDailyRecord(payload) {
       if (!payload || typeof payload !== 'object') {
-        return { total: 0, device: 0, acc: 0, qoala: 0, telkomsel: 0, indosat: 0, iphone: 0, ipad: 0, mac: 0, watch: 0, airpods: 0 };
+        return { total: 0, device: 0, acc: 0, qoala: 0, telkomsel: 0, indosat: 0, xl: 0, iphone: 0, ipad: 0, mac: 0, watch: 0, airpods: 0 };
       }
 
       let explicitStore = null;
@@ -4308,7 +4329,7 @@ window.DigimapLogic = (function () {
         if (topTot > 0) explicitStore = topCopy;
       }
 
-      let sumDev = 0, sumAcc = 0, sumQoa = 0, sumTel = 0, sumInd = 0, sumTot = 0;
+      let sumDev = 0, sumAcc = 0, sumQoa = 0, sumTel = 0, sumInd = 0, sumXl = 0, sumTot = 0;
       let sumIph = 0, sumIpd = 0, sumMac = 0, sumWat = 0, sumAir = 0;
 
       Object.values(staffRecordsByKey).forEach(rec => {
@@ -4317,12 +4338,14 @@ window.DigimapLogic = (function () {
         const dQoa = pickNum(rec, ['qoalaSales', 'qoala', 'vas', 'vasSales', 'qoalaAmount', 'salesQoala']);
         const dTel = pickNum(rec, ['telkomselSales', 'telkomsel', 'halo', 'haloSales', 'salesTelkomsel']);
         const dInd = pickNum(rec, ['indosatSales', 'indosat', 'isat', 'salesIndosat']);
+            const dXl = pickNum(rec, ['xlSales', 'xl']);
         const dTot = pickNum(rec, ['totalSales', 'total', 'sales', 'amount', 'totalAmount', 'penjualan', 'omzet', 'totalHarian']) || (dDev + dAcc + dQoa + dTel + dInd);
         sumDev += dDev;
         sumAcc += dAcc;
         sumQoa += dQoa;
         sumTel += dTel;
         sumInd += dInd;
+        sumXl += dXl;
         sumTot += dTot;
         sumIph += pickNum(rec, ['qty_iphone', 'qtyIphone', 'iphoneQty', 'iPhone', 'iphone']);
         sumIpd += pickNum(rec, ['qty_ipad', 'qtyIpad', 'ipadQty', 'iPad', 'ipad']);
@@ -4348,6 +4371,7 @@ window.DigimapLogic = (function () {
       const qoala = expQoa || sumQoa;
       const telkomsel = expTel || sumTel;
       const indosat = expInd || sumInd;
+      const xl = sumXl;
       const total = expTot || sumTot || (device + acc + qoala + telkomsel + indosat);
 
       return {
@@ -4357,6 +4381,7 @@ window.DigimapLogic = (function () {
         qoala,
         telkomsel,
         indosat,
+        xl,
         iphone: expIph || sumIph,
         ipad: expIpd || sumIpd,
         mac: expMac || sumMac,
@@ -4385,7 +4410,7 @@ window.DigimapLogic = (function () {
       try {
         const results = await Promise.all(dateList.map(d => fetchDailyRawForDate(d)));
 
-        let total = 0, device = 0, acc = 0, qoala = 0, telkomsel = 0, indosat = 0;
+        let total = 0, device = 0, acc = 0, qoala = 0, telkomsel = 0, indosat = 0, xl = 0;
         let iphone = 0, ipad = 0, mac = 0, watch = 0, airpods = 0;
         let activeDaysCount = 0;
         let effectiveStartStr = startStr;
@@ -4411,13 +4436,14 @@ window.DigimapLogic = (function () {
           }
 
           const isValidSingle = !raw || !raw.autoFallback || serverDate === effectiveStartStr;
-          const rec = isValidSingle ? extractStoreDailyRecord(raw) : { total: 0, device: 0, acc: 0, qoala: 0, telkomsel: 0, indosat: 0, iphone: 0, ipad: 0, mac: 0, watch: 0, airpods: 0 };
+          const rec = isValidSingle ? extractStoreDailyRecord(raw) : { total: 0, device: 0, acc: 0, qoala: 0, telkomsel: 0, indosat: 0, xl: 0, iphone: 0, ipad: 0, mac: 0, watch: 0, airpods: 0 };
           total = rec.total;
           device = rec.device;
           acc = rec.acc;
           qoala = rec.qoala;
           telkomsel = rec.telkomsel;
           indosat = rec.indosat;
+          xl = rec.xl || 0;
           iphone = rec.iphone;
           ipad = rec.ipad;
           mac = rec.mac;
@@ -4439,6 +4465,7 @@ window.DigimapLogic = (function () {
             qoala += rec.qoala;
             telkomsel += rec.telkomsel;
             indosat += rec.indosat;
+            xl += rec.xl || 0;
             total += rec.total;
             iphone += rec.iphone;
             ipad += rec.ipad;
@@ -4456,9 +4483,10 @@ window.DigimapLogic = (function () {
         document.getElementById('valStoreDailyQoala').innerText = formatAngka(qoala);
         document.getElementById('valStoreDailyTelkomsel').innerText = formatAngka(telkomsel);
         document.getElementById('valStoreDailyIndosat').innerText = formatAngka(indosat);
+        document.getElementById('valStoreDailyXL').innerText = formatAngka(xl);
         (function () {
           const bar = document.getElementById('storeDailyBar'); if (!bar) return;
-          const parts = [device, acc, qoala, telkomsel, indosat].map(v => Math.max(0, Number(v) || 0));
+          const parts = [device, acc, qoala, telkomsel, indosat, xl].map(v => Math.max(0, Number(v) || 0));
           const sum = parts.reduce((x, y) => x + y, 0);
           Array.from(bar.children).forEach((el, i) => { el.style.width = sum > 0 ? (parts[i] / sum * 100) + '%' : '0%'; });
           bar.classList.toggle('empty', sum <= 0);
@@ -7178,7 +7206,7 @@ async function loadMonth(ym, force) {
   if (monthCache[ym] && !force) return monthCache[ym];
   const snap = await getDocs(query(collection(db, 'sales'), where('ym', '==', ym)));
   const rows = [];
-  snap.forEach(d => { const v = d.data(); (v.rows || []).forEach(r => rows.push(Object.assign({ date: v.date }, r))); });
+  snap.forEach(d => { const v = d.data(); (v.rows || []).forEach(r => { const x = Object.assign({ date: v.date }, r); x.c = L.fixVasCat(x.c, x.p); rows.push(x); }); });
   rows.sort((a, b) => a.date < b.date ? -1 : (a.date > b.date ? 1 : 0));
   monthCache[ym] = rows;
   return rows;
@@ -7207,7 +7235,7 @@ async function getTargets(ym, force) {
 }
 
 const DEFAULT_BONUS = {
-  flat: { 'Mac': 0, 'iPhone': 0, 'iPad': 0, 'Apple Watch': 0, 'Halo': 0, 'AirPods': 0, 'Indosat': 0 },
+  flat: { 'Mac': 0, 'iPhone': 0, 'iPad': 0, 'Apple Watch': 0, 'Halo': 0, 'AirPods': 0, 'Indosat': 0, 'XL': 0 },
   accTiers: [{ min: 0, rate: 0 }, { min: 0, rate: 0 }, { min: 0, rate: 0 }, { min: 0, rate: 0 }, { min: 0, rate: 0 }],
   protTiers: [{ min: 0, rate: 0 }, { min: 0, rate: 0 }],
   gajiPokok: 3013000,
@@ -7692,7 +7720,7 @@ function resetDashboardClientCache() {
   try { dashboardData = null; } catch (e) {}
 }
 
-const FLAT_LABEL = { 'Mac': 'Mac', 'iPhone': 'iPhone', 'iPad': 'iPad', 'Apple Watch': 'Apple Watch', 'Halo': 'Telkomsel', 'AirPods': 'AirPods', 'Indosat': 'Indosat' };
+const FLAT_LABEL = { 'Mac': 'Mac', 'iPhone': 'iPhone', 'iPad': 'iPad', 'Apple Watch': 'Apple Watch', 'Halo': 'Telkomsel', 'AirPods': 'AirPods', 'Indosat': 'Indosat', 'XL': 'XL' };
 function tierRowsHtml(list, cls) {
   return list.map(t => `<div class="fb-grid2 ${cls}"><input type="text" inputmode="numeric" class="fb-min" placeholder="Minimal harga" value="${t.min ? fmt(t.min) : ''}"><input type="text" inputmode="numeric" class="fb-rate" placeholder="Insentif" value="${t.rate ? fmt(t.rate) : ''}"></div>`).join('');
 }
@@ -8836,7 +8864,8 @@ const RANK_CATS = [
   { key: 'acc', label: 'Accy', field: 'accSales' },
   { key: 'qoala', label: 'Qoala', field: 'qoalaSales' },
   { key: 'tsel', label: 'Tsel', field: 'telkomselSales' },
-  { key: 'isat', label: 'iSat', field: 'indosatSales' }
+  { key: 'isat', label: 'iSat', field: 'indosatSales' },
+  { key: 'xl', label: 'XL', field: 'xlSales' }
 ];
 
 function buildRankChips() {
