@@ -9909,7 +9909,8 @@ async function loadPromo(force) {
   if (PROMO && !force) return PROMO;
   try {
     const s = await getDoc(doc(db, 'pricelist', 'promo'));
-    PROMO = s.exists() ? s.data() : { promos: [] };
+    if (s.exists()) { const d = s.data(); PROMO = Object.assign({}, d, { promos: d.json ? JSON.parse(d.json) : (d.promos || []) }); }
+    else PROMO = { promos: [] };
   } catch (e) { PROMO = { promos: [], error: e.message }; }
   return PROMO;
 }
@@ -9958,7 +9959,10 @@ window.uploadPromo = async function () {
     if (!promos.length) throw new Error('Tidak ada program promo yang terbaca dari file ini');
     st.textContent = 'Menyimpan ' + promos.length + ' promo...';
     const data = { fileName: f.name.replace(/\.xlsx?$/i, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim(), uploadedAt: new Date().toISOString(), promos };
-    await setDoc(doc(db, 'pricelist', 'promo'), data);
+    // Firestore tidak mendukung array di dalam array, jadi daftar promo disimpan sebagai teks JSON
+    const json = JSON.stringify(promos);
+    if (json.length > 950000) throw new Error('File promo terlalu besar untuk disimpan (' + Math.round(json.length / 1024) + ' KB)');
+    await setDoc(doc(db, 'pricelist', 'promo'), { fileName: data.fileName, uploadedAt: data.uploadedAt, count: promos.length, json });
     PROMO = data;
     st.style.color = '#15803D';
     const exp = promos.filter(p => { const d = promoDaysLeft(p); return d != null && d < 0; }).length;
