@@ -653,6 +653,81 @@ window.DigimapLogic = (function () {
   function isIndosatRow(cat, prodUpper) { return cat === 'Indosat' || isIdtName(prodUpper); }
   function isXlRow(cat, prodUpper) { return cat === 'XL' || isXlName(prodUpper) || /\bXL\b/.test(prodUpper) && cat !== 'Accessories'; }
 
+  // ===== PROMO BUNDLING: rangkum workbook "PRICE LIST PROMO BUNDLING" =====
+  var PROMO_MON = { jan: 1, januari: 1, january: 1, feb: 2, februari: 2, february: 2, mar: 3, maret: 3, march: 3, apr: 4, april: 4, mei: 5, may: 5, jun: 6, juni: 6, june: 6, jul: 7, juli: 7, july: 7, agu: 8, agt: 8, agustus: 8, aug: 8, august: 8, sep: 9, sept: 9, september: 9, okt: 10, oktober: 10, oct: 10, october: 10, nov: 11, november: 11, des: 12, desember: 12, dec: 12, december: 12 };
+  function promoParseDay(txt, fallbackYear) {
+    var m = String(txt || '').toLowerCase().match(/(\d{1,2})\s*([a-z]+)\.?\s*(\d{4})?/);
+    if (!m || !PROMO_MON[m[2]] && !PROMO_MON[m[2].slice(0, 3)]) return null;
+    var mon = PROMO_MON[m[2]] || PROMO_MON[m[2].slice(0, 3)];
+    var y = m[3] ? Number(m[3]) : (fallbackYear || 0);
+    return { y: y, m: mon, d: Number(m[1]) };
+  }
+  function promoIso(o) { return o && o.y ? o.y + '-' + String(o.m).padStart(2, '0') + '-' + String(o.d).padStart(2, '0') : ''; }
+  function promoPeriod(text) {
+    var t = String(text || '').replace(/^.*?effective\s*date\s*:?/i, '').trim();
+    var parts = t.split(/\s+-\s*|\s*-\s+|-(?=\s*further)|\s*–\s*/i);
+    var startTxt = parts[0] || '', endTxt = parts.slice(1).join(' - ');
+    var open = /further/i.test(endTxt) || !endTxt;
+    var end = open ? null : promoParseDay(endTxt, 0);
+    var start = promoParseDay(startTxt, end ? end.y : 0);
+    if (end && !end.y && start && start.y) end.y = start.y;
+    if (start && end && start.y && end.y && (start.m > end.m) && start.y === end.y && !/\d{4}/.test(startTxt)) start.y = end.y - 1;
+    return { text: t.replace(/\s+/g, ' '), start: promoIso(start), end: open ? '' : promoIso(end), open: open };
+  }
+  function promoCats(desc) {
+    var d = String(desc || '').toUpperCase(), c = [];
+    if (/IPHONE/.test(d) && !/CASE|CABLE|GLASS|LENS|OPTIX|COMBAT|SCREEN/.test(d)) c.push('iPhone');
+    if (/IPAD/.test(d) && !/CVR|COVER|CASE|KEYBOARD|FOLIO/.test(d)) c.push('iPad');
+    if (/WATCH/.test(d) && !/BAND|STRAP|SB S\/M|SL-FAE|SP FAE|NS FAE/.test(d) || /^APPLE WATCH (SE|\d|ULTRA|S\d)/.test(d)) c.push('Watch');
+    if (/\b(MBA|MBP|MACBOOK|IMAC|MAC MINI)\b/.test(d)) c.push('Mac');
+    if (/AIRPODS/.test(d)) c.push('AirPods');
+    return c;
+  }
+  function parsePromoWorkbook(sheets) {
+    // sheets: [{ name, rows: [[...]] }]
+    var promos = [];
+    sheets.forEach(function (sh) {
+      var rows = sh.rows || [];
+      var title = '', periodTxt = '', main = {}, bund = {}, cats = {};
+      var mainOrder = [], bundOrder = [];
+      rows.forEach(function (r) {
+        var a = String(r[0] == null ? '' : r[0]).trim();
+        if (!title && a && !/^article$/i.test(a)) { title = a; return; }
+        if (/effective\s*date/i.test(a)) { periodTxt = a; return; }
+        var desc = String(r[1] == null ? '' : r[1]).trim();
+        var price = Number(r[2]) || 0;
+        if (a && desc && price > 0 && /[A-Z0-9]/.test(a) && !/^article$/i.test(a)) {
+          if (!main[a]) { main[a] = { a: a, d: desc, p: price }; mainOrder.push(a); }
+          promoCats(desc).forEach(function (c) { cats[c] = 1; });
+        }
+        var ba = String(r[3] == null ? '' : r[3]).trim(), bd = String(r[4] == null ? '' : r[4]).trim();
+        var bp = Number(r[5]) || 0, ben = Number(r[7]) || 0;
+        if (ba && bd && bp > 0 && !/^article$/i.test(ba)) {
+          var note = String(r[9] == null ? '' : r[9]).trim();
+          if (/\d{4,}|,\d+$|^site$/i.test(note)) note = '';
+          var b = bund[ba];
+          if (!b) { b = bund[ba] = { a: ba, d: bd, p: bp, min: ben, max: ben, note: note }; bundOrder.push(ba); }
+          else { b.min = Math.min(b.min, ben); b.max = Math.max(b.max, ben); if (!b.note && note) b.note = note; }
+          promoCats(bd).forEach(function (c) { cats[c] = 1; });
+        }
+      });
+      if (!mainOrder.length && !bundOrder.length) return;
+      var per = promoPeriod(periodTxt);
+      var sub = /^program bundling digimap$|^pwp independence day/i.test(title) ? '' : title;
+      var maxBen = 0, minBen = Infinity;
+      bundOrder.forEach(function (k) { maxBen = Math.max(maxBen, bund[k].max); if (bund[k].min > 0) minBen = Math.min(minBen, bund[k].min); });
+      promos.push({
+        name: String(sh.name || '').trim(), sub: sub,
+        period: per.text, start: per.start, end: per.end, open: per.open,
+        cats: Object.keys(cats),
+        benMin: minBen === Infinity ? 0 : Math.round(minBen), benMax: Math.round(maxBen),
+        main: mainOrder.map(function (k) { var x = main[k]; return [x.a, x.d, x.p]; }),
+        bund: bundOrder.map(function (k) { var x = bund[k]; return [x.a, x.d, Math.round(x.p), Math.round(x.min), Math.round(x.max), x.note]; })
+      });
+    });
+    return promos;
+  }
+
   function computeDailySales(rows, dateIso) {
     var staffMap = {};
     rows.forEach(function (r) {
@@ -796,7 +871,7 @@ window.DigimapLogic = (function () {
   }
 
   return {
-    CATS: CATS, FLAT_ORDER: FLAT_ORDER, fixVasCat: fixVasCat, displayName: displayName, staffKey: staffKey, toIsoDate: toIsoDate,
+    CATS: CATS, FLAT_ORDER: FLAT_ORDER, fixVasCat: fixVasCat, parsePromoWorkbook: parsePromoWorkbook, promoPeriod: promoPeriod, displayName: displayName, staffKey: staffKey, toIsoDate: toIsoDate,
     mapCategory: mapCategory, parseIndonesianNumber: parseIndonesianNumber, buildSkuMap: buildSkuMap,
     parseSpw: parseSpw, parseSalesReturn: parseSalesReturn, resolveReturns: resolveReturns, parseFlatRawSheet: parseFlatRawSheet, parseStock: parseStock, parsePriceList: parsePriceList, plKey: plKey,
     computeDashboard: computeDashboard, computeDailySales: computeDailySales, computeClosingReport: computeClosingReport,
@@ -2326,6 +2401,45 @@ window.DigimapLogic = (function () {
     .ak-done-b .btn-outline.copied { background:#DCF5E3; color:#15803D; }
     .ak-wa { display:flex; align-items:center; justify-content:center; border-radius:12px; background:#DCF5E3; color:#157F3B; font-weight:700; text-decoration:none; font-size:14px; padding:10px; }
     .ak-link { all:unset; cursor:pointer; display:block; margin:14px auto 0; font-size:13px; font-weight:600; color:var(--primary); }
+    .pr-search { display:flex; align-items:center; gap:8px; background:#fff; border:1px solid var(--border); border-radius:14px; padding:0 12px; margin-bottom:10px; }
+    .pr-search .ic { width:17px; height:17px; color:#9CA3AF; flex-shrink:0; }
+    .pr-search input { border:0 !important; outline:0; background:transparent !important; padding:11px 0 !important; margin:0 !important; font-size:14px; flex:1; min-width:0; box-shadow:none !important; }
+    .pr-chips { display:flex; gap:6px; overflow-x:auto; margin-bottom:6px; padding-bottom:4px; scrollbar-width:none; }
+    .pr-chips::-webkit-scrollbar { display:none; }
+    .pr-chips .chip-btn { flex:0 0 auto; }
+    .pr-chips small { opacity:.7; margin-left:2px; }
+    .pr-sec { font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--text-muted); margin:12px 4px 6px; }
+    .pr-sec.red { color:#B45309; }
+    .pr-list { background:#fff; border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+    .pr-card { border-bottom:1px solid var(--border); }
+    .pr-card:last-child { border-bottom:0; }
+    .pr-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; padding:12px 14px 2px; cursor:pointer; }
+    .pr-ttl { font-size:14px; font-weight:700; color:var(--text-main); }
+    .pr-tag { display:inline-block; vertical-align:1px; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:999px; margin-left:2px; }
+    .pr-tag.red { background:#FDECEC; color:#B91C1C; } .pr-tag.blue { background:#EAF2FD; color:#1D5FBF; }
+    .pr-ben { flex-shrink:0; font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; background:#E8F3EA; color:#2F6B3A; white-space:nowrap; }
+    .pr-meta { font-size:12px; color:var(--text-muted); padding:0 14px 12px; cursor:pointer; }
+    .pr-meta::after { content:' ›'; }
+    .pr-card.open .pr-meta::after { content:' ‹'; }
+    .pr-det { display:none; padding:4px 14px 14px; background:#FAFAFA; border-top:1px dashed var(--border); }
+    .pr-card.open .pr-det { display:block; }
+    .pr-lbl { font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--text-muted); margin:10px 0 4px; }
+    .pr-grp { padding:6px 0; border-bottom:1px solid #EFEFEF; }
+    .pr-grp-t { font-size:13px; font-weight:700; color:var(--text-main); }
+    .pr-grp-t span { font-weight:500; color:var(--text-muted); font-size:12px; }
+    .pr-grp-s { font-size:11.5px; color:var(--text-muted); margin-top:1px; }
+    .pr-grp-p { font-size:12px; font-weight:600; color:var(--primary); margin-top:1px; }
+    .pr-row { display:flex; justify-content:space-between; gap:10px; font-size:12.5px; padding:6px 0; border-bottom:1px solid #EFEFEF; }
+    .pr-row span { color:var(--text-main); min-width:0; }
+    .pr-row b { flex-shrink:0; text-align:right; font-weight:700; white-space:nowrap; }
+    .pr-row s { color:#9CA3AF; font-weight:500; margin-right:3px; }
+    .pr-row em { display:block; font-style:normal; font-size:11px; color:#2F6B3A; }
+    .pr-note { font-style:normal; font-size:10.5px; font-weight:700; background:#FFF4D6; color:#8A5A00; padding:1px 6px; border-radius:999px; white-space:nowrap; }
+    .pr-grp.hit, .pr-row.hit { background:#FFF9DB; margin:0 -6px; padding-left:6px; padding-right:6px; border-radius:6px; }
+    .pr-more { all:unset; cursor:pointer; display:block; font-size:12px; font-weight:600; color:var(--primary); padding:8px 0 2px; }
+    .pr-period { font-size:11px; color:var(--text-muted); margin-top:10px; }
+    .pr-empty { text-align:center; color:var(--text-muted); font-size:13px; padding:24px 10px; background:#fff; border-radius:16px; border:1px dashed var(--border); }
+    .pr-foot { font-size:11px; color:var(--text-muted); text-align:center; margin-top:12px; }
     .tg-panel { background:#F2F2F2; border-radius:22px; padding:14px 12px 12px; margin:0 -4px 16px; }
     .tg-panel > .section-title, .tg-panel > .daily-header-row { margin:0 4px 10px !important; padding:0 !important; }
     .tg-panel > .app-head { margin:0 4px 12px; padding:0; }
@@ -2434,6 +2548,13 @@ window.DigimapLogic = (function () {
       <label>5. File Price List</label><input type="file" id="filePL" accept=".xlsx, .xls">
       <button id="btnUpload" class="btn-primary" onclick="uploadData()">Sinkronisasi Data</button>
       <div id="status"></div>
+    </div>
+    <div class="card">
+      <h2>Promo Bundling</h2>
+      <p style="text-align:center; font-size:12px; color:var(--text-muted); margin-bottom: 20px;">Unggah file Price List Promo Bundling. Promo dirangkum otomatis di Staf → Promo Berjalan.</p>
+      <label>File Price List Promo Bundling</label><input type="file" id="filePromo" accept=".xlsx, .xls">
+      <button id="btnUploadPromo" class="btn-primary" onclick="uploadPromo()">Simpan Promo</button>
+      <div id="statusPromo" style="margin-top:14px;text-align:center;font-weight:500;font-size:13px;"></div>
     </div>
     <div class="card">
       <h2>Data Historis LFL</h2>
@@ -7180,6 +7301,7 @@ function applyRoleUi() {
   buildWowView();
   buildRankChips();
   buildReportFeature();
+  buildPromoFeature();
   if (canSeeAdmin()) { buildAdminPanel(); mondaySlideBanner(); }
   if (isAdmin()) addTeamOrderBtn();
   if (isDemo()) installDemoGuards();
@@ -9679,6 +9801,172 @@ function openTeamOrder() {
   document.addEventListener('click', () => { setTimeout(apply, 60); setTimeout(apply, 700); }, true);
   window.addEventListener('load', apply);
 })();
+
+// =========================================================
+// PROMO BUNDLING: Menu Staf > Promo
+// =========================================================
+const PROMO_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>';
+let PROMO = null, promoCat = 'Semua', promoQ = '';
+const promoMoney = n => { n = Number(n) || 0; const a = Math.abs(n); if (a >= 1e6) return (n / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' jt'; if (a >= 1e3) return Math.round(n / 1e3).toLocaleString('id-ID') + ' rb'; return n.toLocaleString('id-ID'); };
+const promoNum = n => (Number(n) || 0).toLocaleString('id-ID');
+const promoTitle = s => String(s || '').replace(/\s+/g, ' ').trim().replace(/\bpwp\b/gi, 'PWP').replace(/\baw\b/gi, 'AW').replace(/\bmba\b/gi, 'MBA').replace(/\bmbp\b/gi, 'MBP').replace(/^iphone/i, 'iPhone').replace(/^ipad/i, 'iPad').replace(/\bkeyborad\b/gi, 'keyboard');
+function promoDaysLeft(p) {
+  if (p.open || !p.end) return null;
+  const end = new Date(p.end + 'T23:59:59'), now = new Date();
+  return Math.ceil((end - now) / 86400000);
+}
+function promoFmtDate(iso) { if (!iso) return ''; const d = new Date(iso + 'T00:00:00'); return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }); }
+function promoGroup(items) {
+  // kelompokkan per model: "IPHONE 18 PRO 256GB BLACK" -> model "iPhone 18 Pro", varian 256GB, warna Black
+  const groups = {}, order = [], loose = [];
+  items.forEach(it => {
+    const d = String(it[1] || '').replace(/\s+/g, ' ').trim();
+    const m = d.match(/^(.*?)\s+(\d+\s?(?:GB|TB))\b\s*-?\s*(.*)$/i);
+    if (!m) { loose.push(it); return; }
+    const model = m[1].replace(/\b(\w)(\w*)/g, (x, a, b) => a.toUpperCase() + b.toLowerCase()).replace(/^Iphone/, 'iPhone').replace(/^Ipad/, 'iPad').replace(/Wi-fi/g, 'Wi-Fi').replace(/^(\d+-Inch) Ipad/i, '$1 iPad');
+    const k = model.toLowerCase();
+    if (!groups[k]) { groups[k] = { model, caps: [], colors: [], pmin: Infinity, pmax: 0 }; order.push(k); }
+    const g = groups[k], cap = m[2].replace(/\s/g, '').toUpperCase(), col = m[3].replace(/\b(\w)(\w*)/g, (x, a, b) => a.toUpperCase() + b.toLowerCase());
+    if (g.caps.indexOf(cap) === -1) g.caps.push(cap);
+    if (col && g.colors.indexOf(col) === -1) g.colors.push(col);
+    g.pmin = Math.min(g.pmin, it[2]); g.pmax = Math.max(g.pmax, it[2]);
+  });
+  return { groups: order.map(k => groups[k]), loose };
+}
+function promoItemsHtml(items, q) {
+  const { groups, loose } = promoGroup(items);
+  const hit = s => q && String(s).toLowerCase().indexOf(q) !== -1;
+  let h = groups.map(g => `<div class="pr-grp${hit(g.model) ? ' hit' : ''}"><div class="pr-grp-t">${esc(g.model)} <span>${esc(g.caps.join(' · '))}</span></div>
+    ${g.colors.length ? `<div class="pr-grp-s">${esc(g.colors.join(', '))}</div>` : ''}
+    <div class="pr-grp-p">${g.pmin === g.pmax ? promoNum(g.pmin) : promoNum(g.pmin) + ' – ' + promoNum(g.pmax)}</div></div>`).join('');
+  if (loose.length) {
+    const show = loose.slice(0, 8);
+    h += show.map(it => `<div class="pr-row${hit(it[1]) ? ' hit' : ''}"><span>${esc(it[1])}</span><b>${promoNum(it[2])}</b></div>`).join('');
+    if (loose.length > show.length) h += `<button type="button" class="pr-more" data-more>+${loose.length - show.length} produk lainnya</button><div class="pr-rest" style="display:none">` +
+      loose.slice(8).map(it => `<div class="pr-row${hit(it[1]) ? ' hit' : ''}"><span>${esc(it[1])}</span><b>${promoNum(it[2])}</b></div>`).join('') + '</div>';
+  }
+  return h;
+}
+function promoBundHtml(bund, q) {
+  const hit = s => q && String(s).toLowerCase().indexOf(q) !== -1;
+  const rows = bund.map(b => {
+    const [a, d, p, mn, mx, note] = b;
+    const ben = mx > 0 ? (mn === mx ? mx : null) : 0;
+    const after = ben != null && ben > 0 ? Math.max(0, p - ben) : null;
+    return `<div class="pr-row${hit(d) ? ' hit' : ''}"><span>${esc(d)}${note ? ` <i class="pr-note">${esc(note)}</i>` : ''}</span>
+      <b>${after != null ? `<s>${promoNum(p)}</s> ${after === 0 ? 'GRATIS' : promoNum(after)}` : (mx > 0 ? `${promoNum(p)} <em>hemat ${promoMoney(mn)}–${promoMoney(mx)}</em>` : promoNum(p))}</b></div>`;
+  });
+  const show = rows.slice(0, 10);
+  return show.join('') + (rows.length > 10 ? `<button type="button" class="pr-more" data-more>+${rows.length - 10} lainnya</button><div class="pr-rest" style="display:none">${rows.slice(10).join('')}</div>` : '');
+}
+function promoMatches(p, q) {
+  if (!q) return true;
+  const words = q.split(/\s+/).filter(Boolean);
+  const hay = (p.name + ' ' + p.sub + ' ' + p.main.map(x => x[1]).join(' ') + ' ' + p.bund.map(x => x[1]).join(' ')).toLowerCase();
+  return words.every(w => hay.indexOf(w) !== -1);
+}
+function renderPromoPage() {
+  const box = $('promoBody'); if (!box) return;
+  if (!PROMO) { box.innerHTML = '<div class="pr-empty">Memuat promo...</div>'; return; }
+  if (!PROMO.promos || !PROMO.promos.length) { box.innerHTML = '<div class="pr-empty">Belum ada data promo. Admin bisa mengunggah file Price List Promo Bundling di Admin → Sync.</div>'; return; }
+  const all = PROMO.promos.map((p, i) => Object.assign({ i, left: promoDaysLeft(p) }, p));
+  const active = all.filter(p => p.left == null || p.left >= 0);
+  const expired = all.length - active.length;
+  const cats = ['iPhone', 'iPad', 'Watch', 'Mac', 'AirPods'];
+  const q = promoQ.trim().toLowerCase();
+  const list = active.filter(p => (promoCat === 'Semua' || p.cats.indexOf(promoCat) !== -1) && promoMatches(p, q));
+  const soon = list.filter(p => p.left != null && p.left <= 14).sort((a, b) => a.left - b.left);
+  const rest = list.filter(p => soon.indexOf(p) === -1).sort((a, b) => (b.start || '0').localeCompare(a.start || '0'));
+  const card = p => {
+    const ben = p.benMax > 0 ? (p.benMin && p.benMin !== p.benMax ? `hemat ${promoMoney(p.benMin)}–${promoMoney(p.benMax)}` : `hemat ${promoMoney(p.benMax)}`) : '';
+    const until = p.open ? 'sampai pemberitahuan' : 's.d. ' + promoFmtDate(p.end);
+    const fresh = p.start && (Date.now() - new Date(p.start + 'T00:00:00')) / 86400000 <= 14 && (Date.now() >= new Date(p.start + 'T00:00:00'));
+    const tag = p.left != null && p.left <= 14 ? `<span class="pr-tag red">${p.left === 0 ? 'hari terakhir' : p.left + ' hari lagi'}</span>` : (fresh ? '<span class="pr-tag blue">baru</span>' : '');
+    return `<div class="pr-card" data-i="${p.i}">
+      <div class="pr-head"><div class="pr-ttl">${esc(promoTitle(p.name))} ${tag}</div>${ben ? `<span class="pr-ben">${esc(ben)}</span>` : ''}</div>
+      <div class="pr-meta">${esc(until)} · ${p.main.length} produk${p.sub ? ' · ' + esc(promoTitle(p.sub)) : ''}</div>
+      <div class="pr-det">
+        <div class="pr-lbl">Produk</div>${promoItemsHtml(p.main, q)}
+        <div class="pr-lbl">Bundling dengan</div>${promoBundHtml(p.bund, q)}
+        <div class="pr-period">Periode: ${esc(p.period || '-')}</div>
+      </div></div>`;
+  };
+  box.innerHTML = `
+    <div class="pr-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="search" id="promoQ" placeholder="Cari produk, mis. iPhone 17 256" value="${esc(promoQ)}" autocomplete="off"></div>
+    <div class="pr-chips">${['Semua'].concat(cats).map(c => { const n = c === 'Semua' ? active.length : active.filter(p => p.cats.indexOf(c) !== -1).length; return n ? `<button type="button" class="chip-btn${c === promoCat ? ' active' : ''}" data-c="${c}">${c} <small>${n}</small></button>` : ''; }).join('')}</div>
+    ${soon.length ? `<div class="pr-sec red">Segera berakhir</div><div class="pr-list">${soon.map(card).join('')}</div>` : ''}
+    ${rest.length ? `<div class="pr-sec">${soon.length ? 'Promo lainnya' : 'Promo berjalan'}</div><div class="pr-list">${rest.map(card).join('')}</div>` : ''}
+    ${!list.length ? '<div class="pr-empty">Tidak ada promo yang cocok.</div>' : ''}
+    <div class="pr-foot">${esc(PROMO.fileName || 'Price list promo')} · diunggah ${esc(promoFmtDate((PROMO.uploadedAt || '').slice(0, 10)))}${expired ? ` · ${expired} promo sudah berakhir disembunyikan` : ''}</div>`;
+  const inp = $('promoQ');
+  inp.addEventListener('input', () => { promoQ = inp.value; clearTimeout(inp._t); inp._t = setTimeout(() => { const pos = inp.selectionStart; renderPromoPage(); const n = $('promoQ'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} }, 250); });
+  box.querySelectorAll('.pr-chips button').forEach(b => b.addEventListener('click', () => { promoCat = b.dataset.c; renderPromoPage(); }));
+  box.querySelectorAll('.pr-card').forEach(c => c.querySelector('.pr-head').addEventListener('click', () => c.classList.toggle('open')));
+  box.querySelectorAll('.pr-card').forEach(c => c.querySelector('.pr-meta').addEventListener('click', () => c.classList.toggle('open')));
+  box.querySelectorAll('[data-more]').forEach(b => b.addEventListener('click', () => { b.nextElementSibling.style.display = ''; b.remove(); }));
+  if (q && list.length <= 3) box.querySelectorAll('.pr-card').forEach(c => c.classList.add('open'));
+}
+async function loadPromo(force) {
+  if (PROMO && !force) return PROMO;
+  try {
+    const s = await getDoc(doc(db, 'pricelist', 'promo'));
+    PROMO = s.exists() ? s.data() : { promos: [] };
+  } catch (e) { PROMO = { promos: [], error: e.message }; }
+  return PROMO;
+}
+function buildPromoFeature() {
+  if ($('sub-promo')) return;
+  const hub = $('staffHubChoice'); if (!hub) return;
+  const card = document.createElement('div');
+  card.className = 'hub-choice-card';
+  card.setAttribute('onclick', "openStaffSubMenu('promo')");
+  card.innerHTML = `<div class="hub-choice-icon" style="background:#FDECEC;color:#DC2626">${PROMO_ICON}</div>
+    <div class="hub-choice-info"><div class="hub-choice-title">Promo Berjalan</div><div class="hub-choice-desc">Rangkuman promo bundling yang sedang berlaku</div></div>
+    <div class="hub-choice-arrow">›</div>`;
+  hub.appendChild(card);
+  const scroll = $('staffSubSwitcher').querySelector('.admin-switch-scroll') || $('staffSubSwitcher');
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.id = 'btnSubPromo'; btn.className = 'sub-switch-btn';
+  btn.setAttribute('onclick', "openStaffSubMenu('promo')");
+  btn.innerHTML = PROMO_ICON + ' Promo';
+  scroll.appendChild(btn);
+  const sub = document.createElement('div');
+  sub.id = 'sub-promo'; sub.style.display = 'none';
+  sub.innerHTML = `<div class="hero-header"><div class="hero-title">Staf</div><div class="hero-name" style="font-size:21px;">Promo Berjalan</div>
+    <div style="font-size:12px; opacity:0.9; margin-top:4px;">Ketuk promo untuk melihat produk dan potongannya</div></div><div id="promoBody"></div>`;
+  const ref = $('sub-links'); ref.parentNode.insertBefore(sub, ref);
+  const origOpen = window.openStaffSubMenu, origHub = window.showStaffHubChoice;
+  window.openStaffSubMenu = function (name) {
+    origOpen(name);
+    $('sub-promo').style.display = name === 'promo' ? 'block' : 'none';
+    $('btnSubPromo').classList.toggle('active', name === 'promo');
+    if (name === 'promo') { renderPromoPage(); loadPromo().then(renderPromoPage); }
+  };
+  window.showStaffHubChoice = function () { origHub(); $('sub-promo').style.display = 'none'; };
+  document.querySelectorAll('#sub-promo').forEach(el => el.classList.add('tg-panel'));
+}
+window.uploadPromo = async function () {
+  const f = $('filePromo') && $('filePromo').files[0];
+  const st = $('statusPromo');
+  if (!f) { st.textContent = 'Pilih file Price List Promo Bundling dulu.'; st.style.color = 'var(--danger, #DC2626)'; return; }
+  if (isDemo()) { st.textContent = 'Mode demo tidak bisa mengunggah.'; return; }
+  st.style.color = 'var(--text-muted)'; st.textContent = 'Membaca file...';
+  try {
+    const buf = await f.arrayBuffer();
+    const wb = XLSX.read(new Uint8Array(buf), { type: 'array' });
+    const sheets = wb.SheetNames.map(n => ({ name: n, rows: XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '' }) }));
+    const promos = L.parsePromoWorkbook(sheets);
+    if (!promos.length) throw new Error('Tidak ada program promo yang terbaca dari file ini');
+    st.textContent = 'Menyimpan ' + promos.length + ' promo...';
+    const data = { fileName: f.name.replace(/\.xlsx?$/i, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim(), uploadedAt: new Date().toISOString(), promos };
+    await setDoc(doc(db, 'pricelist', 'promo'), data);
+    PROMO = data;
+    st.style.color = '#15803D';
+    const exp = promos.filter(p => { const d = promoDaysLeft(p); return d != null && d < 0; }).length;
+    st.textContent = '✓ ' + promos.length + ' program promo tersimpan' + (exp ? ' (' + exp + ' sudah berakhir, disembunyikan)' : '') + '.';
+    $('filePromo').value = '';
+  } catch (e) { st.style.color = 'var(--danger, #DC2626)'; st.textContent = 'Gagal: ' + (e.message || e); }
+};
 
 
 // =========================================================
