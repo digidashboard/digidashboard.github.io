@@ -733,7 +733,7 @@ window.DigimapLogic = (function () {
     rows.forEach(function (r) {
       if (r.date !== dateIso) return;
       var name = String(r.n).trim();
-      var prodUpper = String(r.p || '').toUpperCase();
+      var prodUpper = (String(r.p || '') + ' ' + String(r.k || '')).toUpperCase();
       var sales = Number(r.a) || 0;
       var qty = sales < 0 ? -1 : 1;
       var cat = String(r.c || '').trim();
@@ -7328,7 +7328,7 @@ async function loadMonth(ym, force) {
   if (monthCache[ym] && !force) return monthCache[ym];
   const snap = await getDocs(query(collection(db, 'sales'), where('ym', '==', ym)));
   const rows = [];
-  snap.forEach(d => { const v = d.data(); (v.rows || []).forEach(r => { const x = Object.assign({ date: v.date }, r); x.c = L.fixVasCat(x.c, x.p); rows.push(x); }); });
+  snap.forEach(d => { const v = d.data(); (v.rows || []).forEach(r => { const x = Object.assign({ date: v.date }, r); x.c = L.fixVasCat(x.c, (x.p || '') + ' ' + (x.k || '') + ' ' + (x.i || '')); rows.push(x); }); });
   rows.sort((a, b) => a.date < b.date ? -1 : (a.date > b.date ? 1 : 0));
   monthCache[ym] = rows;
   return rows;
