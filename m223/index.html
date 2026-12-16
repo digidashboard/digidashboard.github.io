@@ -8135,8 +8135,7 @@ function buildAdminHub(tab, wrap) {
   const builtIn = Array.from(tab.children).filter(el => el.classList.contains('card'));
   const subSync = document.createElement('div'); subSync.id = 'admin-sub-sync'; subSync.className = 'admin-sub'; subSync.style.display = 'none';
   const subLfl = document.createElement('div'); subLfl.id = 'admin-sub-lfl'; subLfl.className = 'admin-sub'; subLfl.style.display = 'none';
-  if (builtIn[0]) subSync.appendChild(builtIn[0]);
-  if (builtIn[1]) subLfl.appendChild(builtIn[1]);
+  builtIn.forEach(c => { (c.querySelector('#fileLflSPW') ? subLfl : subSync).appendChild(c); });
 
   const hubEl = document.createElement('div');
   hubEl.id = 'adminHubChoice';
