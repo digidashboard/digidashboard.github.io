@@ -2440,6 +2440,16 @@ window.DigimapLogic = (function () {
     .pr-period { font-size:11px; color:var(--text-muted); margin-top:10px; }
     .pr-empty { text-align:center; color:var(--text-muted); font-size:13px; padding:24px 10px; background:#fff; border-radius:16px; border:1px dashed var(--border); }
     .pr-foot { font-size:11px; color:var(--text-muted); text-align:center; margin-top:12px; }
+    .dsc-traffic { margin-top:8px; padding-top:10px; border-top:1px dashed var(--border); }
+    .dsc-tr-main { display:grid; grid-template-columns:auto 1fr auto auto; gap:4px 10px; align-items:baseline; font-size:13px; color:var(--text-muted); }
+    .dsc-tr-main b { color:var(--text-main); font-size:14px; font-variant-numeric:tabular-nums; }
+    .dsc-tr-main b.cvr { color:var(--primary); font-size:16px; }
+    .dsc-tr-sub { font-size:11.5px; color:var(--text-muted); margin-top:2px; }
+    .dsc-tr-note { font-size:11.5px; color:#B45309; margin-top:4px; }
+    .dsc-tr-input { display:flex; gap:6px; margin-top:8px; }
+    .dsc-tr-input input { flex:1; min-width:0; margin:0 !important; padding:9px 12px !important; border:1px solid var(--border); border-radius:10px; font-size:14px; }
+    .dsc-tr-input button { flex-shrink:0; border:0; border-radius:10px; padding:0 14px; background:var(--primary); color:#fff; font-weight:600; font-size:13px; cursor:pointer; }
+    .dsc-tr-input button:disabled { opacity:.6; }
     .tg-panel { background:#F2F2F2; border-radius:22px; padding:14px 12px 12px; margin:0 -4px 16px; }
     .tg-panel > .section-title, .tg-panel > .daily-header-row { margin:0 4px 10px !important; padding:0 !important; }
     .tg-panel > .app-head { margin:0 4px 12px; padding:0; }
@@ -9131,7 +9141,7 @@ function buildReportFeature() {
   const staffQty = document.querySelector('#staffView .qty-row-scroll');
   if (staffQty) { const d = document.createElement('div'); d.id = 'staffReportBox'; d.className = 'rep-box'; staffQty.parentNode.insertBefore(d, staffQty.nextSibling); }
   const origStore = window.loadStoreDailySales, origStaff = window.loadDailySales;
-  window.loadStoreDailySales = async function () { const r = await origStore.apply(this, arguments); renderReportsInDaily('store'); return r; };
+  window.loadStoreDailySales = async function () { const r = await origStore.apply(this, arguments); renderReportsInDaily('store'); renderTrafficRow(); return r; };
   window.loadDailySales = async function () { const r = await origStaff.apply(this, arguments); renderReportsInDaily('staff'); return r; };
 
   // kartu di hub Staf
@@ -10020,6 +10030,68 @@ window.uploadPromo = async function () {
   } catch (e) { st.style.color = 'var(--danger, #DC2626)'; st.textContent = 'Gagal: ' + (e.message || e); }
 };
 
+// =========================================================
+// TRAFFIC HARIAN & CVR (Sales Harian toko). Diisi admin per hari.
+// Disimpan di traffic/d-YYYY-MM-DD { count }; traffic/<senin> tetap untuk slide mingguan.
+// =========================================================
+let TRAFFIC_DAYS = null;
+async function loadTrafficDays(force) {
+  if (TRAFFIC_DAYS && !force) return TRAFFIC_DAYS;
+  const map = {};
+  try { (await listCollection('traffic')).forEach(d => { if (String(d.id).startsWith('d-')) map[d.id.slice(2)] = Number(d.count) || 0; }); } catch (e) {}
+  TRAFFIC_DAYS = map;
+  return map;
+}
+function trDays(start, end) {
+  const out = []; const d = new Date(start + 'T00:00:00'), e = new Date(end + 'T00:00:00');
+  for (; d <= e && out.length < 400; d.setDate(d.getDate() + 1)) out.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'));
+  return out;
+}
+let trSeq = 0;
+async function renderTrafficRow() {
+  const xlRow = $('valStoreDailyXL') && $('valStoreDailyXL').closest('.dsc-row');
+  if (!xlRow) return;
+  let row = $('storeTrafficRow');
+  if (!row) {
+    row = document.createElement('div'); row.id = 'storeTrafficRow'; row.className = 'dsc-traffic';
+    xlRow.parentNode.insertBefore(row, xlRow.nextSibling);
+  }
+  const start = ($('storeDailyStartDate') || {}).value || todayIso();
+  const end = ($('storeDailyEndDate') || {}).value || start;
+  const single = start === end;
+  const seq = ++trSeq;
+  row.innerHTML = '<div class="dsc-tr-main"><span>Traffic</span><b>…</b><span>CVR</span><b>…</b></div>';
+  const [days, rows] = await Promise.all([loadTrafficDays(), loadRange(start, end).catch(() => [])]);
+  if (seq !== trSeq) return;
+  const list = trDays(start, end);
+  const filled = list.filter(d => days[d] > 0);
+  const traffic = filled.reduce((s, d) => s + days[d], 0);
+  const trxAll = L.computeWeekKpi(rows, start, end).trx || 0;
+  const trxFilled = filled.length === list.length ? trxAll : (filled.length ? L.computeWeekKpi(rows.filter(r => days[r.date] > 0), start, end).trx || 0 : 0);
+  const cvr = traffic > 0 ? trxFilled / traffic * 100 : null;
+  const fmtPct = v => v.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%';
+  let note = '';
+  if (!single && filled.length && filled.length < list.length) note = `Traffic ${filled.length} dari ${list.length} hari terisi · CVR dihitung dari hari yang terisi saja`;
+  else if (!filled.length) note = single ? (isAdmin() ? 'Isi traffic tanggal ini untuk melihat CVR' : 'Traffic belum diisi admin') : 'Traffic di periode ini belum diisi';
+  row.innerHTML = `<div class="dsc-tr-main"><span>Traffic</span><b>${traffic ? traffic.toLocaleString('id-ID') : '-'}</b><span>CVR</span><b class="${cvr != null ? 'cvr' : ''}">${cvr != null ? fmtPct(cvr) : '-'}</b></div>
+    ${cvr != null ? `<div class="dsc-tr-sub">${trxFilled.toLocaleString('id-ID')} transaksi ÷ ${traffic.toLocaleString('id-ID')} pengunjung</div>` : ''}
+    ${note ? `<div class="dsc-tr-note">${esc(note)}</div>` : ''}
+    ${isAdmin() && !isDemo() && single ? `<div class="dsc-tr-input"><input type="number" id="trInput" inputmode="numeric" min="0" placeholder="Traffic ${esc(new Date(start + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }))}" value="${days[start] ? days[start] : ''}"><button type="button" id="trSave">Simpan</button></div>` : ''}
+    ${isAdmin() && !single ? '<div class="dsc-tr-sub">Pilih satu tanggal untuk mengisi traffic.</div>' : ''}`;
+  const btn = $('trSave');
+  if (btn) btn.addEventListener('click', async () => {
+    const v = Math.round(Number($('trInput').value));
+    if (!(v >= 0) || $('trInput').value === '') { $('trInput').focus(); return; }
+    btn.disabled = true; btn.textContent = 'Menyimpan...';
+    try {
+      if (v === 0) await deleteDoc(doc(db, 'traffic', 'd-' + start));
+      else await setDoc(doc(db, 'traffic', 'd-' + start), { count: v, date: start, by: ME.name || '', updatedAt: tsNow() });
+      TRAFFIC_DAYS = null;
+      renderTrafficRow();
+    } catch (e) { btn.disabled = false; btn.textContent = 'Gagal, coba lagi'; }
+  });
+}
+
 
 // =========================================================
 // SLIDE MINGGUAN (Senin–Minggu): pencapaian MTD, weekly per kategori,
@@ -10056,7 +10128,15 @@ function deltaOf(cur, prev, kind) {
 }
 
 async function getTraffic(mon) {
-  try { const s = await getDoc(doc(db, 'traffic', mon)); return s.exists() ? (Number(s.data().count) || 0) : 0; } catch (e) { return 0; }
+  try {
+    const s = await getDoc(doc(db, 'traffic', mon));
+    if (s.exists() && Number(s.data().count)) return Number(s.data().count) || 0;
+    // belum diisi per minggu: pakai jumlah traffic harian kalau 7 hari terisi semua
+    const days = await loadTrafficDays(true);
+    const d0 = new Date(mon + 'T00:00:00'); let sum = 0, n = 0;
+    for (let i = 0; i < 7; i++) { const d = new Date(d0); d.setDate(d0.getDate() + i); const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); if (days[k] > 0) { sum += days[k]; n++; } }
+    return n === 7 ? sum : 0;
+  } catch (e) { return 0; }
 }
 
 async function buildDeck(mon) {
