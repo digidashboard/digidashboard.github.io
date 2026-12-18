@@ -2448,7 +2448,26 @@ window.DigimapLogic = (function () {
     .tg-panel > .mini-grid, .tg-panel > .hero-ring-card { margin-bottom:8px; }
     .rk-podium { display:grid; grid-template-columns:1fr 1.15fr 1fr; align-items:end; gap:8px; padding:16px 12px 0; border-bottom:1px solid var(--border); }
     .rk-col { all:unset; display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; -webkit-tap-highlight-color:transparent; min-width:0; }
-    .rk-av { position:relative; width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px; overflow:hidden; border:3px solid #fff; box-shadow:0 0 0 2px currentColor; margin-bottom:4px; }
+    .rk-av { position:relative; width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px; overflow:hidden; border:3px solid #fff; margin-bottom:6px; }
+    .rk-p1 .rk-av { box-shadow:0 0 0 3px #E9B949, 0 0 14px 4px rgba(233,185,73,.5); }
+    .rk-p2 .rk-av { box-shadow:0 0 0 3px #B8C0CC, 0 0 10px 2px rgba(184,192,204,.6); }
+    .rk-p3 .rk-av { box-shadow:0 0 0 3px #D08A55, 0 0 10px 2px rgba(208,138,85,.45); }
+    .rk-col { position:relative; }
+    .rk-crown { position:absolute; top:-22px; left:50%; font-size:22px; line-height:1; transform:translateX(-50%); animation:rkFloat 2s ease-in-out infinite; z-index:2; pointer-events:none; }
+    @keyframes rkFloat { 0%,100% { transform:translate(-50%,0); } 50% { transform:translate(-50%,-4px); } }
+    .rk-podium { padding-top:28px !important; }
+    .rk-go .rk-col { opacity:0; transform:translateY(10px); animation:rkUp .5s cubic-bezier(.2,.8,.2,1) forwards; }
+    .rk-go .rk-p3 { animation-delay:.05s; } .rk-go .rk-p2 { animation-delay:.3s; } .rk-go .rk-p1 { animation-delay:.55s; }
+    .rk-go .rk-step { transform:scaleY(0); transform-origin:bottom; animation:rkGrow .6s cubic-bezier(.2,.8,.2,1) forwards; }
+    .rk-go .rk-p3 .rk-step { animation-delay:0s; } .rk-go .rk-p2 .rk-step { animation-delay:.15s; } .rk-go .rk-p1 .rk-step { animation-delay:.3s; }
+    @keyframes rkUp { to { opacity:1; transform:none; } }
+    @keyframes rkGrow { to { transform:none; } }
+    .rank-list { position:relative; overflow:hidden; }
+    .rk-cf-layer { position:absolute; inset:0; pointer-events:none; z-index:3; }
+    .rk-cf { position:absolute; top:-12px; width:7px; height:11px; border-radius:2px; opacity:0; animation:rkFall 2s ease-in forwards; }
+    @keyframes rkFall { 0% { opacity:1; transform:translateY(0) rotate(0); } 100% { opacity:0; transform:translateY(340px) rotate(540deg); } }
+    .rk-gap { font-size:11.5px; font-weight:600; color:#B45309; margin-top:2px; text-transform:none; }
+    @media (prefers-reduced-motion: reduce) { .rk-go .rk-col, .rk-go .rk-step { animation:none !important; opacity:1 !important; transform:none !important; } .rk-crown { animation:none; } }
     .rk-av img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
     .rk-p1 .rk-av { width:66px; height:66px; font-size:20px; }
     .rk-nm { font-size:13px; font-weight:600; color:var(--text-main); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -9699,6 +9718,14 @@ function openTeamOrder() {
       const sp = vc.querySelector('.rank-sales-wrap > span:first-child');
       if (sp && !vc.dataset.full) { vc.dataset.full = sp.textContent.trim(); sp.textContent = short(num(vc.dataset.full)); }
       tr.classList.toggle('rk-onpod', i < 3);
+      // jarak ke peringkat di atasnya (peringkat 4 ke bawah)
+      const old = nc.querySelector('.rk-gap'); if (old) old.remove();
+      if (i >= 3) {
+        const gap = num(data[i - 1].val) - num(data[i].val);
+        const g = document.createElement('div'); g.className = 'rk-gap';
+        g.textContent = gap > 0 ? 'kurang ' + short(gap) + ' ke #' + i : 'sama dengan #' + i;
+        nc.appendChild(g);
+      }
     });
     const top = data.slice(0, 3);
     if (!top.length) { pod.innerHTML = ''; pod.style.display = 'none'; busy = false; return; }
@@ -9707,14 +9734,36 @@ function openTeamOrder() {
     pod.innerHTML = order.map(i => {
       const r = top[i], pos = i + 1;
       return `<button type="button" class="rk-col rk-p${pos}" data-i="${i}">
-        <span class="rk-av" data-name="${esc(r.name)}"><span>${esc(initials(r.name))}</span></span>
+        ${pos === 1 ? '<span class="rk-crown" aria-hidden="true">👑</span>' : ''}<span class="rk-av" data-name="${esc(r.name)}"><span>${esc(initials(r.name))}</span></span>
         <span class="rk-nm">${esc(firstName(r.name))}</span>
         <span class="rk-val">${esc(short(num(r.val)))}</span>
         <span class="rk-step">${pos}</span></button>`;
     }).join('');
     pod.querySelectorAll('.rk-col').forEach(b => b.addEventListener('click', () => { const r = top[+b.dataset.i]; if (r) r.tr.click(); }));
+    pod.classList.remove('rk-go'); void pod.offsetWidth; pod.classList.add('rk-go');
     busy = false;
     paintPhotos();
+    maybeConfetti();
+  }
+  // confetti sekali sehari saat klasemen pertama kali terlihat
+  function maybeConfetti() {
+    if (maybeConfetti.done || !pod.children.length) return;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const key = 'rkConfetti', today = new Date().toISOString().slice(0, 10);
+    try { if (localStorage.getItem(key) === today) { maybeConfetti.done = true; return; } } catch (e) {}
+    if (!('IntersectionObserver' in window)) return;
+    maybeConfetti.done = true;
+    const io = new IntersectionObserver(ents => {
+      if (!ents.some(e => e.isIntersecting)) return;
+      io.disconnect();
+      try { localStorage.setItem(key, today); } catch (e) {}
+      const cols = ['#E9B949', '#2E7BE6', '#D4537E', '#1D9E75', '#D08A55', '#7F77DD'];
+      const layer = document.createElement('div'); layer.className = 'rk-cf-layer';
+      layer.innerHTML = Array.from({ length: 28 }, (_, i) => `<span class="rk-cf" style="left:${Math.round(Math.random() * 96)}%;background:${cols[i % cols.length]};animation-delay:${(Math.random() * .7).toFixed(2)}s"></span>`).join('');
+      box.appendChild(layer);
+      setTimeout(() => layer.remove(), 3200);
+    }, { threshold: 0.4 });
+    io.observe(pod);
   }
   // Cocokkan nama di SPW dengan biodata: link akun (admin), nama persis, lalu kata yang mirip
   let userLinks = null;
