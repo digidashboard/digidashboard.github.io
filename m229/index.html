@@ -10,7 +10,7 @@
 (function () {
   var STORES = {
     m223: {
-      code: 'M223', features: { reportReminder: true }, name: 'Jember Roxy', full: 'Jember Roxy Square', short: 'Roxy', city: 'Jember',
+      code: 'M223', features: { reportReminder: true, navV2: true }, name: 'Jember Roxy', full: 'Jember Roxy Square', short: 'Roxy', city: 'Jember',
       config: {
         apiKey: "AIzaSyCc_fPd_l76hRawwLPMH6tAxf-8H2UeGF0",
         authDomain: "digidashboard-6336a.firebaseapp.com",
@@ -2477,6 +2477,16 @@ window.DigimapLogic = (function () {
     .rs-st { position:absolute; right:-4px; bottom:-3px; width:17px; height:17px; border-radius:50%; border:2px solid #fff; display:flex; align-items:center; justify-content:center; font-size:9px; color:#fff; }
     .rs-st.ok { background:#16A34A; } .rs-st.wait { background:#F59E0B; }
     .rs-nm { font-size:11px; color:var(--text-main); margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .nv-hide { display:none !important; }
+    .nv-seg-wrap { padding:6px !important; }
+    .nv-seg-wrap .nv-seg { margin:0; background:transparent; }
+    .nav-v2 #adminSubSwitcher .btn-back-hub { display:none !important; }
+    .nv-seg { display:grid; grid-template-columns:1fr 1fr; background:#F1F1F1; border-radius:14px; padding:4px; margin-bottom:12px; }
+    .nv-seg button { all:unset; cursor:pointer; text-align:center; padding:10px; border-radius:11px; font-size:14px; font-weight:600; color:var(--text-muted); }
+    .nv-seg button.on { background:#fff; color:var(--text-main); box-shadow:0 1px 2px rgba(0,0,0,.06); }
+    .nv-back { all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:4px; font-size:14px; font-weight:600; color:var(--primary); padding:6px 4px; margin-bottom:8px; }
+    .nv-back .ic { width:18px; height:18px; }
+    #nvSayaMenu .pf-menu-txt small { display:block; font-size:11.5px; font-weight:500; color:var(--text-muted); margin-top:1px; }
     .tg-panel { background:#F2F2F2; border-radius:22px; padding:14px 12px 12px; margin:0 -4px 16px; }
     .tg-panel > .section-title, .tg-panel > .daily-header-row { margin:0 4px 10px !important; padding:0 !important; }
     .tg-panel > .app-head { margin:0 4px 12px; padding:0; }
@@ -7358,6 +7368,7 @@ function applyRoleUi() {
   buildRankChips();
   buildReportFeature();
   buildPromoFeature();
+  if (hasFeature('navV2')) setTimeout(setupNavV2, 0);
   if (canSeeAdmin()) { buildAdminPanel(); mondaySlideBanner(); }
   if (isAdmin()) addTeamOrderBtn();
   if (isDemo()) installDemoGuards();
@@ -10246,6 +10257,153 @@ if (hasFeature('reportReminder')) {
   setTimeout(kick, 1500);
   setInterval(kick, 5 * 60 * 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
+}
+
+// =========================================================
+// SUSUNAN MENU BARU (fitur per toko: navV2)
+// Beranda · Performa · Produk (Stok+Promo) · Tim · Saya (Profil+Slip Gaji+Admin)
+// =========================================================
+const NV_IC = {
+  home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>',
+  team: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  wallet: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
+  upload: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+  target: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>',
+  money: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+  slide: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
+  users: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>',
+  back: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>'
+};
+let nvCtx = '';
+function setupNavV2() {
+  if (document.body.classList.contains('nav-v2')) return;
+  document.body.classList.add('nav-v2');
+  const lbl = (id, text, icon) => { const b = $(id); if (!b) return; const t = b.querySelector('.nav-text'); if (t) t.textContent = text; if (icon) { const ic = b.querySelector('.nav-icon'); if (ic) ic.innerHTML = icon; } };
+  lbl('btnTabDashboard', 'Beranda', NV_IC.home);
+  lbl('btnTabLfl', 'Performa');
+  lbl('btnTabSoh', 'Produk');
+  lbl('btnTabStaf', 'Tim', NV_IC.team);
+  lbl('btnTabProfil', 'Saya');
+  if ($('btnTabUpload')) $('btnTabUpload').classList.add('nv-hide');
+
+  // ---- Tim: tanpa Slip Gaji & Promo, urutan Jadwal, Laporan, Biodata, Link ----
+  const hub = $('staffHubChoice');
+  if (hub) {
+    const h = hub.querySelector('.hero-header');
+    if (h) { const t = h.querySelector('.hero-title'), n = h.querySelector('.hero-name'); if (t) t.textContent = 'Tim'; if (n) n.textContent = 'Jadwal, Laporan & Biodata'; }
+    const cards = [...hub.querySelectorAll('.hub-choice-card')];
+    const by = k => cards.find(c => (c.getAttribute('onclick') || '').indexOf("'" + k + "'") !== -1);
+    ['bonus', 'promo'].forEach(k => { const c = by(k); if (c) c.classList.add('nv-hide'); });
+    ['jadwal', 'laporan', 'biodata', 'links'].forEach(k => { const c = by(k); if (c) hub.appendChild(c); });
+  }
+  ['btnSubBonus', 'btnSubPromo'].forEach(id => { const b = $(id); if (b) b.classList.add('nv-hide'); });
+  const sw = $('staffSubSwitcher');
+  if (sw) { const sc = sw.querySelector('.admin-switch-scroll') || sw; ['btnSubJadwal', 'btnSubLaporan', 'btnSubBiodata', 'btnSubLinks'].forEach(id => { const b = $(id); if (b) sc.appendChild(b); }); const back = sw.querySelector('.btn-back-hub'); if (back) back.innerHTML = back.innerHTML.replace(/Staf/, 'Tim'); }
+
+  // ---- Produk: Stok | Promo ----
+  const soh = $('tab-soh');
+  if (soh) {
+    const seg = document.createElement('div'); seg.className = 'nv-seg'; seg.id = 'nvProdSeg';
+    seg.innerHTML = '<button type="button" data-v="stok" class="on">Stok</button><button type="button" data-v="promo">Promo</button>';
+    const promoWrap = document.createElement('div'); promoWrap.id = 'nvPromoWrap'; promoWrap.className = 'tg-panel'; promoWrap.style.display = 'none';
+    const pb = $('promoBody'); if (pb) promoWrap.appendChild(pb);
+    const segWrap = document.createElement('div'); segWrap.id = 'nvProdSegWrap'; segWrap.className = 'tg-panel nv-seg-wrap';
+    segWrap.appendChild(seg);
+    soh.insertBefore(segWrap, soh.firstChild);
+    segWrap.after(promoWrap);
+    seg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => nvProduk(b.dataset.v)));
+  }
+
+  // ---- Admin: Sync + LFL + Promo jadi "Unggah Data" ----
+  const subSync = $('admin-sub-sync'), subLfl = $('admin-sub-lfl');
+  if (subSync && subLfl) [...subLfl.children].forEach(c => subSync.appendChild(c));
+  const ahub = $('adminHubChoice');
+  if (ahub) {
+    ahub.querySelectorAll('.hub-choice-card').forEach(c => {
+      const oc = c.getAttribute('onclick') || '';
+      if (oc.indexOf("'lfl'") !== -1) c.classList.add('nv-hide');
+      if (oc.indexOf("'sync'") !== -1) { const t = c.querySelector('.hub-choice-title'), d = c.querySelector('.hub-choice-desc'); if (t) t.textContent = 'Unggah Data'; if (d) d.textContent = 'SPW, MSR, stok, return, price list, promo & data historis'; }
+    });
+  }
+  if ($('btnAdminSub-lfl')) $('btnAdminSub-lfl').classList.add('nv-hide');
+  if ($('btnAdminSub-sync')) $('btnAdminSub-sync').innerHTML = $('btnAdminSub-sync').innerHTML.replace(/Sync/, 'Unggah');
+  // tombol kembali ke Saya di halaman admin & slip gaji
+  ['tab-upload', 'tab-staf'].forEach(id => {
+    const t = $(id); if (!t) return;
+    const bk = document.createElement('button'); bk.type = 'button'; bk.className = 'nv-back'; bk.id = 'nvBack-' + id;
+    bk.innerHTML = NV_IC.back + ' Saya'; bk.style.display = 'none';
+    bk.addEventListener('click', () => switchTab('profil'));
+    t.insertBefore(bk, t.firstChild);
+  });
+
+  // ---- bungkus navigasi ----
+  const origSwitch = window.switchTab, origSub = window.openStaffSubMenu, origAdm = window.openAdminSubMenu;
+  window.switchTab = function (name) {
+    const r = origSwitch.apply(this, arguments);
+    if (name !== 'staf' || nvCtx !== 'saya-gaji') nvCtx = (name === 'upload') ? 'saya-admin' : '';
+    nvMark(name);
+    if (name === 'profil') setTimeout(nvSayaMenu, 50);
+    if (name === 'soh') nvProduk(nvProdView || 'stok', true);
+    return r;
+  };
+  window.openStaffSubMenu = function (name) {
+    const r = origSub.apply(this, arguments);
+    if (name !== 'bonus' && nvCtx === 'saya-gaji') nvCtx = '';
+    nvMark('staf');
+    return r;
+  };
+  window.showStaffHubChoice = (function (orig) { return function () { const r = orig.apply(this, arguments); if (nvCtx === 'saya-gaji') nvCtx = ''; nvMark('staf'); return r; }; })(window.showStaffHubChoice);
+  window.openAdminSubMenu = function (key) {
+    const r = origAdm.apply(this, arguments);
+    if (key === 'sync' && typeof window.renderLflAdminList === 'function') window.renderLflAdminList(false);
+    nvCtx = 'saya-admin'; nvMark('upload');
+    return r;
+  };
+  window.nvOpenGaji = function () { nvCtx = 'saya-gaji'; origSwitch('staf'); window.openStaffSubMenu('bonus'); nvCtx = 'saya-gaji'; nvMark('staf'); window.scrollTo({ top: 0 }); };
+  window.nvOpenAdmin = function (key) { origSwitch('upload'); window.openAdminSubMenu(key); };
+  const pbody = $('profilBody');
+  if (pbody) new MutationObserver(() => nvSayaMenu()).observe(pbody, { childList: true });
+  nvSayaMenu();
+}
+let nvProdView = 'stok';
+function nvProduk(v, quiet) {
+  nvProdView = v;
+  const seg = $('nvProdSeg'); if (!seg) return;
+  seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  const soh = $('tab-soh');
+  [...soh.children].forEach(c => { if (c.id === 'nvProdSegWrap' || c.id === 'nvPromoWrap' || c.classList.contains('app-credit') || c.classList.contains('nv-back')) return; c.style.display = v === 'promo' ? 'none' : ''; });
+  $('nvPromoWrap').style.display = v === 'promo' ? '' : 'none';
+  if (v === 'promo') { renderPromoPage(); loadPromo().then(renderPromoPage); }
+}
+function nvMark(name) {
+  document.querySelectorAll('.nav button').forEach(el => el.classList.remove('active'));
+  const saya = nvCtx === 'saya-gaji' || nvCtx === 'saya-admin' || name === 'profil' || name === 'upload';
+  const id = saya ? 'btnTabProfil' : ('btnTab' + name.charAt(0).toUpperCase() + name.slice(1));
+  if ($(id)) $(id).classList.add('active');
+  const inGaji = nvCtx === 'saya-gaji';
+  const bs = $('nvBack-tab-staf'), bu = $('nvBack-tab-upload');
+  if (bs) bs.style.display = inGaji ? '' : 'none';
+  if (bu) bu.style.display = name === 'upload' ? '' : 'none';
+  if ($('staffSubSwitcher')) $('staffSubSwitcher').classList.toggle('nv-hide', inGaji);
+}
+function nvSayaMenu() {
+  const pb = $('profilBody'); if (!pb || !pb.children.length || $('nvSayaMenu')) return;
+  const row = (ic, t, d, fn) => `<button type="button" class="pf-menu-row" onclick="${fn}"><span class="pf-menu-ic">${ic}</span><span class="pf-menu-txt">${t}${d ? `<small>${d}</small>` : ''}</span><span class="pf-menu-arrow">›</span></button>`;
+  const box = document.createElement('div'); box.id = 'nvSayaMenu'; box.className = 'tg-panel';
+  let h = `<div class="section-title">Untukku</div><div class="pf-menu">${row(NV_IC.wallet, 'Slip Gaji', 'Estimasi gaji pokok & insentif', 'nvOpenGaji()')}</div>`;
+  if (canSeeAdmin()) {
+    h += `<div class="section-title" style="margin-top:14px !important">Pengaturan admin</div><div class="pf-menu">
+      ${row(NV_IC.upload, 'Unggah Data', 'SPW, MSR, stok, price list, promo, historis', "nvOpenAdmin('sync')")}
+      ${row(NV_IC.target, 'Target Bulanan', '', "nvOpenAdmin('target')")}
+      ${row(NV_IC.money, 'Insentif & Gaji', '', "nvOpenAdmin('gaji')")}
+      ${row(NV_IC.slide, 'Slide Mingguan', 'Traffic & presentasi', "nvOpenAdmin('slide')")}
+      ${isAdmin() ? row(NV_IC.users, 'Akun Pengguna', '', "nvOpenAdmin('akun')") : ''}
+    </div>`;
+  }
+  box.innerHTML = h;
+  const hero = pb.querySelector('.pf-hero');
+  const anchor = hero ? (hero.closest('.tg-panel') || hero) : pb.firstChild;
+  anchor.after(box);
 }
 
 
