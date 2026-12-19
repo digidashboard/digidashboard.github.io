@@ -10150,7 +10150,8 @@ function rmFirst(s) { const w = String(s || '').trim().split(/\s+/)[0] || ''; re
 
 async function reportStatusStrip(date, reports) {
   const sched = await scheduleOn(date);
-  const working = Object.keys(sched).filter(n => { const sh = String((sched[n] || {}).shift || '').toUpperCase(); return sh && sh !== 'OFF' && SHIFT_END[sh]; });
+  const exempt = await adminNames();
+  const working = Object.keys(sched).filter(n => { const sh = String((sched[n] || {}).shift || '').toUpperCase(); return sh && sh !== 'OFF' && SHIFT_END[sh] && !exempt.some(a => sameName(a, n)); });
   if (!working.length) return '';
   const bios = await rmLoadBios();
   const done = working.filter(n => reports.some(r => sameName(r.name, n)));
@@ -10163,9 +10164,26 @@ async function reportStatusStrip(date, reports) {
   return `<div class="rs-box"><div class="rs-head"><span>Sudah lapor <b>${done.length}</b> dari <b>${working.length}</b></span><span class="rs-hint">staf yang masuk (Jadwal Shift)</span></div><div class="rs-row">${people}</div></div>`;
 }
 
+// nama admin (tidak perlu lapor). Disimpan di config/reportExempt supaya staf juga bisa membaca.
+let rmAdmins = null;
+async function adminNames() {
+  if (rmAdmins) return rmAdmins;
+  try {
+    if (isAdmin()) {
+      const us = await listCollection('users');
+      rmAdmins = us.filter(u => !String(u.id).startsWith('_') && u.role === 'admin').map(u => u.name || '').filter(Boolean);
+      const cur = await getDoc(doc(db, 'config', 'reportExempt'));
+      if (!cur.exists() || JSON.stringify(cur.data().names || []) !== JSON.stringify(rmAdmins)) setDoc(doc(db, 'config', 'reportExempt'), { names: rmAdmins }).catch(() => {});
+    } else {
+      const s = await getDoc(doc(db, 'config', 'reportExempt'));
+      rmAdmins = s.exists() ? (s.data().names || []) : [];
+    }
+  } catch (e) { rmAdmins = []; }
+  return rmAdmins;
+}
 let rmState = null;
 async function computeReminder() {
-  if (!hasFeature('reportReminder') || !ME || isDemo()) return null;
+  if (!hasFeature('reportReminder') || !ME || isDemo() || isAdmin()) return null; // admin tidak diingatkan
   const date = todayIso();
   const sched = await scheduleOn(date);
   const myKey = Object.keys(sched).find(n => sameName(n, ME.name || ''));
