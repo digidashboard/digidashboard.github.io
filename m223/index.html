@@ -10079,10 +10079,6 @@ function renderPromoPage() {
     const free = p.bund.length && p.bund.every(b => b[4] > 0 && b[4] >= b[2]);
     return `<div class="pr-card" data-i="${p.i}">
       <div class="pr-head"><div class="pr-ttl">${esc(promoTitle(p.name))}</div>${free ? '<span class="pr-ben">GRATIS</span>' : (ben ? `<span class="pr-ben">${esc(ben)}</span>` : '')}</div>
-      <div class="pr-sum">
-        <div><span class="pr-k">Beli</span><span>${esc(promoNames(p.main, 4))}</span></div>
-        <div><span class="pr-k">Bonus</span><span>${esc(promoNames(p.bund, 3))}</span></div>
-      </div>
       <div class="pr-meta"><span>${esc(until)}</span>${tag}${p.oos ? '<span class="pr-tag grey">disembunyikan</span>' : ''}<span class="pr-more-hint">detail</span></div>
       <div class="pr-det">
         <div class="pr-lbl">Produk</div>${promoItemsHtml(p.main, q)}
