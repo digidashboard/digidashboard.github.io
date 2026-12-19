@@ -10135,7 +10135,7 @@ function rmLev(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => 
 function sameName(a, b) {
   if (L.staffKey(a) === L.staffKey(b)) return true;
   const ta = rmTokens(a), tb = rmTokens(b);
-  return ta.some(x => tb.some(y => x === y || (x.length >= 4 && y.length >= 4 && rmLev(x, y) <= 1)));
+  return ta.some(x => tb.some(y => x === y || (x.length >= 4 && y.length >= 4 && (rmLev(x, y) <= 1 || x.startsWith(y) || y.startsWith(x)))));
 }
 const schedCache = {};
 async function scheduleOn(date) {
@@ -10150,7 +10150,8 @@ function rmFirst(s) { const w = String(s || '').trim().split(/\s+/)[0] || ''; re
 
 async function reportStatusStrip(date, reports) {
   const sched = await scheduleOn(date);
-  const exempt = (await adminNames()).concat(isAdmin() && ME && ME.name ? [ME.name] : []);
+  const exempt = (await adminNames()).slice();
+  if (isAdmin() && ME) { if (ME.name) exempt.push(ME.name); const mb = ME.bioId && (await rmLoadBios()).find(x => x.id === ME.bioId); if (mb && mb.name) exempt.push(mb.name); }
   const working = Object.keys(sched).filter(n => { const sh = String((sched[n] || {}).shift || '').toUpperCase(); return sh && sh !== 'OFF' && SHIFT_END[sh] && !exempt.some(a => sameName(a, n)); });
   if (!working.length) return '';
   const bios = await rmLoadBios();
@@ -10171,7 +10172,12 @@ async function adminNames() {
   try {
     if (isAdmin()) {
       const us = await listCollection('users');
-      rmAdmins = us.filter(u => !String(u.id).startsWith('_') && u.role === 'admin').map(u => u.name || '').filter(Boolean);
+      const bios = await rmLoadBios();
+      const adm = us.filter(u => !String(u.id).startsWith('_') && u.role === 'admin');
+      // nama akun + nama di biodata yang ditautkan (Jadwal Shift memakai nama biodata)
+      rmAdmins = [];
+      adm.forEach(u => { if (u.name) rmAdmins.push(u.name); const b = u.bioId && bios.find(x => x.id === u.bioId); if (b && b.name) rmAdmins.push(b.name); });
+      rmAdmins = rmAdmins.filter((v, i, a) => a.indexOf(v) === i);
       const cur = await getDoc(doc(db, 'config', 'reportExempt'));
       if (!cur.exists() || JSON.stringify(cur.data().names || []) !== JSON.stringify(rmAdmins)) setDoc(doc(db, 'config', 'reportExempt'), { names: rmAdmins }).catch(() => {});
     } else {
