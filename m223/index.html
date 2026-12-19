@@ -2478,6 +2478,9 @@ window.DigimapLogic = (function () {
     .rs-st.ok { background:#16A34A; } .rs-st.wait { background:#F59E0B; }
     .rs-nm { font-size:11px; color:var(--text-main); margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .nv-hide { display:none !important; }
+    .nv-head-row { position:relative; padding-right:150px !important; }
+    .nv-pill { position:absolute; top:2px; right:0; display:inline-flex; align-items:center; gap:6px; border:0; border-radius:999px; padding:8px 14px; background:#EAF2FD; color:#1D5FBF; font-weight:600; font-size:13px; cursor:pointer; }
+    .nv-pill .ic { width:16px; height:16px; }
     .nv-seg-wrap { padding:6px !important; }
     .nv-seg-wrap .nv-seg { margin:0; background:transparent; }
     .nav-v2 #adminSubSwitcher .btn-back-hub { display:none !important; }
@@ -10441,7 +10444,7 @@ function setupNavV2() {
     const t = $(id); if (!t) return;
     const bk = document.createElement('button'); bk.type = 'button'; bk.className = 'nv-back'; bk.id = 'nvBack-' + id;
     bk.innerHTML = NV_IC.back + ' Saya'; bk.style.display = 'none';
-    bk.addEventListener('click', () => switchTab('profil'));
+    bk.addEventListener('click', () => switchTab(bk.dataset.to || 'profil'));
     t.insertBefore(bk, t.firstChild);
   });
 
@@ -10465,11 +10468,20 @@ function setupNavV2() {
   window.openAdminSubMenu = function (key) {
     const r = origAdm.apply(this, arguments);
     if (key === 'sync' && typeof window.renderLflAdminList === 'function') window.renderLflAdminList(false);
-    nvCtx = 'saya-admin'; nvMark('upload');
+    if (!(key === 'slide' && nvCtx === 'perf-slide')) nvCtx = 'saya-admin';
+    nvMark('upload');
     return r;
   };
   window.nvOpenGaji = function () { nvCtx = 'saya-gaji'; origSwitch('staf'); window.openStaffSubMenu('bonus'); nvCtx = 'saya-gaji'; nvMark('staf'); window.scrollTo({ top: 0 }); };
   window.nvOpenAdmin = function (key) { origSwitch('upload'); window.openAdminSubMenu(key); };
+  const lh = document.querySelector('#tab-lfl .hero-header');
+  if (lh && canSeeAdmin() && !$('nvSlideBtn')) {
+    lh.classList.add('nv-head-row');
+    const sb = document.createElement('button'); sb.type = 'button'; sb.id = 'nvSlideBtn'; sb.className = 'nv-pill';
+    sb.innerHTML = NV_IC.slide + ' Slide Mingguan';
+    sb.addEventListener('click', () => { origSwitch('upload'); window.openAdminSubMenu('slide'); nvCtx = 'perf-slide'; nvMark('upload'); });
+    lh.appendChild(sb);
+  }
   const pbody = $('profilBody');
   if (pbody) new MutationObserver(() => nvSayaMenu()).observe(pbody, { childList: true });
   nvSayaMenu();
@@ -10486,13 +10498,15 @@ function nvProduk(v, quiet) {
 }
 function nvMark(name) {
   document.querySelectorAll('.nav button').forEach(el => el.classList.remove('active'));
-  const saya = nvCtx === 'saya-gaji' || nvCtx === 'saya-admin' || name === 'profil' || name === 'upload';
-  const id = saya ? 'btnTabProfil' : ('btnTab' + name.charAt(0).toUpperCase() + name.slice(1));
+  const perf = nvCtx === 'perf-slide' && name === 'upload';
+  const saya = !perf && (nvCtx === 'saya-gaji' || nvCtx === 'saya-admin' || name === 'profil' || name === 'upload');
+  const id = perf ? 'btnTabLfl' : saya ? 'btnTabProfil' : ('btnTab' + name.charAt(0).toUpperCase() + name.slice(1));
   if ($(id)) $(id).classList.add('active');
   const inGaji = nvCtx === 'saya-gaji';
   const bs = $('nvBack-tab-staf'), bu = $('nvBack-tab-upload');
   if (bs) bs.style.display = inGaji ? '' : 'none';
-  if (bu) bu.style.display = name === 'upload' ? '' : 'none';
+  if (bu) { bu.style.display = name === 'upload' ? '' : 'none'; bu.innerHTML = NV_IC.back + (perf ? ' Performa' : ' Saya'); bu.dataset.to = perf ? 'lfl' : 'profil'; }
+  const asw = $('adminSubSwitcher'); if (asw) asw.classList.toggle('nv-hide', perf);
   if ($('staffSubSwitcher')) $('staffSubSwitcher').classList.toggle('nv-hide', inGaji);
 }
 function nvSayaMenu() {
@@ -10505,7 +10519,6 @@ function nvSayaMenu() {
       ${row(NV_IC.upload, 'Unggah Data', 'SPW, MSR, stok, price list, promo, historis', "nvOpenAdmin('sync')")}
       ${row(NV_IC.target, 'Target Bulanan', '', "nvOpenAdmin('target')")}
       ${row(NV_IC.money, 'Insentif & Gaji', '', "nvOpenAdmin('gaji')")}
-      ${row(NV_IC.slide, 'Slide Mingguan', 'Traffic & presentasi', "nvOpenAdmin('slide')")}
       ${isAdmin() ? row(NV_IC.users, 'Akun Pengguna', '', "nvOpenAdmin('akun')") : ''}
     </div>`;
   }
