@@ -10150,7 +10150,7 @@ function rmFirst(s) { const w = String(s || '').trim().split(/\s+/)[0] || ''; re
 
 async function reportStatusStrip(date, reports) {
   const sched = await scheduleOn(date);
-  const exempt = await adminNames();
+  const exempt = (await adminNames()).concat(isAdmin() && ME && ME.name ? [ME.name] : []);
   const working = Object.keys(sched).filter(n => { const sh = String((sched[n] || {}).shift || '').toUpperCase(); return sh && sh !== 'OFF' && SHIFT_END[sh] && !exempt.some(a => sameName(a, n)); });
   if (!working.length) return '';
   const bios = await rmLoadBios();
@@ -10161,7 +10161,7 @@ async function reportStatusStrip(date, reports) {
     const sh = String(sched[n].shift).toUpperCase();
     return `<div class="rs-p" title="${esc(n)} · shift ${SHIFT_LABEL[sh] || sh}"><div class="rs-av">${bio && bio.photo ? `<img src="${esc(bio.photo)}" alt="">` : esc(rmInit(n))}<span class="rs-st ${ok ? 'ok' : 'wait'}">${ok ? '✓' : '⏳'}</span></div><div class="rs-nm">${esc(rmFirst(n))}</div></div>`;
   }).join('');
-  return `<div class="rs-box"><div class="rs-head"><span>Sudah lapor <b>${done.length}</b> dari <b>${working.length}</b></span><span class="rs-hint">staf yang masuk (Jadwal Shift)</span></div><div class="rs-row">${people}</div></div>`;
+  return `<div class="rs-box"><div class="rs-head"><span>Sudah lapor <b>${done.length}</b> dari <b>${working.length}</b></span></div><div class="rs-row">${people}</div></div>`;
 }
 
 // nama admin (tidak perlu lapor). Disimpan di config/reportExempt supaya staf juga bisa membaca.
