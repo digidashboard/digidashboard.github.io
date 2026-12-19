@@ -10406,11 +10406,11 @@ function setupNavV2() {
     const cards = [...hub.querySelectorAll('.hub-choice-card')];
     const by = k => cards.find(c => (c.getAttribute('onclick') || '').indexOf("'" + k + "'") !== -1);
     ['bonus', 'promo'].forEach(k => { const c = by(k); if (c) c.classList.add('nv-hide'); });
-    ['jadwal', 'laporan', 'biodata', 'links'].forEach(k => { const c = by(k); if (c) hub.appendChild(c); });
+    ['biodata', 'jadwal', 'laporan', 'links'].forEach(k => { const c = by(k); if (c) hub.appendChild(c); });
   }
   ['btnSubBonus', 'btnSubPromo'].forEach(id => { const b = $(id); if (b) b.classList.add('nv-hide'); });
   const sw = $('staffSubSwitcher');
-  if (sw) { const sc = sw.querySelector('.admin-switch-scroll') || sw; ['btnSubJadwal', 'btnSubLaporan', 'btnSubBiodata', 'btnSubLinks'].forEach(id => { const b = $(id); if (b) sc.appendChild(b); }); const back = sw.querySelector('.btn-back-hub'); if (back) back.innerHTML = back.innerHTML.replace(/Staf/, 'Tim'); }
+  if (sw) { const sc = sw.querySelector('.admin-switch-scroll') || sw; ['btnSubBiodata', 'btnSubJadwal', 'btnSubLaporan', 'btnSubLinks'].forEach(id => { const b = $(id); if (b) sc.appendChild(b); }); const back = sw.querySelector('.btn-back-hub'); if (back) back.innerHTML = back.innerHTML.replace(/Staf/, 'Tim'); }
 
   // ---- Produk: Stok | Promo ----
   const soh = $('tab-soh');
