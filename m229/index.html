@@ -10,7 +10,7 @@
 (function () {
   var STORES = {
     m223: {
-      code: 'M223', features: { reportReminder: true, navV2: true }, name: 'Jember Roxy', full: 'Jember Roxy Square', short: 'Roxy', city: 'Jember',
+      code: 'M223', features: { reportReminder: true, navV2: true, reportNumbering: true }, name: 'Jember Roxy', full: 'Jember Roxy Square', short: 'Roxy', city: 'Jember',
       config: {
         apiKey: "AIzaSyCc_fPd_l76hRawwLPMH6tAxf-8H2UeGF0",
         authDomain: "digidashboard-6336a.firebaseapp.com",
@@ -10526,6 +10526,51 @@ function nvSayaMenu() {
   const hero = pb.querySelector('.pf-hero');
   const anchor = hero ? (hero.closest('.tg-panel') || hero) : pb.firstChild;
   anchor.after(box);
+}
+
+// =========================================================
+// NOMOR OTOMATIS di form Laporan Harian (fitur per toko: reportNumbering)
+// =========================================================
+function setupReportNumbering() {
+  const ta = $('repText');
+  if (!ta || ta.dataset.numbered) return;
+  ta.dataset.numbered = '1';
+  ta.placeholder = '1. Contoh: 2 customer batal beli iPhone 17 Pro karena warna biru kosong\n2. Banyak yang tanya promo cicilan 0%';
+  const set = (val, pos) => { ta.value = val; ta.setSelectionRange(pos, pos); ta.dispatchEvent(new Event('input', { bubbles: true })); };
+  ta.addEventListener('focus', () => { if (!ta.value.trim()) set('1. ', 3); });
+  ta.addEventListener('blur', () => { if (/^\s*1\.\s*$/.test(ta.value)) ta.value = ''; });
+  ta.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+    const v = ta.value, pos = ta.selectionStart;
+    const lineStart = v.lastIndexOf('\n', pos - 1) + 1;
+    const line = v.slice(lineStart, pos);
+    const mm = line.match(/^(\d+)\.\s?(.*)$/);
+    if (!mm) return; // baris tanpa nomor: Enter biasa
+    e.preventDefault();
+    if (!mm[2].trim() && v.slice(pos).split('\n')[0].trim() === '') {
+      // poin kosong + Enter = selesai daftar (hapus nomornya)
+      set(v.slice(0, lineStart) + v.slice(pos), lineStart);
+      return;
+    }
+    const ins = '\n' + (Number(mm[1]) + 1) + '. ';
+    let rest = v.slice(pos);
+    // nomor ulang poin-poin di bawahnya
+    let n = Number(mm[1]) + 1;
+    rest = rest.replace(/^(\n)(\d+)\.\s/gm, (x, nl) => nl + (++n) + '. ');
+    set(v.slice(0, pos) + ins + rest, pos + ins.length);
+  });
+  // Android sering tidak mengirim keydown Enter: tangani lewat input
+  ta.addEventListener('beforeinput', e => {
+    if (e.inputType !== 'insertLineBreak' && !(e.inputType === 'insertText' && e.data === '\n')) return;
+    const ev = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
+    ta.dispatchEvent(ev);
+    if (ev.defaultPrevented) e.preventDefault();
+  });
+}
+if (hasFeature('reportNumbering')) {
+  const kickNum = () => setupReportNumbering();
+  document.addEventListener('click', () => setTimeout(kickNum, 80), true);
+  setTimeout(kickNum, 2000);
 }
 
 
