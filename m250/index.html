@@ -11063,6 +11063,7 @@ async function saveTraffic() {
 
 // Pengingat hari Senin di tab Target (untuk admin)
 function mondaySlideBanner() {
+  return; // dimatikan atas permintaan: pengingat slide hari Senin tidak dipakai di semua toko
   if (!canSeeAdmin() || new Date().getDay() !== 1 || $('slMondayBanner')) return;
   const sv = $('storeView');
   if (!sv) return;
