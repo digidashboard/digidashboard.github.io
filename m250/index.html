@@ -639,7 +639,7 @@ window.DigimapLogic = (function () {
       storeData: {
         totalSales: grandSales, target: storeTarget,
         achieved: storeTarget > 0 ? (grandSales / storeTarget * 100) : 0,
-        point: Math.round(totalPoin),
+        point: Math.round(totalPoin * 100) / 100,
         deviceTarget: gTarget.Device, deviceSales: agg.groupSales.Device,
         accTarget: gTarget.Accessories, accSales: agg.groupSales.Accessories,
         vasTarget: gTarget.VAS, vasSales: agg.groupSales.VAS,
@@ -3872,7 +3872,7 @@ window.DigimapLogic = (function () {
 
       document.getElementById('valStoreSales').innerText = formatAngka(sales);
       document.getElementById('valStoreTarget').innerText = formatAngka(target);
-      document.getElementById('valStorePoint').innerText = point.toLocaleString('id-ID');
+      document.getElementById('valStorePoint').innerText = point.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       document.getElementById('valStorePct').innerText = pct + '%';
       const _ring = document.getElementById('ringStorePct');
       if (_ring) { const _c = 2 * Math.PI * 34; _ring.setAttribute('stroke-dasharray', (Math.min(100, pct) / 100 * _c) + ' ' + _c); }
