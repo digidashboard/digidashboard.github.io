@@ -1,0 +1,29 @@
+{
+ "name": "Digimap Staff Portal \u00b7 Trans Icon Surabaya",
+ "short_name": "Digimap M229",
+ "start_url": "./",
+ "scope": "./",
+ "display": "browser",
+ "background_color": "#FFFFFF",
+ "theme_color": "#2E7BE6",
+ "icons": [
+  {
+   "src": "../icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
