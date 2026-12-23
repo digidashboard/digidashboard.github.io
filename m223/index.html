@@ -10,7 +10,7 @@
 (function () {
   var STORES = {
     m223: {
-      code: 'M223', features: { reportReminder: true, navV2: true, reportNumbering: true, staffCompare: true }, name: 'Jember Roxy', full: 'Jember Roxy Square', short: 'Roxy', city: 'Jember',
+      code: 'M223', features: { reportReminder: true, navV2: true, reportNumbering: true, staffCompare: true, hallOfFame: true }, rankExclude: ['digimapcoid'], name: 'Jember Roxy', full: 'Jember Roxy Square', short: 'Roxy', city: 'Jember',
       config: {
         apiKey: "AIzaSyCc_fPd_l76hRawwLPMH6tAxf-8H2UeGF0",
         authDomain: "digidashboard-6336a.firebaseapp.com",
@@ -67,6 +67,11 @@
   S.key = key;
   window.STORES = STORES;
   window.STORE = S;
+  // Nama di data SPW yang bukan orang (mis. DIGIMAP.CO.ID): tidak ikut klasemen, sales tetap masuk total toko
+  window.isRankExcluded = function (name) {
+    var k = String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    return ((window.STORE && window.STORE.rankExclude) || []).some(function (x) { return k.indexOf(x) === 0; });
+  };
 
   // localStorage dipisah per toko (semua toko ada di domain yang sama)
   if (key !== DEFAULT) {
@@ -2523,6 +2528,19 @@ window.DigimapLogic = (function () {
     .stc-pick select { width:100%; min-width:0; margin:0; font-size:12.5px; padding-left:10px; padding-right:26px; text-overflow:ellipsis; }
     .stc-row { display:grid; grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr); align-items:center; text-align:center; padding:11px 0; border-top:1px solid var(--border); font-size:13.5px; }
     .stc-row em { font-style:normal; font-size:12px; color:var(--text-muted); } .stc-row .win { color:var(--primary); font-weight:600; }
+    .hof-title { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .hof-btn { all:unset; box-sizing:border-box; cursor:pointer; min-height:36px; padding:0 14px; border-radius:20px; background:#FFF1C2; color:#7A4F00; font-size:12.5px; font-weight:600; display:inline-flex; align-items:center; gap:6px; }
+    .hof-btn:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+    .hof-top { background:#FFF8E1; border-radius:14px; padding:11px 14px; margin:8px 0 6px; display:flex; justify-content:space-between; align-items:center; gap:12px; font-size:12.5px; color:var(--text-muted); }
+    .hof-top b { color:var(--text-main); font-size:14px; font-weight:600; text-align:right; }
+    .hof-row { display:flex; align-items:center; gap:12px; padding:12px 2px; border-top:1px solid var(--border); }
+    .hof-row:first-child { border-top:none; }
+    .hof-av { position:relative; flex:none; width:48px; height:48px; border-radius:50%; overflow:hidden; display:flex; align-items:center; justify-content:center; background:#FFF1C2; color:#8A5A00; font-weight:700; font-size:15px; box-shadow:0 0 0 2.5px #E9B949; }
+    .hof-av img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .hof-main { flex:1; min-width:0; line-height:1.45; }
+    .hof-mo, .hof-sub { font-size:12px; color:var(--text-muted); } .hof-nm { font-size:14.5px; font-weight:600; color:var(--text-main); }
+    .hof-val { font-weight:700; font-size:13.5px; color:var(--primary); white-space:nowrap; }
+    .hof-note { font-size:12px; color:var(--text-muted); text-align:center; padding:14px 6px 4px; line-height:1.5; }
     .tg-panel { background:#F2F2F2; border-radius:22px; padding:14px 12px 12px; margin:0 -4px 16px; }
     .tg-panel > .section-title, .tg-panel > .daily-header-row { margin:0 4px 10px !important; padding:0 !important; }
     .tg-panel > .app-head { margin:0 4px 12px; padding:0; }
@@ -3618,13 +3636,19 @@ window.DigimapLogic = (function () {
         ranking.push({ name: st.name, sales: st.totalSales, rank: st.rank });
       });
       ranking.sort((a, b) => (a.rank && b.rank) ? (a.rank - b.rank) : (b.sales - a.sales));
+      if (window.isRankExcluded && ranking.some(r => window.isRankExcluded(r.name))) {
+        const _keep = ranking.filter(r => !window.isRankExcluded(r.name));
+        ranking.length = 0;
+        Object.values(staffMap).forEach(s => { if (window.isRankExcluded(s.name)) s.rank = 0; });
+        _keep.forEach((r, i) => { r.rank = i + 1; if (staffMap[r.name]) staffMap[r.name].rank = i + 1; ranking.push(r); });
+      }
 
       const stRaw = (root && root.storeData && typeof root.storeData === 'object')
         ? root.storeData
         : ((root && root.store && typeof root.store === 'object') ? root.store : {});
 
       const staffValues = Object.values(staffMap);
-      const sumStaffSales = ranking.reduce((acc, r) => acc + r.sales, 0);
+      const sumStaffSales = staffValues.reduce((acc, s) => acc + s.totalSales, 0);
       const sumStaffTarget = staffValues.reduce((acc, s) => acc + s.totalTarget, 0);
       const sumStaffAcc = staffValues.reduce((acc, s) => acc + s.accSales, 0);
       const sumStaffVas = staffValues.reduce((acc, s) => acc + s.qoalaSales, 0);
@@ -9258,7 +9282,7 @@ function renderRankByCat() {
   if (!tbody) return;
   const cat = RANK_CATS.find(c => c.key === rankCat) || RANK_CATS[0];
   if (cat.key === 'total') { window.renderStoreOverview(); return; }
-  const list = (lastStaffList || []).map(s => ({ name: s.name, val: Number(s[cat.field]) || 0 }))
+  const list = (lastStaffList || []).filter(s => !window.isRankExcluded(s.name)).map(s => ({ name: s.name, val: Number(s[cat.field]) || 0 }))
     .filter(s => s.val !== 0)
     .sort((a, b) => b.val - a.val);
   if (!list.length) {
@@ -9906,6 +9930,74 @@ function openTeamOrder() {
 // =========================================================
 // KLASEMEN: podium juara 1-3 dengan foto biodata
 // =========================================================
+// Hall of Fame (fitur per toko: hallOfFame): juara 1-3 tiap bulan yang sudah selesai,
+// dihitung dari data penjualan tersimpan. Hasil per bulan di-cache di perangkat supaya hemat baca database.
+function setupHallOfFame(h) {
+  const title = h.box.parentNode.querySelector('.section-title');
+  if (!title || $('hofSheet')) return;
+  const MON = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'hof-btn'; btn.innerHTML = '<span aria-hidden="true">🏆</span> Hall of Fame';
+  title.classList.add('hof-title'); title.appendChild(btn);
+  const bg = document.createElement('div');
+  bg.className = 'ak-sheet-bg'; bg.id = 'hofSheet';
+  bg.innerHTML = `<div class="ak-sheet" role="dialog" aria-label="Hall of Fame"><div class="ak-grip"></div>
+    <div class="ak-sheet-head"><b>🏆 Hall of Fame</b><button type="button" class="ak-x" aria-label="Tutup">×</button></div><div id="hofBody"></div></div>`;
+  document.body.appendChild(bg);
+  const sheet = bg.firstElementChild;
+  sheet.style.visibility = 'hidden';
+  const close = () => { bg.classList.remove('open'); setTimeout(() => { if (!bg.classList.contains('open')) sheet.style.visibility = 'hidden'; }, 260); btn.focus({ preventScroll: true }); };
+  bg.addEventListener('click', e => { if (e.target === bg || e.target.closest('.ak-x')) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && bg.classList.contains('open')) close(); });
+  btn.addEventListener('click', () => { sheet.style.visibility = ''; bg.classList.add('open'); load(); });
+
+  // Retur bisa mengubah sampai 2 bulan ke belakang: 3 bulan terbaru ikut dihitung ulang tiap ada upload
+  async function winners(ym, sig) {
+    const key = 'hof:' + window.STORE.code + ':' + ym;
+    try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c && c.sig === sig) return c.top; } catch (e) {}
+    const by = {};
+    (await loadMonth(ym)).forEach(r => {
+      const n = String(r.n || '').trim(), k = n.toUpperCase();
+      if (!k || window.isRankExcluded(n)) return;
+      (by[k] = by[k] || { name: n, sales: 0 }).sales += Number(r.a) || 0;
+    });
+    const top = Object.keys(by).map(k => by[k]).filter(s => s.sales > 0).sort((a, b) => b.sales - a.sales).slice(0, 3);
+    try { localStorage.setItem(key, JSON.stringify({ sig, top })); } catch (e) {}
+    return top;
+  }
+
+  let busy = false;
+  async function load() {
+    if (busy) return;
+    busy = true;
+    const body = $('hofBody');
+    if (!body.children.length) body.innerHTML = '<div class="hof-note">Mengumpulkan para juara...</div>';
+    try {
+      const meta = await getMeta(), all = Object.keys(meta.months || {}).sort().reverse();
+      const eom = ym => ym + '-' + new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate();
+      const done = all.filter(ym => ym < meta.activeYm || (ym === meta.activeYm && meta.lastDate === eom(ym)));
+      const sigs = done.map(ym => JSON.stringify(meta.months[ym]) + (all.indexOf(ym) < 3 ? meta.updatedAt || '' : ''));
+      const [tops, bios] = await Promise.all([Promise.all(done.map((ym, i) => winners(ym, sigs[i]))), h.loadBios(), h.loadUserLinks()]);
+      const list = done.map((ym, i) => ({ ym, top: tops[i] })).filter(x => x.top.length);
+      if (!list.length) { body.innerHTML = '<div class="hof-note">Belum ada bulan yang selesai. Juara pertama muncul setelah bulan ini berakhir.</div>'; return; }
+      const who = n => { const b = h.matchBio(bios, n); return { id: b ? 'b:' + b.id : 'n:' + L.staffKey(n), nm: h.firstName(b && b.name ? b.name : n), photo: b && b.photo }; };
+      const wins = {};
+      list.forEach(x => { const w = who(x.top[0].name); (wins[w.id] = wins[w.id] || { nm: w.nm, n: 0 }).n++; });
+      const mx = Math.max(...Object.keys(wins).map(k => wins[k].n));
+      const best = Object.keys(wins).filter(k => wins[k].n === mx).map(k => wins[k].nm);
+      body.innerHTML = `<div class="hof-top"><span>Gelar terbanyak</span><b>${best.map(esc).join(', ')} · ${mx}× 🏆</b></div>` + list.map(x => {
+        const w = who(x.top[0].name);
+        const rest = x.top.slice(1).map((s, i) => (i ? '🥉 ' : '🥈 ') + esc(who(s.name).nm)).join(' · ');
+        return `<div class="hof-row"><span class="hof-av"><span>${esc(h.initials(w.nm))}</span>${w.photo ? `<img alt="" src="${esc(w.photo)}">` : ''}</span>
+          <div class="hof-main"><div class="hof-mo">${MON[Number(x.ym.slice(5, 7)) - 1]} ${x.ym.slice(0, 4)}</div><div class="hof-nm">🥇 ${esc(w.nm)}</div>${rest ? `<div class="hof-sub">${rest}</div>` : ''}</div>
+          <span class="hof-val">${esc(h.short(x.top[0].sales))}</span></div>`;
+      }).join('') + '<div class="hof-note">Berdasarkan total sales setelah retur. Bulan berjalan masuk setelah selesai.</div>';
+    } catch (e) {
+      body.innerHTML = `<div class="hof-note">Gagal memuat Hall of Fame: ${esc(e.message)}</div>`;
+    } finally { busy = false; }
+  }
+}
+
 (function setupRankPodium() {
   const tbody = document.getElementById('rankTableBody');
   const box = document.querySelector('#storeView .rank-list');
@@ -10026,6 +10118,7 @@ function openTeamOrder() {
       });
     });
   }
+  if (hasFeature('hallOfFame')) setupHallOfFame({ loadBios, loadUserLinks, matchBio, firstName, initials, short, box });
   window.__podiumRefresh = force => { loadBios(!!force).then(paintPhotos); };
   render();
 })();
