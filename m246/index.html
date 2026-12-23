@@ -9975,7 +9975,7 @@ function setupHallOfFame(h) {
     try {
       const meta = await getMeta(), all = Object.keys(meta.months || {}).sort().reverse();
       const eom = ym => ym + '-' + new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate();
-      const done = all.filter(ym => ym < meta.activeYm || (ym === meta.activeYm && meta.lastDate === eom(ym)));
+      const done = all.filter(ym => ym >= '2026-01').filter(ym => ym < meta.activeYm || (ym === meta.activeYm && meta.lastDate === eom(ym)));
       const sigs = done.map(ym => JSON.stringify(meta.months[ym]) + (all.indexOf(ym) < 3 ? meta.updatedAt || '' : ''));
       const [tops, bios] = await Promise.all([Promise.all(done.map((ym, i) => winners(ym, sigs[i]))), h.loadBios(), h.loadUserLinks()]);
       const list = done.map((ym, i) => ({ ym, top: tops[i] })).filter(x => x.top.length);
