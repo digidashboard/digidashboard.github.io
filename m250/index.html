@@ -9107,6 +9107,7 @@ function buildStcView(tab, seg) {
     </div>
     <div id="stcBody"></div>`;
   tab.appendChild(w);
+  if (typeof enhanceMinimalSelect === 'function') enhanceMinimalSelect(w.querySelector('#stcMonth'), { titleCase: false });
   w.querySelector('#stcMonth').addEventListener('change', e => { stcYm = e.target.value; loadStc(); });
   const setMode = m => {
     stcMode = m;
@@ -9140,6 +9141,7 @@ async function loadStc() {
     if (!stcYm) stcYm = meta.activeYm || months[0] || todayIso().slice(0, 7);
     const opts = Array.from(new Set([stcYm].concat(months))).sort().reverse();
     $('stcMonth').innerHTML = opts.map(ym => `<option value="${ym}" ${ym === stcYm ? 'selected' : ''}>${STC_MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}</option>`).join('');
+    $('stcMonth').value = stcYm; // segarkan tampilan dropdown
     body.innerHTML = ProgressLoader.inline('Menghitung perbandingan staff...');
     const ym = stcYm, pm = prevYm(ym, 1);
     const [cur, prev] = await Promise.all([loadMonth(ym), loadMonth(pm)]);
