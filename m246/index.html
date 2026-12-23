@@ -10,7 +10,7 @@
 (function () {
   var STORES = {
     m223: {
-      code: 'M223', features: { reportReminder: true, navV2: true, reportNumbering: true, staffCompare: true, hallOfFame: true }, rankExclude: ['digimapcoid'], name: 'Jember Roxy', full: 'Jember Roxy Square', short: 'Roxy', city: 'Jember',
+      code: 'M223', features: { reportReminder: true, navV2: true, reportNumbering: true, staffCompare: true, hallOfFame: true, rankPhoto: true }, rankExclude: ['digimapcoid'], name: 'Jember Roxy', full: 'Jember Roxy Square', short: 'Roxy', city: 'Jember',
       config: {
         apiKey: "AIzaSyCc_fPd_l76hRawwLPMH6tAxf-8H2UeGF0",
         authDomain: "digidashboard-6336a.firebaseapp.com",
@@ -2528,6 +2528,9 @@ window.DigimapLogic = (function () {
     .stc-pick select { width:100%; min-width:0; margin:0; font-size:12.5px; padding-left:10px; padding-right:26px; text-overflow:ellipsis; }
     .stc-row { display:grid; grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr); align-items:center; text-align:center; padding:11px 0; border-top:1px solid var(--border); font-size:13.5px; }
     .stc-row em { font-style:normal; font-size:12px; color:var(--text-muted); } .stc-row .win { color:var(--primary); font-weight:600; }
+    .rank-list td.rk-hasav { position:relative; padding-left:54px; height:62px; }
+    .rk-mini { position:absolute; left:4px; top:50%; transform:translateY(-50%); width:40px; height:40px; border-radius:50%; overflow:hidden; display:flex; align-items:center; justify-content:center; background:var(--primary-soft); color:var(--primary); font-size:13px; font-weight:700; }
+    .rk-mini img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
     .hof-title { display:flex; align-items:center; justify-content:space-between; gap:10px; }
     .hof-btn { all:unset; box-sizing:border-box; cursor:pointer; min-height:36px; padding:0 14px; border-radius:20px; background:#FFF1C2; color:#7A4F00; font-size:12.5px; font-weight:600; display:inline-flex; align-items:center; gap:6px; }
     .hof-btn:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
@@ -10022,6 +10025,15 @@ function setupHallOfFame(h) {
   const num = t => Number(String(t || '').replace(/[^\d\-]/g, '')) || 0;
   const short = n => { const a = Math.abs(n); if (a >= 1e9) return (n / 1e9).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' M'; if (a >= 1e6) return (n / 1e6).toLocaleString('id-ID', { maximumFractionDigits: a >= 1e8 ? 0 : 1 }) + ' jt'; return Math.round(n).toLocaleString('id-ID'); };
 
+  // Ketuk foto = lihat besar, ketuk nama/angka = buka performa (fitur per toko: rankPhoto)
+  const PHOTO_ON = hasFeature('rankPhoto');
+  function showPhoto(av) {
+    const b = av && av.__bio;
+    if (!PHOTO_ON || !b || !b.photo) return false;
+    openPhotoPreview(b.photo, b.id);
+    return true;
+  }
+
   let busy = false;
   const mo = new MutationObserver(() => { if (!busy) render(); });
   mo.observe(tbody, { childList: true });
@@ -10044,6 +10056,13 @@ function setupHallOfFame(h) {
         g.textContent = gap > 0 ? 'kurang ' + short(gap) + ' ke #' + i : 'sama dengan #' + i;
         nc.appendChild(g);
       }
+      // foto kecil untuk peringkat 4 ke bawah
+      if (PHOTO_ON && !nc.querySelector('.rk-mini')) {
+        const m = document.createElement('span'); m.className = 'rk-mini'; m.dataset.name = nc.dataset.full;
+        m.innerHTML = `<span>${esc(initials(nc.dataset.full))}</span>`;
+        m.addEventListener('click', e => { if (showPhoto(m)) e.stopPropagation(); });
+        nc.classList.add('rk-hasav'); nc.insertBefore(m, nc.firstChild);
+      }
     });
     const top = data.slice(0, 3);
     if (!top.length) { pod.innerHTML = ''; pod.style.display = 'none'; busy = false; return; }
@@ -10057,7 +10076,7 @@ function setupHallOfFame(h) {
         <span class="rk-val">${esc(short(num(r.val)))}</span>
         <span class="rk-step">${pos}</span></button>`;
     }).join('');
-    pod.querySelectorAll('.rk-col').forEach(b => b.addEventListener('click', () => { const r = top[+b.dataset.i]; if (r) r.tr.click(); }));
+    pod.querySelectorAll('.rk-col').forEach(b => b.addEventListener('click', e => { if (showPhoto(e.target.closest('.rk-av'))) return; const r = top[+b.dataset.i]; if (r) r.tr.click(); }));
     pod.classList.remove('rk-go'); void pod.offsetWidth; pod.classList.add('rk-go');
     busy = false;
     paintPhotos();
@@ -10108,8 +10127,9 @@ function setupHallOfFame(h) {
   }
   function paintPhotos() {
     Promise.all([loadBios(), loadUserLinks()]).then(([list]) => {
-      pod.querySelectorAll('.rk-av').forEach(av => {
+      [...pod.querySelectorAll('.rk-av'), ...tbody.querySelectorAll('.rk-mini')].forEach(av => {
         const b = matchBio(list, av.dataset.name);
+        av.__bio = b;
         const nm = av.parentNode.querySelector('.rk-nm');
         if (nm) nm.textContent = firstName(b && b.name ? b.name : av.dataset.name);
         const old = av.querySelector('img');
