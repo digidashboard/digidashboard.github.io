@@ -8980,6 +8980,7 @@ async function loadWow() {
     const opts = Array.from(new Set([wowYm].concat(months))).sort().reverse();
     const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
     sel.innerHTML = opts.map(ym => `<option value="${ym}" ${ym === wowYm ? 'selected' : ''}>${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}</option>`).join('');
+    sel.value = wowYm; // segarkan tampilan dropdown
     body.innerHTML = ProgressLoader.inline('Menghitung perbandingan mingguan...');
     const yms = [prevYm(wowYm, 1), wowYm, nextYm(wowYm)];
     const rows = [].concat.apply([], await Promise.all(yms.map(ym => loadMonth(ym))));
@@ -9080,6 +9081,7 @@ function buildWowView() {
     </div>
     <div id="wowBody"></div>`;
   tab.appendChild(wow);
+  if (typeof enhanceMinimalSelect === 'function') enhanceMinimalSelect($('wowMonthSelect'), { titleCase: false });
   if (hasFeature('staffCompare')) buildStcView(tab, seg);
 }
 
