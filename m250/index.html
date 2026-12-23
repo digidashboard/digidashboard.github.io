@@ -2507,6 +2507,8 @@ window.DigimapLogic = (function () {
     .pr-card.open .pr-more-hint::after { content:' ‹'; }
     .pr-ttl { font-size:14.5px !important; line-height:1.3; }
     .pr-oos-btn { all:unset; cursor:pointer; display:block; margin:12px auto 0; font-size:12.5px; font-weight:600; color:var(--text-muted); padding:6px 12px; border-radius:999px; border:1px solid var(--border); background:#fff; }
+    #stcWrap .lfl-seg button { padding-left:4px; padding-right:4px; font-size:12.5px; white-space:nowrap; }
+    @media (min-width:768px) { #stcWrap .lfl-controls .lfl-seg { width:380px; } }
     .stc-note { font-size:12px; color:var(--text-muted); text-align:center; margin:2px 0 10px; line-height:1.5; }
     .stc-list { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:10px; }
     .lfl-section.stc-card { margin:0; padding:14px 16px; }
@@ -9104,6 +9106,7 @@ function buildStcView(tab, seg) {
       <select id="stcMonth" aria-label="Pilih bulan"></select>
       <div class="lfl-seg">
         <button type="button" id="stcModePrev" class="active">vs Bulan Lalu</button>
+        <button type="button" id="stcModeYear">vs Tahun Lalu</button>
         <button type="button" id="stcModeDuel">Staff vs Staff</button>
       </div>
     </div>
@@ -9114,10 +9117,12 @@ function buildStcView(tab, seg) {
   const setMode = m => {
     stcMode = m;
     $('stcModePrev').classList.toggle('active', m === 'prev');
+    $('stcModeYear').classList.toggle('active', m === 'year');
     $('stcModeDuel').classList.toggle('active', m === 'duel');
-    renderStc();
+    loadStc();
   };
   w.querySelector('#stcModePrev').addEventListener('click', () => setMode('prev'));
+  w.querySelector('#stcModeYear').addEventListener('click', () => setMode('year'));
   w.querySelector('#stcModeDuel').addEventListener('click', () => setMode('duel'));
 }
 
@@ -9145,7 +9150,7 @@ async function loadStc() {
     $('stcMonth').innerHTML = opts.map(ym => `<option value="${ym}" ${ym === stcYm ? 'selected' : ''}>${STC_MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}</option>`).join('');
     $('stcMonth').value = stcYm; // segarkan tampilan dropdown
     body.innerHTML = ProgressLoader.inline('Menghitung perbandingan staff...');
-    const ym = stcYm, pm = prevYm(ym, 1);
+    const ym = stcYm, year = stcMode === 'year', pm = prevYm(ym, year ? 12 : 1);
     const [cur, prev] = await Promise.all([loadMonth(ym), loadMonth(pm)]);
     if (req !== stcReq) return;
     const dim = m => new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0).getDate();
@@ -9157,9 +9162,10 @@ async function loadStc() {
     const p = { cs: ym + '-01', ce: ym + '-' + pad(day), ps: pm + '-01', pe: pm + '-' + pad(pDay) };
     const c = stcStats(cur, p.cs, p.ce), l = stcStats(prev, p.ps, p.pe);
     const list = Object.keys(Object.assign({}, l, c))
+      .filter(k => c[k] || !year) // vs tahun lalu: staff yang sudah tidak ada tidak ditampilkan
       .map(k => ({ key: k, name: (c[k] || l[k]).name, cur: c[k] || null, prev: l[k] || null }))
       .sort((a, b) => (b.cur ? 1 : 0) - (a.cur ? 1 : 0) || (b.cur ? b.cur.sales : b.prev.sales) - (a.cur ? a.cur.sales : a.prev.sales));
-    stcData = { p, list, hasPrev: prev.length > 0 };
+    stcData = { p, list, year, hasPrev: prev.length > 0 };
     renderStc();
   } catch (e) {
     if (req === stcReq) body.innerHTML = `<div class="lfl-empty">Gagal memuat perbandingan staff: ${esc(e.message)}</div>`;
@@ -9169,14 +9175,14 @@ async function loadStc() {
 function renderStc() {
   const body = $('stcBody');
   if (!body || !stcData) return;
-  const { p, list, hasPrev } = stcData;
-  const mn = iso => STC_MONTHS[Number(iso.slice(5, 7)) - 1];
-  const range = (a, b) => `${Number(a.slice(8, 10))}–${shortDate(b)}`;
-  if (stcMode === 'prev') {
+  const { p, list, year, hasPrev } = stcData;
+  const mn = iso => STC_MONTHS[Number(iso.slice(5, 7)) - 1] + (year ? ' ' + iso.slice(0, 4) : '');
+  const range = (a, b) => `${Number(a.slice(8, 10))}–${shortDate(b)}${year ? ' ' + b.slice(0, 4) : ''}`;
+  if (stcMode !== 'duel') {
     if (!list.length) { body.innerHTML = '<div class="lfl-empty">Belum ada data penjualan di periode ini.</div>'; return; }
     const max = Math.max(1, ...list.map(s => Math.max(s.cur ? s.cur.sales : 0, s.prev ? s.prev.sales : 0)));
     const bar = (v, cls) => `<div class="stc-track"><i class="${cls}" style="width:${Math.max(0, v) / max * 100}%"></i></div>`;
-    body.innerHTML = `<div class="stc-note">${range(p.cs, p.ce)} dibanding ${range(p.ps, p.pe)}${hasPrev ? '' : '<br>Data bulan sebelumnya belum ada.'}</div>
+    body.innerHTML = `<div class="stc-note">${range(p.cs, p.ce)} dibanding ${range(p.ps, p.pe)}${hasPrev ? '' : `<br>Data ${mn(p.ps)} belum ada.${year ? ' Admin bisa mengunggahnya di Data Historis LFL.' : ''}`}</div>
       <div class="stc-list">` + list.map(s => {
         const cv = s.cur ? s.cur.sales : 0, pv = s.prev ? s.prev.sales : 0, d = wowDiffHtml(cv, pv);
         const tag = !hasPrev ? '' : (!s.prev ? `<span class="lfl-badge flat">${mn(p.ps)} kosong</span>` : (!s.cur ? '<span class="lfl-badge flat">Belum ada sales</span>' : d.p));
