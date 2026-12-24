@@ -10,7 +10,7 @@
 (function () {
   var STORES = {
     m223: {
-      code: 'M223', features: { reportReminder: true, navV2: true, reportNumbering: true, staffCompare: true, hallOfFame: true, rankPhoto: true, bioNames: true, tidy: true, payrollRecover: true }, rankExclude: ['digimapcoid'], name: 'Jember Roxy', full: 'Jember Roxy Square', short: 'Roxy', city: 'Jember',
+      code: 'M223', features: { reportReminder: true, navV2: true, reportNumbering: true, staffCompare: true, hallOfFame: true, rankPhoto: true, bioNames: true, tidy: true, payrollRecover: true, pettyCash: true }, rankExclude: ['digimapcoid'], name: 'Jember Roxy', full: 'Jember Roxy Square', short: 'Roxy', city: 'Jember',
       config: {
         apiKey: "AIzaSyCc_fPd_l76hRawwLPMH6tAxf-8H2UeGF0",
         authDomain: "digidashboard-6336a.firebaseapp.com",
@@ -2578,6 +2578,23 @@ window.DigimapLogic = (function () {
     .f-bioNames .stc-pick select { padding-right:24px; background-position:right 7px center; }
     .f-bioNames select.fb-tj-name { appearance:none; -webkit-appearance:none; font-size:13px !important; padding-left:10px !important; padding-right:26px !important; text-overflow:ellipsis; background-repeat:no-repeat; background-position:right 9px center; background-size:14px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7686' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
     .ak-spw { font-size:12px; color:var(--text-muted); margin-bottom:8px; line-height:1.4; }
+    /* Petty Cash */
+    .ks-card h2 { text-align:left; margin-bottom:0 !important; } .ks-card .fb-sub { text-align:left !important; margin:2px 0 12px !important; }
+    .ks-sum { background:#EAF2FD; border:1px solid #D6E6FB; border-radius:16px; padding:14px; margin-top:10px; }
+    .ks-lbl { font-size:12.5px; color:var(--text-muted); } .ks-big { font-size:26px; font-weight:700; letter-spacing:-.02em; margin-top:2px; font-variant-numeric:tabular-nums; } .ks-big.neg { color:#DC2626; }
+    .ks-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:12px; } .ks-3 span { display:block; font-size:11.5px; color:var(--text-muted); } .ks-3 b { font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; }
+    .ks-warn { margin-top:10px; font-size:12px; line-height:1.45; color:#B91C1C; }
+    .ks-h { display:flex; justify-content:space-between; align-items:baseline; font-size:14px; font-weight:600; margin:20px 0 8px; } .ks-h span { font-size:12px; font-weight:400; color:var(--text-muted); }
+    .ks-ci + .ks-ci { margin-top:11px; } .ks-ct { display:flex; justify-content:space-between; font-size:13px; } .ks-ct small { color:var(--text-muted); font-size:12px; } .ks-ct b { font-weight:600; font-variant-numeric:tabular-nums; }
+    .ks-bar { height:6px; border-radius:6px; background:#EDEFF2; margin-top:5px; overflow:hidden; } .ks-bar i { display:block; height:100%; border-radius:6px; background:var(--primary); }
+    .ks-list { border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+    .ks-row { all:unset; box-sizing:border-box; cursor:pointer; width:100%; display:flex; justify-content:space-between; align-items:center; gap:12px; padding:11px 14px; } .ks-row + .ks-row { border-top:1px solid var(--border); } .ks-row:focus-visible { background:#F5F8FD; }
+    .ks-main { min-width:0; } .ks-main b { display:block; font-size:13.5px; font-weight:600; overflow-wrap:anywhere; line-height:1.35; } .ks-main small { font-size:12px; color:var(--text-muted); }
+    .ks-amt { flex:none; font-size:13.5px; font-weight:600; font-variant-numeric:tabular-nums; } .ks-amt.in { color:#15803D; }
+    .ks-seg { grid-template-columns:1fr 1fr; margin-top:10px; } .ks-cats { display:flex; flex-wrap:wrap; gap:7px; }
+    #ksSheet label { display:block; margin:12px 0 5px; } #ksSheet input { margin:0; width:100%; box-sizing:border-box; font-size:16px; }
+    #ksSheet input[type="date"] { padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface-2); color:var(--text-main); font-family:inherit; min-height:44px; -webkit-appearance:none; appearance:none; }
+    #ksSheet .btn-primary { margin-top:18px; } #ksSheet .ak-revoke { box-sizing:border-box; width:100%; padding:11px 12px; }
     .tg-panel { background:#F2F2F2; border-radius:22px; padding:14px 12px 12px; margin:0 -4px 16px; }
     .tg-panel > .section-title, .tg-panel > .daily-header-row { margin:0 4px 10px !important; padding:0 !important; }
     .tg-panel > .app-head { margin:0 4px 12px; padding:0; }
@@ -7338,7 +7355,7 @@ window.DigimapLogic = (function () {
 // =========================================================
 import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, initializeAuth, inMemoryPersistence, onAuthStateChanged, signInWithEmailAndPassword, signOut, createUserWithEmailAndPassword, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, deleteDoc, collection, getDocs, query, where, writeBatch, documentId } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, deleteDoc, collection, getDocs, query, where, writeBatch, documentId, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // ---------- 1. ISI DENGAN CONFIG DARI FIREBASE CONSOLE ----------
 const FIREBASE_CONFIG = window.STORE.config;
@@ -8027,6 +8044,7 @@ async function knownStaffNames(ym) {
 function buildAdminPanel() {
   if (adminBuilt) return;
   adminBuilt = true;
+  if (hasFeature('pettyCash') && isAdmin()) ADMIN_MENUS.push(KAS_MENU);
   const tab = $('tab-upload');
   const wrap = document.createElement('div');
   wrap.className = 'fb-admin';
@@ -8095,6 +8113,7 @@ function buildAdminPanel() {
   slideSub.id = 'admin-sub-slide'; slideSub.className = 'admin-sub'; slideSub.style.display = 'none';
   slideSub.innerHTML = slideSubHtml();
   wrap.appendChild(slideSub);
+  if (ADMIN_MENUS.includes(KAS_MENU)) buildKasPage(wrap);
   tab.appendChild(wrap);
   buildAdminHub(tab, wrap);
 
@@ -8467,6 +8486,165 @@ const ADMIN_MENUS = [
     icon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>' }
 ];
 
+// =========================================================
+// PETTY CASH (fitur per toko: pettyCash, khusus admin)
+// Satu dokumen per bulan: users/_kas-YYYY-MM { kind, ym, items: { id: { d, t, n, a, c, by, at } } }
+// Disimpan di koleksi users karena hanya admin yang boleh membaca dan mengubahnya
+// (sama seperti _revoked; semua daftar akun melewati id berawalan "_").
+// =========================================================
+const KAS_MENU = { key: 'kas', label: 'Kas', title: 'Petty Cash', desc: 'Catatan kas kecil & rekap bulanan', color: 'green',
+  icon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l3-2 2.5 2 2.5-2 2.5 2 2.5-2 3 2V2l-3 2-2.5-2L12 4 9.5 2 7 4 4 2z"/><line x1="8" y1="10" x2="16" y2="10"/></svg>' };
+const KAS_CATS = ['Kebersihan', 'ATK', 'Konsumsi', 'Transport', 'Perbaikan', 'Lainnya'];
+const KAS = { months: {}, ym: '', edit: null, type: 'out', cat: '' };
+const kasMonth = ym => STC_MONTHS[Number(ym.slice(5, 7)) - 1] + ' ' + ym.slice(0, 4);
+const kasRef = ym => doc(db, 'users', '_kas-' + ym);
+const kasRp = n => (n < 0 ? '−' : '') + 'Rp ' + fmt(Math.abs(n));
+
+function buildKasPage(wrap) {
+  const sub = document.createElement('div');
+  sub.id = 'admin-sub-kas'; sub.className = 'admin-sub'; sub.style.display = 'none';
+  sub.innerHTML = `<div class="card ks-card">
+      <h2>Petty Cash</h2>
+      <p class="fb-sub">Catatan kas kecil toko. Hanya admin yang bisa melihat.</p>
+      <div class="lfl-controls"><select id="ksMonth" aria-label="Pilih bulan"></select></div>
+      <div id="ksBody"></div>
+    </div>`;
+  wrap.appendChild(sub);
+  const sheet = document.createElement('div');
+  sheet.className = 'ak-sheet-bg fb-admin'; sheet.id = 'ksSheet';
+  sheet.innerHTML = `<div class="ak-sheet" role="dialog" aria-label="Catat petty cash">
+      <div class="ak-grip"></div>
+      <div class="ak-sheet-head"><b id="ksTitle">Catat petty cash</b><button type="button" class="ak-x" id="ksClose" aria-label="Tutup">×</button></div>
+      <div class="ak-seg ks-seg" id="ksType"><button type="button" data-t="out">Pemakaian</button><button type="button" data-t="in">Isi kas</button></div>
+      <label for="ksAmt">Nominal (Rp)</label><input type="text" inputmode="numeric" id="ksAmt" placeholder="0" autocomplete="off">
+      <label for="ksNote" id="ksNoteLbl">Keperluan</label><input type="text" id="ksNote" maxlength="120" autocomplete="off">
+      <div id="ksCatWrap"><label>Kategori</label><div class="ks-cats" id="ksCats">${KAS_CATS.map(c => `<button type="button" class="chip-btn" data-c="${c}">${c}</button>`).join('')}</div></div>
+      <label for="ksDate">Tanggal</label><input type="date" id="ksDate">
+      <button type="button" class="btn-primary" id="ksSave">Simpan</button>
+      <button type="button" class="ak-revoke" id="ksDel">Hapus catatan</button>
+      <div class="fb-status" id="ksStatus"></div>
+    </div>`;
+  document.body.appendChild(sheet);
+  enhanceMinimalSelect(sub.querySelector('#ksMonth'), { titleCase: false });
+  sub.querySelector('#ksMonth').addEventListener('change', e => { if (e.target.value) { KAS.ym = e.target.value; renderKas(); } });
+  sub.querySelector('#ksBody').addEventListener('click', e => {
+    if (e.target.closest('#ksAdd')) return kasOpen(null);
+    if (e.target.closest('#ksRetry')) return loadKas();
+    const r = e.target.closest('.ks-row'); if (r) kasOpen(r.dataset.id);
+  });
+  $('ksClose').addEventListener('click', kasClose);
+  sheet.addEventListener('click', e => { if (e.target === sheet) kasClose(); });
+  $('ksType').addEventListener('click', e => { const b = e.target.closest('button'); if (b) kasSetType(b.dataset.t); });
+  $('ksCats').addEventListener('click', e => { const b = e.target.closest('button'); if (b) kasSetCat(b.dataset.c === KAS.cat ? '' : b.dataset.c); });
+  $('ksAmt').addEventListener('input', e => { const v = e.target.value.replace(/\D/g, '').slice(0, 11); e.target.value = v ? fmt(Number(v)) : ''; });
+  $('ksSave').addEventListener('click', kasSave);
+  $('ksDel').addEventListener('click', kasDelete);
+}
+async function loadKas() {
+  if (!Object.keys(KAS.months).length) $('ksBody').innerHTML = '<div class="ak-empty">Memuat...</div>';
+  try {
+    const snap = await getDocs(query(collection(db, 'users'), where('kind', '==', 'pettycash')));
+    const m = {};
+    snap.forEach(d => { const x = d.data(); if (x.ym) m[x.ym] = x.items || {}; });
+    KAS.months = m;
+  } catch (e) {
+    $('ksBody').innerHTML = '<div class="ak-empty">Catatan kas belum bisa dimuat. Cek koneksi internet.</div><button type="button" class="btn-outline" id="ksRetry">Coba lagi</button>';
+    return;
+  }
+  renderKas();
+}
+function renderKas() {
+  const now = todayIso().slice(0, 7);
+  if (!KAS.ym) KAS.ym = now;
+  const has = ym => Object.keys(KAS.months[ym] || {}).length > 0;
+  const yms = [...new Set([now, KAS.ym, ...Object.keys(KAS.months).filter(has)])].sort().reverse();
+  const sel = $('ksMonth');
+  sel.innerHTML = yms.map(y => `<option value="${y}" ${y === KAS.ym ? 'selected' : ''}>${kasMonth(y)}</option>`).join('');
+  sel.value = KAS.ym;
+  const sum = (o, t) => Object.values(o || {}).reduce((s, x) => s + (x.t === t ? Number(x.a) || 0 : 0), 0);
+  const open = Object.keys(KAS.months).filter(y => y < KAS.ym).reduce((s, y) => s + sum(KAS.months[y], 'in') - sum(KAS.months[y], 'out'), 0);
+  const items = Object.entries(KAS.months[KAS.ym] || {}).map(([id, x]) => ({ id, ...x }));
+  const masuk = sum(KAS.months[KAS.ym], 'in'), keluar = sum(KAS.months[KAS.ym], 'out'), sisa = open + masuk - keluar;
+  const outs = items.filter(x => x.t === 'out');
+  const cat = {};
+  outs.forEach(x => { const c = x.c || 'Lainnya'; cat[c] = cat[c] || { a: 0, n: 0 }; cat[c].a += Number(x.a) || 0; cat[c].n++; });
+  const cats = Object.keys(cat).sort((a, b) => cat[b].a - cat[a].a);
+  items.sort((a, b) => String(b.d).localeCompare(String(a.d)) || (b.at || 0) - (a.at || 0));
+  const multi = new Set(items.map(x => x.by).filter(Boolean)).size > 1;
+  const row = x => `<button type="button" class="ks-row" data-id="${esc(x.id)}"><span class="ks-main"><b>${esc(x.n)}</b><small>${Number(x.d.slice(8))} ${STC_MONTHS[Number(x.d.slice(5, 7)) - 1].slice(0, 3)}${x.t === 'out' ? ' · ' + esc(x.c || 'Lainnya') : ' · Kas masuk'}${multi && x.by ? ' · ' + esc(x.by) : ''}</small></span><span class="ks-amt${x.t === 'in' ? ' in' : ''}">${x.t === 'in' ? '+' : '−'}${fmt(x.a)}</span></button>`;
+  $('ksBody').innerHTML = `
+    <div class="ks-sum">
+      <div class="ks-lbl">${KAS.ym === now ? 'Sisa kas' : 'Sisa kas akhir ' + kasMonth(KAS.ym)}</div>
+      <div class="ks-big${sisa < 0 ? ' neg' : ''}">${kasRp(sisa)}</div>
+      <div class="ks-3"><div><span>Saldo awal</span><b>${fmt(open)}</b></div><div><span>Kas masuk</span><b>${fmt(masuk)}</b></div><div><span>Terpakai</span><b>${fmt(keluar)}</b></div></div>
+      ${sisa < 0 ? '<div class="ks-warn">Pemakaian lebih besar dari kas yang tercatat. Tambahkan catatan Isi kas kalau ada yang belum dimasukkan.</div>' : ''}
+    </div>
+    <button type="button" class="ak-add" id="ksAdd">+ Catat</button>
+    ${cats.length ? `<div class="ks-h">Rekap pemakaian <span>${outs.length} transaksi</span></div>
+      <div class="ks-cat">${cats.map(c => `<div class="ks-ci"><div class="ks-ct"><span>${esc(c)} <small>${cat[c].n}×</small></span><b>${fmt(cat[c].a)}</b></div><div class="ks-bar"><i style="width:${keluar ? Math.max(2, cat[c].a / keluar * 100).toFixed(1) : 0}%"></i></div></div>`).join('')}</div>` : ''}
+    ${items.length ? `<div class="ks-h">Riwayat <span>ketuk untuk ubah</span></div><div class="ks-list">${items.map(row).join('')}</div>`
+      : `<div class="ak-empty">${Object.keys(KAS.months).some(has) ? 'Belum ada catatan di ' + kasMonth(KAS.ym) + '.' : 'Belum ada catatan. Mulai dengan Isi kas sebesar uang kas yang ada sekarang.'}</div>`}`;
+}
+function kasSetType(t) {
+  KAS.type = t;
+  $('ksType').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $('ksCatWrap').style.display = t === 'out' ? '' : 'none';
+  $('ksNoteLbl').textContent = t === 'out' ? 'Keperluan' : 'Keterangan (boleh kosong)';
+  $('ksNote').placeholder = t === 'out' ? 'mis. beli galon' : 'mis. isi kas awal bulan';
+}
+function kasSetCat(c) { KAS.cat = c; $('ksCats').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.c === c)); }
+function kasOpen(id) {
+  const x = id ? (KAS.months[KAS.ym] || {})[id] : null;
+  KAS.edit = x ? { id, ym: KAS.ym } : null;
+  const today = todayIso();
+  const first = !Object.values(KAS.months).some(o => Object.keys(o).length);
+  $('ksTitle').textContent = x ? 'Ubah catatan' : 'Catat petty cash';
+  kasSetType(x ? x.t : first ? 'in' : 'out');
+  $('ksAmt').value = x ? fmt(x.a) : '';
+  $('ksNote').value = x ? x.n : '';
+  kasSetCat(x ? x.c || '' : '');
+  $('ksDate').max = today;
+  $('ksDate').value = x ? x.d : (KAS.ym === today.slice(0, 7) ? today : KAS.ym + '-' + String(new Date(Number(KAS.ym.slice(0, 4)), Number(KAS.ym.slice(5, 7)), 0).getDate()));
+  $('ksDel').style.display = x ? '' : 'none';
+  $('ksStatus').textContent = '';
+  $('ksSheet').classList.add('open');
+}
+function kasClose() { $('ksSheet').classList.remove('open'); if (document.activeElement) document.activeElement.blur(); }
+const kasErr = e => 'Belum tersimpan: ' + (String(e && e.code).indexOf('permission') !== -1 ? 'akun ini tidak punya akses.' : 'cek koneksi internet lalu coba lagi.');
+async function kasSave() {
+  const a = Number($('ksAmt').value.replace(/\D/g, '')), d = $('ksDate').value, t = KAS.type;
+  const n = $('ksNote').value.trim() || (t === 'in' ? 'Isi kas' : '');
+  if (!a) return setStatus('ksStatus', false, 'Isi nominalnya dulu.');
+  if (!n) return setStatus('ksStatus', false, 'Isi keperluannya dulu.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return setStatus('ksStatus', false, 'Pilih tanggalnya dulu.');
+  if (d > todayIso()) return setStatus('ksStatus', false, 'Tanggalnya belum lewat. Pilih hari ini atau sebelumnya.');
+  const ed = KAS.edit, old = ed && (KAS.months[ed.ym] || {})[ed.id];
+  const ym = d.slice(0, 7), id = ed ? ed.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const item = { d, t, n, a, c: t === 'out' ? (KAS.cat || 'Lainnya') : '', by: (old && old.by) || staffShort(ME.name), at: (old && old.at) || Date.now() };
+  const btn = $('ksSave'); btn.disabled = true; btn.textContent = 'Menyimpan...';
+  try {
+    const b = writeBatch(db);
+    b.set(kasRef(ym), { kind: 'pettycash', ym, items: { [id]: item } }, { merge: true });
+    if (ed && ed.ym !== ym) b.set(kasRef(ed.ym), { items: { [id]: deleteField() } }, { merge: true }); // pindah bulan
+    await b.commit();
+    if (ed && ed.ym !== ym) delete KAS.months[ed.ym][id];
+    (KAS.months[ym] = KAS.months[ym] || {})[id] = item;
+    KAS.ym = ym;
+    kasClose(); renderKas();
+  } catch (e) { setStatus('ksStatus', false, kasErr(e)); }
+  finally { btn.disabled = false; btn.textContent = 'Simpan'; }
+}
+async function kasDelete() {
+  const ed = KAS.edit; if (!ed || !confirm('Hapus catatan ini?')) return;
+  const btn = $('ksDel'); btn.disabled = true;
+  try {
+    await setDoc(kasRef(ed.ym), { items: { [ed.id]: deleteField() } }, { merge: true });
+    delete KAS.months[ed.ym][ed.id];
+    kasClose(); renderKas();
+  } catch (e) { setStatus('ksStatus', false, kasErr(e).replace('tersimpan', 'terhapus')); }
+  finally { btn.disabled = false; }
+}
+
 function buildAdminHub(tab, wrap) {
   // Dua kartu bawaan (upload data & LFL) dipindah ke sub-halaman masing-masing
   const builtIn = Array.from(tab.children).filter(el => el.classList.contains('card'));
@@ -8531,6 +8709,7 @@ window.openAdminSubMenu = function (key) {
   if (key === 'lfl' && typeof window.renderLflAdminList === 'function') window.renderLflAdminList(false);
   if (key === 'akun') refreshUserList();
   if (key === 'slide') initSlidePage();
+  if (key === 'kas') loadKas();
   window.scrollTo({ top: 0 });
 };
 
@@ -10841,6 +11020,7 @@ const NV_IC = {
   upload: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
   target: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>',
   money: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+  kas: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l3-2 2.5 2 2.5-2 2.5 2 2.5-2 3 2V2l-3 2-2.5-2L12 4 9.5 2 7 4 4 2z"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="13" y2="14"/></svg>',
   slide: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
   users: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>',
   back: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>'
@@ -10980,6 +11160,7 @@ function nvSayaMenu() {
       ${row(NV_IC.target, 'Target Bulanan', '', "nvOpenAdmin('target')")}
       ${row(NV_IC.money, 'Insentif & Gaji', '', "nvOpenAdmin('gaji')")}
       ${isAdmin() ? row(NV_IC.users, 'Akun Pengguna', '', "nvOpenAdmin('akun')") : ''}
+      ${isAdmin() && hasFeature('pettyCash') ? row(NV_IC.kas, 'Petty Cash', '', "nvOpenAdmin('kas')") : ''}
     </div>`;
   }
   box.innerHTML = h;
