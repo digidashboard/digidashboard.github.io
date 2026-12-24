@@ -10,7 +10,7 @@
 (function () {
   var STORES = {
     m223: {
-      code: 'M223', features: { reportReminder: true, navV2: true, reportNumbering: true, staffCompare: true, hallOfFame: true, rankPhoto: true }, rankExclude: ['digimapcoid'], name: 'Jember Roxy', full: 'Jember Roxy Square', short: 'Roxy', city: 'Jember',
+      code: 'M223', features: { reportReminder: true, navV2: true, reportNumbering: true, staffCompare: true, hallOfFame: true, rankPhoto: true, bioNames: true, tidy: true, payrollRecover: true }, rankExclude: ['digimapcoid'], name: 'Jember Roxy', full: 'Jember Roxy Square', short: 'Roxy', city: 'Jember',
       config: {
         apiKey: "AIzaSyCc_fPd_l76hRawwLPMH6tAxf-8H2UeGF0",
         authDomain: "digidashboard-6336a.firebaseapp.com",
@@ -67,6 +67,9 @@
   S.key = key;
   window.STORES = STORES;
   window.STORE = S;
+  // Fitur per toko; juga jadi kelas di <html> (f-tidy, f-bioNames, ...) supaya bisa dipakai di CSS
+  window.featureOn = function (k) { return !!(S.features && S.features[k]); };
+  Object.keys(S.features || {}).forEach(function (k) { if (S.features[k]) document.documentElement.classList.add('f-' + k); });
   // Nama di data SPW yang bukan orang (mis. DIGIMAP.CO.ID): tidak ikut klasemen, sales tetap masuk total toko
   window.isRankExcluded = function (name) {
     var k = String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -2541,6 +2544,40 @@ window.DigimapLogic = (function () {
     .hof-mo, .hof-sub { font-size:12px; color:var(--text-muted); } .hof-nm { font-size:14.5px; font-weight:600; color:var(--text-main); }
     .hof-val { font-weight:700; font-size:13.5px; color:var(--primary); white-space:nowrap; }
     .hof-note { font-size:12px; color:var(--text-muted); text-align:center; padding:14px 6px 4px; line-height:1.5; }
+    /* Target per Staff: di HP dan tablet nama di atas, tiga angka di bawahnya (semua kolom terlihat) */
+    @media (max-width:1023px) {
+      .fb-table-wrap { max-height:none; overflow:visible; border:none; border-radius:0; }
+      .fb-table, .fb-table thead, .fb-table tbody { display:block; width:100%; }
+      .fb-table thead tr, .fb-table tbody tr[data-key] { display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) minmax(0,1fr); gap:5px 6px; }
+      .fb-table th { display:block; position:static; background:none; border:none; padding:4px 2px 6px; font-size:11.5px; font-weight:500; letter-spacing:0; text-transform:none; text-align:left; color:var(--text-muted); }
+      .fb-table th:first-child { display:none; }
+      .fb-table tbody tr[data-key] { padding:11px 0; border-top:1px solid var(--border); }
+      .fb-table tbody tr[data-key] td { display:block; padding:0; border:none; min-width:0; }
+      .fb-table tbody tr[data-key] td:first-child { grid-column:1 / -1; font-size:13px; min-width:0; }
+      .fb-table input[type="text"] { min-width:0; width:100%; padding:9px 7px !important; font-size:12.5px !important; font-variant-numeric:tabular-nums; }
+    }
+    @media (min-width:1024px) { .fb-table-wrap { max-height:none; } .fb-table input[type="text"] { min-width:104px; } }
+    @media (max-width:374px) { .fb-table thead tr, .fb-table tbody tr[data-key] { gap:5px 4px; } .fb-table input[type="text"] { padding:9px 5px !important; font-size:12px !important; } }
+
+    /* ===== Kerapian tampilan (fitur: tidy) ===== */
+    .f-tidy .lob-stats b { font-size:clamp(10.4px, 3.3vw, 12.5px); overflow:visible; text-overflow:clip; }
+    .f-tidy .lfl-table td.lfl-pos, .f-tidy .lfl-table td.lfl-neg { white-space:nowrap; }
+    @media (max-width:389px) { .f-tidy .lfl-table th { white-space:normal; letter-spacing:0; vertical-align:bottom; } }
+    @media (max-width:374px) { .f-bioNames .ak-nm { font-size:13px; } }
+    .f-tidy .fb-grid-tunj { align-items:center; margin-bottom:8px; }
+    .f-tidy .fb-grid-tunj input, .f-tidy .fb-grid-tunj select { margin:0 !important; min-width:0; }
+    .f-tidy #staffView .app-head { gap:12px; } .f-tidy #staffView .app-head > div:first-child { min-width:0; } .f-tidy #staffView .rank-pill { flex:none; }
+    @media (max-width:1023px) {
+      .f-tidy .admin-switcher .sub-switch-btn .ic { display:none; }
+      .f-tidy .admin-switcher .sub-switch-btn { flex:1 1 auto; padding:9px 4px; font-size:13px; }
+      .f-tidy .admin-switcher .btn-back-hub { font-size:13px; padding:9px 8px; }
+    }
+    .rep-clear { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; background:#F1FAF3; border:1px solid #CDE9D5; border-radius:var(--radius-medium); padding:10px 13px; color:#15803D; font-size:13px; font-weight:600; }
+    .rep-list + .rep-clear { margin-top:8px; }
+    .rep-clear small { font-size:12px; font-weight:400; color:var(--text-muted); font-variant-numeric:tabular-nums; } .rep-clear small b { font-weight:600; color:var(--text-main); }
+    .f-bioNames .stc-pick select { padding-right:24px; background-position:right 7px center; }
+    .f-bioNames select.fb-tj-name { appearance:none; -webkit-appearance:none; font-size:13px !important; padding-left:10px !important; padding-right:26px !important; text-overflow:ellipsis; background-repeat:no-repeat; background-position:right 9px center; background-size:14px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7686' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
+    .ak-spw { font-size:12px; color:var(--text-muted); margin-bottom:8px; line-height:1.4; }
     .tg-panel { background:#F2F2F2; border-radius:22px; padding:14px 12px 12px; margin:0 -4px 16px; }
     .tg-panel > .section-title, .tg-panel > .daily-header-row { margin:0 4px 10px !important; padding:0 !important; }
     .tg-panel > .app-head { margin:0 4px 12px; padding:0; }
@@ -3024,7 +3061,7 @@ window.DigimapLogic = (function () {
         <h2>Akses Slip Gaji</h2>
         <p style="font-size:12px; color:var(--text-muted); margin-bottom: 25px;">Masukkan PIN Anda untuk melihat estimasi take home pay bulan ini.</p>
         <select id="bonusStaffSelect" style="margin-bottom:15px;"><option value="">Pilih Nama Kamu </option></select>
-        <input type="password" id="inputPin" placeholder="PIN Keamanan (Bawaan: 1234)">
+        <input type="password" id="inputPin" placeholder="PIN">
         <button class="btn-primary" id="btnUnlock" onclick="bukaBrankas()">Buka Brankas Saya</button>
         <div id="loadingBonus" class="loading-text">Memverifikasi...</div>
         <div id="bonusError" style="color:var(--accent-red); font-weight:500; font-size:13px; margin-top:15px; display:none;"></div>
@@ -3034,7 +3071,7 @@ window.DigimapLogic = (function () {
         <div class="payslip">
           <div class="payslip-header"><h3>Estimasi Gajian</h3><h2 id="slipNamaHeader">Nama Staff</h2></div>
           <div class="payslip-body">
-            <div class="payslip-row"><div class="payslip-label">Gaji Pokok</div><div class="payslip-value" id="slipPokok">Rp 3.013.000</div></div>
+            <div class="payslip-row"><div class="payslip-label">Gaji Pokok</div><div class="payslip-value" id="slipPokok">Rp 0</div></div>
             <div class="payslip-row"><div class="payslip-label">Estimasi Insentif</div><div class="payslip-value" id="slipBonus">Rp 0</div></div>
             <div class="payslip-row" id="rowTunjangan" style="display:none; border-bottom: none; padding-bottom:0;"><div class="payslip-label c-purple">Tunjangan Khusus</div><div class="payslip-value c-purple" id="slipTunjangan">Rp 0</div></div>
             <div class="payslip-total-box"><div class="payslip-total-label">Total Take Home Pay</div><div class="payslip-total-val" id="slipTotal">Rp 0</div></div>
@@ -3394,8 +3431,7 @@ window.DigimapLogic = (function () {
   <div class="link-toast" id="linkToast">Berhasil!</div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbwQafvOo2JU_75b2wF6h40oqotR101fh9bqml7UGnEsxBE4JHuO-C5EfrKAAmHiVJ4w/exec";
-    const GAJI_POKOK = 3013000;
+    const API_URL = "https://script.google.com/macros/s/portal/exec"; // dialihkan ke Firebase, bukan alamat asli
 
     let dashboardData = null;
     let isDashboardLoading = false;
@@ -3870,7 +3906,7 @@ window.DigimapLogic = (function () {
 
       if (bonusSel) {
         bonusSel.innerHTML = '<option value="">Pilih Nama Kamu </option>' +
-          staffNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+          staffNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(window.staffLabel ? window.staffLabel(n) : n)}</option>`).join('');
         if (currentBonusVal && staffNames.includes(currentBonusVal)) bonusSel.value = currentBonusVal;
       }
     }
@@ -4080,7 +4116,7 @@ window.DigimapLogic = (function () {
     }
 
     function renderStaffOverview(staffName) {
-      document.getElementById('heroStaffName').innerText = staffName;
+      document.getElementById('heroStaffName').innerText = window.staffLabel ? window.staffLabel(staffName) : staffName;
       const stObj = (dashboardData && dashboardData.staff && dashboardData.staff[staffName]) ? dashboardData.staff[staffName] : {};
       const ranking = (dashboardData && Array.isArray(dashboardData.ranking)) ? dashboardData.ranking : [];
       const rankIdx = ranking.findIndex(r => String(r.name).trim().toLowerCase() === staffName.toLowerCase());
@@ -5088,13 +5124,13 @@ window.DigimapLogic = (function () {
         }
 
         unlockedStaffName = staffName;
-        const pokok = pickNum(data, ['gajiPokok', 'pokok', 'baseSalary']) || GAJI_POKOK;
+        const pokok = pickNum(data, ['gajiPokok', 'pokok', 'baseSalary']) || 0;
         const insentif = pickNum(data, ['insentif', 'bonus', 'estimasiBonus', 'incentive']);
         const tunjangan = pickNum(data, ['tunjangan', 'allowance']);
         const total = pickNum(data, ['total', 'totalGaji', 'takeHomePay', 'netPay']) || (pokok + insentif + tunjangan);
 
-        document.getElementById('slipNamaHeader').innerText = staffName;
-        document.getElementById('slipPokok').innerText = formatRupiah(pokok);
+        document.getElementById('slipNamaHeader').innerText = window.staffLabel ? window.staffLabel(staffName) : staffName;
+        document.getElementById('slipPokok').innerText = pokok > 0 ? formatRupiah(pokok) : 'Belum diisi';
         document.getElementById('slipBonus').innerText = formatRupiah(insentif);
 
         if (tunjangan > 0) {
@@ -6639,7 +6675,7 @@ window.DigimapLogic = (function () {
         ? formatShortDateID(bdCurrentStartDate)
         : `${formatShortDateID(bdCurrentStartDate)} – ${formatShortDateID(bdCurrentEndDate)}`;
       const scopeText = (bdCurrentScope === 'staff' && bdCurrentStaff)
-        ? bdCurrentStaff
+        ? (window.staffLabel ? window.staffLabel(bdCurrentStaff) : bdCurrentStaff)
         : 'Semua Staf (Toko)';
       if (subEl) subEl.innerText = `${periodText} • ${scopeText}`;
     }
@@ -7155,7 +7191,7 @@ window.DigimapLogic = (function () {
 
         // Chart kumulatif
         html += '<div class="lfl-section lfl-full"><h3>Akumulasi Sales Harian</h3><div class="lfl-legend"><span><i style="background:' + C_TY + '"></i>' + d.tyYear + '</span><span><i style="background:' + C_LY + '"></i>' + d.lyYear + '</span></div>' +
-          buildChart(d.daily || []) +
+          (TIDY ? '<div id="lflChartBox"></div>' : buildChart(d.daily || [])) +
           '<details class="lfl-details"><summary>Lihat tabel harian</summary><div class="lfl-table-wrap"><table class="lfl-table"><thead><tr><th>Tgl</th><th>' + d.tyYear + '</th><th>' + d.lyYear + '</th><th>Growth</th></tr></thead><tbody>' +
           (d.daily || []).map(function (x) {
             return '<tr><td>' + x.day + '</td><td>' + short(x.tySales) + '</td><td>' + short(x.lySales) + '</td><td>' + pctText(x.pct, x.lySales !== 0) + '</td></tr>';
@@ -7178,14 +7214,27 @@ window.DigimapLogic = (function () {
         body.innerHTML = html;
         body.style.display = '';
         ProgressLoader.hide('loadingLfl');
+        drawLflChart();
       }
+      const TIDY = !!(window.featureOn && window.featureOn('tidy'));
+      function drawLflChart() {
+        const bx = TIDY && el('lflChartBox');
+        if (!bx || !lflData) return;
+        const w = Math.round(bx.clientWidth || Math.min(window.innerWidth, 900) - 82);
+        if (bx.dataset.w === String(w)) return;
+        bx.dataset.w = w;
+        bx.innerHTML = buildChart(lflData.daily || [], Math.max(240, w));
+      }
+      let lflRz = 0;
+      window.addEventListener('resize', function () { clearTimeout(lflRz); lflRz = setTimeout(drawLflChart, 150); });
 
       window.setLflModelCat = function (c) { lflModelCat = c; lflShowAllModels = false; renderLfl(); };
       window.toggleLflModels = function () { lflShowAllModels = !lflShowAllModels; renderLfl(); };
 
-      function buildChart(daily) {
+      function buildChart(daily, realW) {
         if (!daily.length) return '<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:20px 0;">Belum ada data harian</div>';
-        const W = 640, H = 230, L = 46, R = 12, T = 12, B = 28;
+        const W = realW || 640, H = realW ? Math.round(Math.max(190, Math.min(300, realW * .42))) : 230, L = realW ? 50 : 46, R = 12, T = 12, B = 28;
+        const FS = realW ? 11 : 10;
         let cumT = 0, cumL = 0;
         const ty = [], ly = [];
         daily.forEach(function (x) { cumT += x.tySales; cumL += x.lySales; ty.push(cumT); ly.push(cumL); });
@@ -7198,12 +7247,14 @@ window.DigimapLogic = (function () {
         for (let g = 0; g <= 4; g++) {
           const v = maxY * g / 4, y = py(v);
           grid += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + (W - R) + '" y2="' + y.toFixed(1) + '" stroke="#E6EAF0" stroke-width="1"/>' +
-            '<text x="' + (L - 6) + '" y="' + (y + 4).toFixed(1) + '" font-size="10" fill="#6B7686" text-anchor="end">' + short(v) + '</text>';
+            '<text x="' + (L - 6) + '" y="' + (y + 4).toFixed(1) + '" font-size="' + FS + '" fill="#6B7686" text-anchor="end">' + short(v) + '</text>';
         }
         let xt = '';
         const step = n > 20 ? 5 : (n > 10 ? 2 : 1);
         daily.forEach(function (x, i) {
-          if (i % step === 0 || i === n - 1) xt += '<text x="' + px(i).toFixed(1) + '" y="' + (H - 8) + '" font-size="10" fill="#6B7686" text-anchor="middle">' + x.day + '</text>';
+          // tanggal terakhir selalu tampil; tanggal sebelumnya dilewati kalau terlalu rapat
+          if (realW && i % step === 0 && i !== n - 1 && px(n - 1) - px(i) < 20) return;
+          if (i % step === 0 || i === n - 1) xt += '<text x="' + px(i).toFixed(1) + '" y="' + (H - 8) + '" font-size="' + FS + '" fill="#6B7686" text-anchor="middle">' + x.day + '</text>';
         });
         return '<svg class="lfl-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Grafik akumulasi sales harian tahun ini dibanding tahun lalu">' + grid + xt +
           '<path d="' + path(ly) + '" fill="none" stroke="' + C_LY + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
@@ -7424,6 +7475,8 @@ function applyRoleUi() {
     const b = pinCard.querySelector('button'); if (b) b.textContent = 'Simpan Password Baru';
   }
 
+  ensureNames().then(applyStaffNames);
+
   buildProfileTab();
   buildWowView();
   buildRankChips();
@@ -7440,6 +7493,7 @@ function applyRoleUi() {
 // AKSES DATA
 // =========================================================
 const monthCache = {};   // ym -> rows
+const monthWait = {};    // ym -> pembacaan yang sedang berjalan, supaya bulan yang sama tidak dibaca dua kali
 let metaCache = null;
 const targetCache = {};
 
@@ -7454,6 +7508,11 @@ async function getMeta(force) {
 async function loadMonth(ym, force) {
   if (!ym) return [];
   if (monthCache[ym] && !force) return monthCache[ym];
+  if (monthWait[ym] && !force) return monthWait[ym];
+  const job = monthWait[ym] = readMonth(ym);
+  try { return await job; } finally { if (monthWait[ym] === job) delete monthWait[ym]; }
+}
+async function readMonth(ym) {
   const snap = await getDocs(query(collection(db, 'sales'), where('ym', '==', ym)));
   const rows = [];
   snap.forEach(d => { const v = d.data(); (v.rows || []).forEach(r => { const x = Object.assign({ date: v.date }, r); x.c = L.fixVasCat(x.c, (x.p || '') + ' ' + (x.k || '') + ' ' + (x.i || '')); rows.push(x); }); });
@@ -7488,16 +7547,34 @@ const DEFAULT_BONUS = {
   flat: { 'Mac': 0, 'iPhone': 0, 'iPad': 0, 'Apple Watch': 0, 'Halo': 0, 'AirPods': 0, 'Indosat': 0, 'XL': 0 },
   accTiers: [{ min: 0, rate: 0 }, { min: 0, rate: 0 }, { min: 0, rate: 0 }, { min: 0, rate: 0 }, { min: 0, rate: 0 }],
   protTiers: [{ min: 0, rate: 0 }, { min: 0, rate: 0 }],
-  gajiPokok: 3013000,
-  tunjangan: { 'herminia veronica gladys pramesty': 300000 }
+  // JANGAN menulis nama atau angka gaji di sini: file ini bisa dibuka siapa saja.
+  // Nilainya hanya ada di database (config/bonus) yang cuma bisa dibaca admin.
+  gajiPokok: 0,
+  tunjangan: {}
 };
+const keyHash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; };
 async function getBonusCfg() {
   const s = await getDoc(doc(db, 'config', 'bonus'));
-  return s.exists() ? Object.assign({}, DEFAULT_BONUS, s.data()) : JSON.parse(JSON.stringify(DEFAULT_BONUS));
+  const saved = s.exists() ? s.data() : {};
+  // Kalau setting belum pernah disimpan, ambil dari slip gaji yang sudah ada di database toko ini
+  if (hasFeature('payrollRecover') && (saved.gajiPokok === undefined || saved.tunjangan === undefined)) {
+    try {
+      const old = await listCollection('payroll'), tj = {};
+      old.forEach(p => { if (Number(p.tunjangan) > 0) tj[p.staffKey || p.id] = Number(p.tunjangan); });
+      const base = old.map(p => Number(p.gajiPokok) || 0).filter(Boolean)[0];
+      if (saved.gajiPokok === undefined && base) saved.gajiPokok = base;
+      if (saved.tunjangan === undefined) saved.tunjangan = tj;
+    } catch (e) {}
+  }
+  const cfg = Object.assign(JSON.parse(JSON.stringify(DEFAULT_BONUS)), saved);
+  // Isian awal lama milik M223 sempat ikut tersimpan di toko lain. Dikenali dari sidiknya, bukan namanya.
+  cfg.tunjangan = Object.assign({}, cfg.tunjangan);
+  if (window.STORE.key !== 'm223') Object.keys(cfg.tunjangan).forEach(k => { if (keyHash(k) === 1447989380) delete cfg.tunjangan[k]; });
+  return cfg;
 }
 
 function clearCaches() {
-  Object.keys(monthCache).forEach(k => delete monthCache[k]);
+  [monthCache, monthWait].forEach(c => Object.keys(c).forEach(k => delete c[k]));
   Object.keys(targetCache).forEach(k => delete targetCache[k]);
   metaCache = null;
 }
@@ -7552,6 +7629,14 @@ async function recomputePayroll() {
   const out = {};
   list.forEach(p => { out[L.staffKey(p.name)] = { name: p.name, bonus: p.bonus }; });
   Object.keys(tunj).forEach(k => { if (!out[k]) out[k] = { name: k, bonus: 0 }; });
+  // Staff yang punya akun tapi belum ada sales bulan ini tetap dibuatkan slip (gaji pokoknya dari setting)
+  try {
+    (await listCollection('users')).forEach(u => {
+      if (String(u.id).startsWith('_') || (u.role || 'staff') !== 'staff') return;
+      const k = u.staffKey || L.staffKey(u.name);
+      if (k && !out[k]) out[k] = { name: u.name || k, bonus: 0 };
+    });
+  } catch (e) {}
   const ops = [];
   const existing = await getDocs(collection(db, 'payroll'));
   existing.forEach(d => { if (!out[d.id]) ops.push({ type: 'delete', ref: d.ref }); });
@@ -7575,6 +7660,106 @@ async function listCollection(name) {
   snap.forEach(d => list.push(Object.assign({ id: d.id }, d.data())));
   list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
   return list;
+}
+
+// =========================================================
+// NAMA STAFF DI LAYAR (fitur per toko: bioNames)
+// Data penjualan memakai nama panjang dari SPW. Yang tampil di layar memakai nama di biodata.
+// Kunci datanya tetap nama SPW, jadi hitungan tidak berubah.
+// =========================================================
+const NAMA = { bios: null, wait: null, links: null, linkWait: null, memo: {} };
+const nmTitle = s => String(s || '').toLowerCase().replace(/(^|[\s'-])\S/g, c => c.toUpperCase());
+const nmLev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); return d[a.length][b.length]; };
+const nmToks = s => L.staffKey(s).replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(w => w.length >= 3);
+const nmSame = (a, b) => a === b || (a.length >= 4 && b.length >= 4 && nmLev(a, b) <= 1);
+// Orang yang sama: semua kata di satu nama ada di nama lainnya (mis. "Gladys Pramesty" dan nama lengkapnya)
+const nmAkin = (a, b) => { const x = nmToks(a), y = nmToks(b), sub = (p, q) => p.length > 0 && p.every(w => q.some(v => nmSame(w, v))); return sub(x, y) || sub(y, x); };
+let nmCache = {};
+const nmCacheKey = 'staffNames_' + ((window.STORE && window.STORE.key) || '');
+try { nmCache = JSON.parse(localStorage.getItem(nmCacheKey) || '{}') || {}; } catch (e) {}
+
+function loadBios(force) {
+  if (!ME || isDemo()) return Promise.resolve([]);
+  if (NAMA.bios && !force) return Promise.resolve(NAMA.bios);
+  if (NAMA.wait && !force) return NAMA.wait;
+  NAMA.wait = listCollection('biodata').then(l => { NAMA.memo = {}; return (NAMA.bios = l || []); }).catch(() => (NAMA.bios = null, [])).finally(() => { NAMA.wait = null; });
+  return NAMA.wait;
+}
+// Peta nama SPW -> biodata. Admin membacanya dari daftar akun, lalu disimpan di config/staffBio
+// supaya akun staff memakai peta yang sama (daftar akun hanya bisa dibaca admin).
+function setUserLinks(us) {
+  const l = {}, taken = {}, key = u => u.staffKey || L.staffKey(u.name);
+  const act = (us || []).filter(u => !String(u.id).startsWith('_') && u.role !== 'demo');
+  act.forEach(u => { if (u.bioId) { l[key(u)] = u.bioId; taken[u.bioId] = 1; } });
+  if (hasFeature('bioNames')) {
+    // akun yang belum ditautkan tetap memegang biodata yang jelas miliknya
+    act.forEach(u => {
+      if (u.bioId || !key(u)) return;
+      const c = (NAMA.bios || []).filter(b => !taken[b.id] && nmAkin(b.name, u.name));
+      if (c.length === 1) { l[key(u)] = c[0].id; taken[c[0].id] = 1; }
+    });
+    const srt = o => JSON.stringify(Object.keys(o || {}).sort().map(k => [k, o[k]]));
+    if (NAMA.bios) getDoc(doc(db, 'config', 'staffBio')).then(s => { if (!s.exists() || srt(s.data().map) !== srt(l)) return setDoc(doc(db, 'config', 'staffBio'), { map: l }); }).catch(() => {});
+  }
+  NAMA.links = l; NAMA.memo = {};
+  return l;
+}
+function loadUserLinks() {
+  if (NAMA.links || !ME) return Promise.resolve(NAMA.links || {});
+  if (NAMA.linkWait) return NAMA.linkWait; // sedang dimuat: jangan baca dua kali
+  let job;
+  if (ME.role === 'admin') job = Promise.all([listCollection('users'), hasFeature('bioNames') ? loadBios() : null]).then(([us]) => setUserLinks(us));
+  else if (!hasFeature('bioNames') || isDemo()) return Promise.resolve({});
+  else job = getDoc(doc(db, 'config', 'staffBio')).then(s => { NAMA.links = (s.exists() && s.data().map) || {}; NAMA.memo = {}; return NAMA.links; });
+  NAMA.linkWait = job.catch(() => ({})).finally(() => { NAMA.linkWait = null; });
+  return NAMA.linkWait;
+}
+// Cocokkan nama di SPW dengan biodata: link akun, nama persis, lalu kata yang mirip
+function matchBio(list, name) {
+  const links = NAMA.links, linked = links && links[L.staffKey(name)];
+  if (linked) { const b = list.find(x => x.id === linked); if (b) return b; }
+  // biodata yang sudah punya pemilik tidak boleh dipakai nama lain (mis. mantan staff dengan nama depan sama)
+  if (hasFeature('bioNames') && links) {
+    const own = {};
+    Object.keys(links).forEach(k => { (own[links[k]] = own[links[k]] || []).push(k); });
+    list = list.filter(b => !own[b.id] || own[b.id].some(k => nmAkin(k, name)));
+  }
+  const exact = findBioFor(list, '', name);
+  if (exact) return exact;
+  const tn = nmToks(name);
+  let best = null, bestScore = 0, tie = false;
+  list.forEach(b => {
+    const tb = nmToks(b.name);
+    const sc = tn.filter(w => tb.some(v => nmSame(w, v))).length;
+    if (sc > bestScore) { best = b; bestScore = sc; tie = false; } else if (sc && sc === bestScore) tie = true;
+  });
+  return bestScore && !tie ? best : null;
+}
+// Nama lengkap untuk ditampilkan. Tanpa fitur bioNames: persis seperti di SPW.
+function staffLabel(name) {
+  const raw = String(name || '').trim();
+  if (!raw || !hasFeature('bioNames')) return raw;
+  const k = L.staffKey(raw);
+  if (NAMA.memo[k]) return NAMA.memo[k];
+  if (!NAMA.bios || !ME || isDemo()) return (!isDemo() && nmCache[k]) || nmTitle(raw);
+  const b = matchBio(NAMA.bios, raw);
+  // nama hanya diganti kalau yakin orangnya sama (tertaut, atau semua katanya cocok)
+  const sure = b && b.name && ((NAMA.links && NAMA.links[k] === b.id) || nmAkin(b.name, raw));
+  const v = NAMA.memo[k] = sure ? String(b.name).trim() : nmTitle(raw);
+  if (NAMA.links && nmCache[k] !== v) { nmCache[k] = v; try { localStorage.setItem(nmCacheKey, JSON.stringify(nmCache)); } catch (e) {} }
+  return v;
+}
+// Dua kata pertama, untuk tempat yang sempit
+const staffShort = name => hasFeature('bioNames') ? staffLabel(name).split(/\s+/).slice(0, 2).join(' ') : staffLabel(name);
+const ensureNames = () => hasFeature('bioNames') && ME ? Promise.all([loadBios(), loadUserLinks()]).catch(() => {}) : Promise.resolve();
+window.staffLabel = staffLabel;
+// Perbarui nama yang terlanjur tampil sebelum biodata selesai dimuat
+function applyStaffNames() {
+  if (!hasFeature('bioNames') || !ME) return;
+  try { const h = $('heroStaffName'); if (h && currentSelectedStaff) h.textContent = staffLabel(currentSelectedStaff); } catch (e) {}
+  if (typeof populateStaffDropdowns === 'function') populateStaffDropdowns();
+  const p = document.querySelector('#authBox p');
+  if (p && !isAdmin() && !isDemo()) p.textContent = 'Masuk sebagai ' + staffLabel(ME.name) + '. Lihat estimasi take home pay bulan ini.';
 }
 
 const handlers = {
@@ -7857,7 +8042,7 @@ function buildAdminPanel() {
         <div><label>Target VAS</label><input type="text" inputmode="numeric" id="fbTgVas"></div>
       </div>
       <label>Target per Staf</label>
-      <div class="fb-table-wrap"><table class="fb-table"><thead><tr><th>Nama</th><th>Total</th><th>Acc</th><th>Qoala</th></tr></thead><tbody id="fbTgStaff"></tbody></table></div>
+      <div class="fb-table-wrap"><table class="fb-table"><thead><tr><th>Nama</th><th>Total</th><th>Accessories</th><th>Qoala</th></tr></thead><tbody id="fbTgStaff"></tbody></table></div>
       <button class="btn-primary" id="fbTgSave">Simpan Target</button>
       <div class="fb-status" id="fbTgStatus"></div>
     </div></div>
@@ -7865,7 +8050,7 @@ function buildAdminPanel() {
     <div id="admin-sub-gaji" class="admin-sub" style="display:none;"><div class="card">
       <h2>Setting Insentif &amp; Gaji</h2>
       <p class="fb-sub">Sebelumnya diisi di sheet Bonus Setting. Slip gaji dihitung ulang setelah disimpan.</p>
-      <label>Gaji Pokok</label><input type="text" inputmode="numeric" id="fbBnPokok">
+      <label>Gaji Pokok</label><input type="text" inputmode="numeric" id="fbBnPokok" placeholder="Belum diisi">
       <label>Insentif per Unit</label><div class="fb-grid2" id="fbBnFlat"></div>
       <label>Tier Insentif Accessories (per item, minimal harga → insentif)</label><div id="fbBnAcc"></div>
       <label>Tier Insentif Qoala (per item, minimal harga → insentif)</label><div id="fbBnProt"></div>
@@ -7929,6 +8114,7 @@ function buildAdminPanel() {
   refreshUserList();
 }
 
+let tgKeep = {}; // target milik nama yang tidak ditampilkan, disimpan apa adanya
 async function loadTargetForm(ym) {
   if (!ym) return;
   const tg = await getTargets(ym, true);
@@ -7936,14 +8122,16 @@ async function loadTargetForm(ym) {
   $('fbTgDevice').value = tg.device ? fmt(tg.device) : '';
   $('fbTgAcc').value = tg.acc ? fmt(tg.acc) : '';
   $('fbTgVas').value = tg.vas ? fmt(tg.vas) : '';
-  const names = await knownStaffNames(ym);
+  const [names] = await Promise.all([knownStaffNames(ym), ensureNames()]);
   const st = tg.staff || {};
   // Nama dari target tersimpan hanya dipakai kalau belum ada data SPW sama sekali
   if (!Object.keys(names).length) Object.keys(st).forEach(k => { names[k] = st[k].name || k; });
-  const keys = Object.keys(names).sort((a, b) => names[a].localeCompare(names[b]));
+  tgKeep = {};
+  Object.keys(st).forEach(k => { if (window.isRankExcluded(st[k].name || k)) tgKeep[k] = st[k]; });
+  const keys = Object.keys(names).filter(k => !window.isRankExcluded(names[k])).sort((a, b) => staffLabel(names[a]).localeCompare(staffLabel(names[b])));
   $('fbTgStaff').innerHTML = keys.length ? keys.map(k => {
     const t = st[k] || {};
-    return `<tr data-key="${esc(k)}" data-name="${esc(names[k])}"><td>${esc(names[k])}</td>
+    return `<tr data-key="${esc(k)}" data-name="${esc(names[k])}"><td>${esc(staffLabel(names[k]))}</td>
       <td><input type="text" inputmode="numeric" class="fb-t-total" value="${t.total ? fmt(t.total) : ''}"></td>
       <td><input type="text" inputmode="numeric" class="fb-t-acc" value="${t.acc ? fmt(t.acc) : ''}"></td>
       <td><input type="text" inputmode="numeric" class="fb-t-qoala" value="${t.qoala ? fmt(t.qoala) : ''}"></td></tr>`;
@@ -7953,7 +8141,7 @@ async function loadTargetForm(ym) {
 async function saveTargetForm() {
   const ym = $('fbTgMonth').value;
   if (!ym) return setStatus('fbTgStatus', false, 'Pilih bulan dulu.');
-  const staff = {};
+  const staff = Object.assign({}, tgKeep);
   document.querySelectorAll('#fbTgStaff tr[data-key]').forEach(tr => {
     staff[tr.dataset.key] = { name: tr.dataset.name, total: num(tr.querySelector('.fb-t-total').value), acc: num(tr.querySelector('.fb-t-acc').value), qoala: num(tr.querySelector('.fb-t-qoala').value) };
   });
@@ -7974,10 +8162,16 @@ const FLAT_LABEL = { 'Mac': 'Mac', 'iPhone': 'iPhone', 'iPad': 'iPad', 'Apple Wa
 function tierRowsHtml(list, cls) {
   return list.map(t => `<div class="fb-grid2 ${cls}"><input type="text" inputmode="numeric" class="fb-min" placeholder="Minimal harga" value="${t.min ? fmt(t.min) : ''}"><input type="text" inputmode="numeric" class="fb-rate" placeholder="Insentif" value="${t.rate ? fmt(t.rate) : ''}"></div>`).join('');
 }
+let tunjStaff = []; // [{ key, label }] daftar staff untuk pilihan tunjangan (fitur: bioNames)
+function tunjNameField(name) {
+  if (!hasFeature('bioNames') || !tunjStaff.length) return `<input type="text" class="fb-tj-name" list="fbUsNameList" placeholder="Nama staf" value="${esc(name)}">`;
+  const list = tunjStaff.some(s => s.key === name) || !name ? tunjStaff : tunjStaff.concat({ key: name, label: staffLabel(name) });
+  return `<select class="fb-tj-name"><option value="">Pilih staff</option>${list.map(s => `<option value="${esc(s.key)}" ${s.key === name ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}</select>`;
+}
 function addTunjRow(name, amount) {
   const div = document.createElement('div');
   div.className = 'fb-grid-tunj';
-  div.innerHTML = `<input type="text" class="fb-tj-name" list="fbUsNameList" placeholder="Nama staf" value="${esc(name)}"><input type="text" inputmode="numeric" class="fb-tj-amt" placeholder="Jumlah" value="${amount ? fmt(amount) : ''}"><button type="button" class="btn-wa-lob-del" title="Hapus">✕</button>`;
+  div.innerHTML = `${tunjNameField(name)}<input type="text" inputmode="numeric" class="fb-tj-amt" placeholder="Jumlah" value="${amount ? fmt(amount) : ''}"><button type="button" class="btn-wa-lob-del" title="Hapus">✕</button>`;
   div.querySelector('button').addEventListener('click', () => div.remove());
   $('fbBnTunj').appendChild(div);
 }
@@ -7989,10 +8183,19 @@ async function loadBonusForm() {
     return;
   }
   const cfg = await getBonusCfg();
-  $('fbBnPokok').value = fmt(cfg.gajiPokok);
+  $('fbBnPokok').value = cfg.gajiPokok ? fmt(cfg.gajiPokok) : '';
   $('fbBnFlat').innerHTML = L.FLAT_ORDER.map(k => `<div><label style="margin-top:4px;">${FLAT_LABEL[k]}</label><input type="text" inputmode="numeric" data-flat="${esc(k)}" value="${(cfg.flat || {})[k] ? fmt(cfg.flat[k]) : ''}"></div>`).join('');
   $('fbBnAcc').innerHTML = tierRowsHtml((cfg.accTiers || DEFAULT_BONUS.accTiers), 'fb-tier-acc');
   $('fbBnProt').innerHTML = tierRowsHtml((cfg.protTiers || DEFAULT_BONUS.protTiers), 'fb-tier-prot');
+  if (hasFeature('bioNames')) {
+    const by = {};
+    try {
+      const [us, nm] = await Promise.all([listCollection('users'), getMeta().then(x => knownStaffNames(x.activeYm)), ensureNames()]);
+      Object.keys(nm).forEach(k => { if (!window.isRankExcluded(nm[k])) by[k] = nm[k]; });
+      us.forEach(u => { if (!String(u.id).startsWith('_') && (u.role || 'staff') === 'staff') { const k = u.staffKey || L.staffKey(u.name); if (k && !by[k]) by[k] = u.name; } });
+    } catch (e) {}
+    tunjStaff = Object.keys(by).map(k => ({ key: k, label: staffLabel(by[k]) })).sort((a, b) => a.label.localeCompare(b.label));
+  }
   $('fbBnTunj').innerHTML = '';
   const tj = cfg.tunjangan || {};
   Object.keys(tj).forEach(k => addTunjRow(k, tj[k]));
@@ -8029,6 +8232,12 @@ async function refreshUserList() {
     const list = all.filter(u => !String(u.id).startsWith('_')).sort((a, b) => (a.id === ME.uid ? -1 : b.id === ME.uid ? 1 : 0) || (a.role === 'admin' ? -1 : 0) - (b.role === 'admin' ? -1 : 0) || String(a.name).localeCompare(String(b.name)));
     const revokedDoc = all.find(u => u.id === REVOKED_ID);
     AK = { users: list, bios, revoked: (revokedDoc && revokedDoc.list) || {} };
+    if (hasFeature('bioNames')) { NAMA.bios = bios; setUserLinks(all); }
+    const akFull = u => (hasFeature('bioNames') ? staffLabel(u.name) : akTitle(u.name)) || '-';
+    // dua kata pertama supaya tidak terpotong, kecuali ada dua akun yang jadi sama
+    const ak2 = u => akFull(u).trim().split(/\s+/).slice(0, 2).join(' ');
+    const akName = u => !hasFeature('bioNames') || list.filter(x => ak2(x) === ak2(u)).length > 1 ? akFull(u) : ak2(u);
+    if (hasFeature('bioNames')) list.sort((a, b) => (a.id === ME.uid ? -1 : b.id === ME.uid ? 1 : 0) || (a.role === 'admin' ? 0 : 1) - (b.role === 'admin' ? 0 : 1) || akName(a).localeCompare(akName(b)));
     $('akCount').textContent = list.length + ' aktif';
     const bioOpts = (sel) => '<option value="">Belum ditautkan</option>' + bios.map(b => `<option value="${esc(b.id)}" ${b.id === sel ? 'selected' : ''}>${esc(b.name)}</option>`).join('');
     $('fbUserList').innerHTML = list.length ? list.map(u => {
@@ -8039,11 +8248,11 @@ async function refreshUserList() {
       }
       const me = u.id === ME.uid;
       return `<div class="ak-row" data-uid="${esc(u.id)}">
-        <div class="ak-main">${akAvatar(u.name, auto)}
-          <div class="ak-txt"><div class="ak-nm"><span class="ak-n">${esc(akTitle(u.name) || '-')}</span><span class="ak-role ${u.role === 'admin' ? 'adm' : ''}">${akRole(u.role)}</span></div>
+        <div class="ak-main">${akAvatar(hasFeature('bioNames') ? akName(u) : u.name, auto)}
+          <div class="ak-txt"><div class="ak-nm"><span class="ak-n">${esc(akName(u))}</span><span class="ak-role ${u.role === 'admin' ? 'adm' : ''}">${akRole(u.role)}</span></div>
           <div class="ak-meta">@${esc(u.username || '')}${me ? ' · Kamu' : ''} · ${auto ? 'biodata ✓' : '<span class="ak-warn">biodata belum ditautkan</span>'}</div></div>
           <button type="button" class="ak-more" aria-label="Pilihan akun">⋮</button></div>
-        <div class="ak-detail"><label>Tautkan biodata</label><select class="fb-bio-link" data-uid="${esc(u.id)}">${bioOpts(auto ? auto.id : '')}</select>
+        <div class="ak-detail">${hasFeature('bioNames') && u.role !== 'demo' ? `<div class="ak-spw">Nama di data SPW: ${esc(akTitle(u.name) || '-')}</div>` : ''}<label>Tautkan biodata</label><select class="fb-bio-link" data-uid="${esc(u.id)}">${bioOpts(auto ? auto.id : '')}</select>
           ${me ? '' : `<button type="button" class="ak-revoke" data-uid="${esc(u.id)}">Cabut akses</button>`}</div>
       </div>`;
     }).join('') : '<div class="ak-empty">Belum ada akun.</div>';
@@ -8067,7 +8276,7 @@ async function refreshUserList() {
         await setDoc(doc(db, 'users', sel.dataset.uid), { bioId: sel.value }, { merge: true });
         if (sel.dataset.uid === ME.uid) { ME.bioId = sel.value; renderProfile(); }
         setStatus('akListStatus', true, 'Biodata akun tersambung.');
-        refreshUserList();
+        refreshUserList().then(() => { if (hasFeature('bioNames') && window.__podiumRefresh) window.__podiumRefresh(); });
       } catch (e) { setStatus('akListStatus', false, 'Gagal menyambungkan: ' + e.message); }
     }));
     $('fbUserList').querySelectorAll('button.ak-revoke').forEach(b => b.addEventListener('click', async () => {
@@ -8084,7 +8293,7 @@ async function refreshUserList() {
     $('akBio').innerHTML = '<option value="">Belum dipilih</option>' + bios.map(b => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');
     const names = await knownStaffNames((await getMeta()).activeYm);
     const taken = new Set(list.map(u => L.staffKey(u.name)));
-    $('fbUsNameList').innerHTML = Object.values(names).filter(n => !taken.has(L.staffKey(n))).map(n => `<option value="${esc(n)}">`).join('');
+    $('fbUsNameList').innerHTML = Object.values(names).filter(n => !taken.has(L.staffKey(n)) && !window.isRankExcluded(n)).map(n => `<option value="${esc(n)}">`).join('');
   } catch (e) { $('fbUserList').textContent = 'Gagal memuat akun: ' + e.message; }
 }
 
@@ -8718,7 +8927,7 @@ async function applySalesReturn(retRows, skuMap, opts) {
     let [y, m] = ym.split('-').map(Number);
     for (let k = 0; k < 3; k++) { lookYms.add(y + '-' + String(m).padStart(2, '0')); m--; if (m < 1) { m = 12; y--; } }
   });
-  Object.keys(monthCache).forEach(k => delete monthCache[k]);
+  [monthCache, monthWait].forEach(c => Object.keys(c).forEach(k => delete c[k]));
   const salesRows = [].concat.apply([], await Promise.all(Array.from(lookYms).map(ym => loadMonth(ym, true))));
   const res = L.resolveReturns(parsed, salesRows, skuMap);
 
@@ -9175,7 +9384,7 @@ async function loadStc() {
     $('stcMonth').value = stcYm; // segarkan tampilan dropdown
     body.innerHTML = ProgressLoader.inline('Menghitung perbandingan staff...');
     const ym = stcYm, year = stcMode === 'year', pm = prevYm(ym, year ? 12 : 1);
-    const [cur, prev] = await Promise.all([loadMonth(ym), loadMonth(pm)]);
+    const [cur, prev] = await Promise.all([loadMonth(ym), loadMonth(pm), ensureNames()]);
     if (req !== stcReq) return;
     const dim = m => new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0).getDate();
     const pad = n => String(n).padStart(2, '0');
@@ -9186,8 +9395,9 @@ async function loadStc() {
     const p = { cs: ym + '-01', ce: ym + '-' + pad(day), ps: pm + '-01', pe: pm + '-' + pad(pDay) };
     const c = stcStats(cur, p.cs, p.ce), l = stcStats(prev, p.ps, p.pe);
     const list = Object.keys(Object.assign({}, l, c))
+      .filter(k => !window.isRankExcluded(k)) // nama yang bukan orang (mis. akun online)
       .filter(k => c[k] || !year) // vs tahun lalu: staff yang sudah tidak ada tidak ditampilkan
-      .map(k => ({ key: k, name: (c[k] || l[k]).name, cur: c[k] || null, prev: l[k] || null }))
+      .map(k => ({ key: k, name: staffLabel((c[k] || l[k]).name), cur: c[k] || null, prev: l[k] || null }))
       .sort((a, b) => (b.cur ? 1 : 0) - (a.cur ? 1 : 0) || (b.cur ? b.cur.sales : b.prev.sales) - (a.cur ? a.cur.sales : a.prev.sales));
     stcData = { p, list, year, hasPrev: prev.length > 0 };
     renderStc();
@@ -9225,7 +9435,9 @@ function renderStc() {
   if (!has(stcA)) stcA = act.find(s => s.key !== stcB).key;
   if (!has(stcB) || stcB === stcA) stcB = act.find(s => s.key !== stcA).key;
   const A = act.find(s => s.key === stcA).cur, B = act.find(s => s.key === stcB).cur;
-  const opt = (sel, other) => act.map(s => `<option value="${esc(s.key)}" ${s.key === sel ? 'selected' : ''} ${s.key === other ? 'disabled' : ''}>${esc(s.name)}</option>`).join('');
+  // nama pendek di pilihan, kecuali ada dua orang yang nama pendeknya sama
+  const nm2 = s => s.name.split(/\s+/).slice(0, 2).join(' '), pick = s => hasFeature('bioNames') && act.filter(x => nm2(x) === nm2(s)).length === 1 ? nm2(s) : s.name;
+  const opt = (sel, other) => act.map(s => `<option value="${esc(s.key)}" ${s.key === sel ? 'selected' : ''} ${s.key === other ? 'disabled' : ''}>${esc(pick(s))}</option>`).join('');
   const dec = n => (Math.round(n * 100) / 100).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const int = n => fmt(Math.round(n));
   const M = [['Sales', 'sales', int], ['Unit', 'units', int], ['Qoala', 'qoala', int], ['Accessories', 'acc', int], ['Transaksi', 'trx', int], ['ATV', 'atv', int], ['UPT', 'upt', dec]];
@@ -9335,12 +9547,31 @@ function reportCardHtml(r, sales, opts) {
   opts = opts || {};
   return `<div class="rep-card">
     <div class="rep-card-head">
-      <div class="rep-card-who">${opts.showDate ? `<span class="rep-date">${esc(shortDate(r.date))}</span>` : ''}<b>${esc(r.name || '-')}</b></div>
+      <div class="rep-card-who">${opts.showDate ? `<span class="rep-date">${esc(shortDate(r.date))}</span>` : ''}<b>${esc(staffLabel(r.name) || '-')}</b></div>
       <div class="rep-card-sales">${sales ? fmt(sales.total) : '<span class="wow-muted">Tidak ada sales</span>'}</div>
     </div>
     <div class="rep-card-text${r.noIssue ? ' rep-ok' : ''}">${r.noIssue ? '✓ Tidak ada kendala' : esc(r.text || '')}</div>
     <div class="rep-card-foot">${r.updatedAt ? 'Diperbarui ' + jamDari(r.updatedAt) : ''}</div>
   </div>`;
+}
+
+// Laporan "tidak ada kendala" cukup satu baris hijau, tidak dihitung sebagai kendala (fitur: tidy)
+function reportListHtml(list, sales, opts) {
+  opts = opts || {};
+  const cards = (l, s) => `<div class="rep-list">${l.map((r, i) => reportCardHtml(r, s[i], opts)).join('')}</div>`;
+  if (!hasFeature('tidy')) return { count: list.length, html: list.length ? cards(list, sales) : '' };
+  const idx = list.map((r, i) => i), bad = idx.filter(i => !list[i].noIssue), ok = list.filter(r => r.noIssue);
+  let html = bad.length ? cards(bad.map(i => list[i]), bad.map(i => sales[i])) : '';
+  if (ok.length) {
+    const by = {};
+    ok.forEach(r => { const n = staffLabel(r.name) || '-'; (by[n] = by[n] || []).push(r); });
+    const all = Object.keys(by).sort((a, b) => a.localeCompare(b)), one = n => n.split(/\s+/)[0];
+    const nick = n => all.filter(x => one(x) === one(n)).length === 1 ? one(n) : n; // nama depan, kecuali ada yang sama
+    const note = l => opts.showDate ? (l.length > 1 ? l.length + '×' : '') : (l[0].updatedAt ? jamDari(l[0].updatedAt) : '');
+    const who = opts.solo ? (opts.showDate ? ok.length + ' hari' : note(ok)) : all.map(n => `<b>${esc(nick(n))}</b> ${note(by[n])}`.trim()).join(' · ');
+    html += `<div class="rep-clear"><span>✓ Tidak ada kendala</span><small>${who}</small></div>`;
+  }
+  return { count: bad.length, html };
 }
 
 // ---------- Sinkron di Target > Sales Harian ----------
@@ -9351,7 +9582,7 @@ async function renderReportsInDaily(scope) {
   const eIn = $(scope === 'store' ? 'storeDailyEndDate' : 'dailyEndDate');
   const start = (sIn && sIn.value) || todayIso(), end = (eIn && eIn.value) || start;
   try {
-    let list = await fetchReports(start, end);
+    let [list] = await Promise.all([fetchReports(start, end), ensureNames()]);
     if (scope === 'staff') {
       const who = String(currentSelectedStaff || '').trim().toLowerCase();
       list = list.filter(r => String(r.name || '').trim().toLowerCase() === who);
@@ -9359,9 +9590,10 @@ async function renderReportsInDaily(scope) {
     const multi = start !== end;
     const salesArr = await Promise.all(list.map(r => staffSalesOn(r.date, r.name)));
     const strip = (scope === 'store' && !multi && hasFeature('reportReminder')) ? await reportStatusStrip(start, list) : '';
+    const rl = reportListHtml(list, salesArr, { showDate: multi, solo: scope === 'staff' });
     box.innerHTML = `
-      <div class="section-title rep-title">${REPORT_ICON} Laporan Kendala <span class="rep-count">${list.length}</span></div>${strip}
-      ${list.length ? `<div class="rep-list">${list.map((r, i) => reportCardHtml(r, salesArr[i], { showDate: multi })).join('')}</div>`
+      <div class="section-title rep-title">${REPORT_ICON} Laporan Kendala <span class="rep-count">${rl.count}</span></div>${strip}
+      ${rl.html ? rl.html
         : `<div class="rep-empty">Belum ada laporan kendala ${multi ? 'di periode ini' : 'di tanggal ini'}.</div>`}`;
   } catch (e) {
     box.innerHTML = `<div class="rep-empty">Gagal memuat laporan: ${esc(e.message)}</div>`;
@@ -9482,11 +9714,11 @@ async function renderReportPage() {
   } catch (e) { $('repMeta').textContent = ''; }
   // laporan tim di tanggal ini
   try {
-    const list = await fetchReports(date, date, true);
+    const [list] = await Promise.all([fetchReports(date, date, true), ensureNames()]);
     const sales = await Promise.all(list.map(r => staffSalesOn(r.date, r.name)));
     $('repTeam').innerHTML = `
       <div class="section-title rep-title">Laporan Tim <span class="rep-count">${list.length}</span></div>
-      ${list.length ? `<div class="rep-list">${list.map((r, i) => reportCardHtml(r, sales[i])).join('')}</div>` : '<div class="rep-empty">Belum ada laporan di tanggal ini.</div>'}`;
+      ${reportListHtml(list, sales).html || '<div class="rep-empty">Belum ada laporan di tanggal ini.</div>'}`;
   } catch (e) { $('repTeam').innerHTML = `<div class="rep-empty">Gagal memuat laporan tim: ${esc(e.message)}</div>`; }
 }
 
@@ -10007,14 +10239,6 @@ function setupHallOfFame(h) {
   const table = document.getElementById('rankTable');
   table.parentNode.insertBefore(pod, table);
 
-  let bios = null, biosLoading = null;
-  function loadBios(force) {
-    if (!ME || isDemo()) return Promise.resolve([]);
-    if (bios && !force) return Promise.resolve(bios);
-    if (biosLoading && !force) return biosLoading;
-    biosLoading = listCollection('biodata').then(l => (bios = l || [])).catch(() => (bios = null, [])).finally(() => { biosLoading = null; });
-    return biosLoading;
-  }
   const title = s => String(s || '').toLowerCase().replace(/(^|[\s'-])\S/g, c => c.toUpperCase());
   const shortName = s => title(s).trim().split(/\s+/).slice(0, 2).join(' ');
   const firstName = s => title(s).trim().split(/\s+/)[0] || '';
@@ -10041,7 +10265,7 @@ function setupHallOfFame(h) {
     const data = rows.map(tr => ({ tr, name: tr.children[1].dataset.full || tr.children[1].textContent.trim(), val: tr.children[2].dataset.full || tr.children[2].textContent.trim() }));
     rows.forEach((tr, i) => {
       const nc = tr.children[1], vc = tr.children[2];
-      if (!nc.dataset.full) { nc.dataset.full = nc.textContent.trim(); nc.textContent = shortName(nc.dataset.full); }
+      if (!nc.dataset.full) { nc.dataset.full = nc.textContent.trim(); nc.textContent = shortName(staffLabel(nc.dataset.full)); }
       const sp = vc.querySelector('.rank-sales-wrap > span:first-child');
       if (sp && !vc.dataset.full) { vc.dataset.full = sp.textContent.trim(); sp.textContent = short(num(vc.dataset.full)); }
       tr.classList.toggle('rk-onpod', i < 3);
@@ -10061,8 +10285,8 @@ function setupHallOfFame(h) {
     pod.innerHTML = order.map(i => {
       const r = top[i], pos = i + 1;
       return `<button type="button" class="rk-col rk-p${pos}" data-i="${i}">
-        ${pos === 1 ? '<span class="rk-crown" aria-hidden="true">👑</span>' : ''}<span class="rk-av" data-name="${esc(r.name)}"><span>${esc(initials(r.name))}</span></span>
-        <span class="rk-nm">${esc(firstName(r.name))}</span>
+        ${pos === 1 ? '<span class="rk-crown" aria-hidden="true">👑</span>' : ''}<span class="rk-av" data-name="${esc(r.name)}"><span>${esc(initials(staffLabel(r.name)))}</span></span>
+        <span class="rk-nm">${esc(firstName(staffLabel(r.name)))}</span>
         <span class="rk-val">${esc(short(num(r.val)))}</span>
         <span class="rk-step">${pos}</span></button>`;
     }).join('');
@@ -10092,36 +10316,15 @@ function setupHallOfFame(h) {
     }, { threshold: 0.4 });
     io.observe(pod);
   }
-  // Cocokkan nama di SPW dengan biodata: link akun (admin), nama persis, lalu kata yang mirip
-  let userLinks = null;
-  function loadUserLinks() {
-    if (userLinks || !ME || ME.role !== 'admin') return Promise.resolve(userLinks || {});
-    return listCollection('users').then(us => { userLinks = {}; (us || []).forEach(u => { if (u.bioId && !String(u.id).startsWith('_')) userLinks[u.staffKey || L.staffKey(u.name)] = u.bioId; }); return userLinks; }).catch(() => ({}));
-  }
-  const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); return d[a.length][b.length]; };
-  const toks = s => L.staffKey(s).replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(w => w.length >= 3);
-  const same = (a, b) => a === b || (a.length >= 4 && b.length >= 4 && lev(a, b) <= 1);
-  function matchBio(list, name) {
-    const linked = userLinks && userLinks[L.staffKey(name)];
-    if (linked) { const b = list.find(x => x.id === linked); if (b) return b; }
-    const exact = findBioFor(list, '', name);
-    if (exact) return exact;
-    const tn = toks(name);
-    let best = null, bestScore = 0, tie = false;
-    list.forEach(b => {
-      const tb = toks(b.name);
-      const sc = tn.filter(w => tb.some(v => same(w, v))).length;
-      if (sc > bestScore) { best = b; bestScore = sc; tie = false; } else if (sc && sc === bestScore) tie = true;
-    });
-    return bestScore && !tie ? best : null;
-  }
   function paintPhotos() {
     Promise.all([loadBios(), loadUserLinks()]).then(([list]) => {
+      if (hasFeature('bioNames')) tbody.querySelectorAll('td[data-full]').forEach(td => { if (td.cellIndex === 1 && td.firstChild) td.firstChild.nodeValue = shortName(staffLabel(td.dataset.full)); });
       pod.querySelectorAll('.rk-av').forEach(av => {
         const b = matchBio(list, av.dataset.name);
         av.__bio = b;
         const nm = av.parentNode.querySelector('.rk-nm');
-        if (nm) nm.textContent = firstName(b && b.name ? b.name : av.dataset.name);
+        if (nm) nm.textContent = firstName(b && b.name ? b.name : staffLabel(av.dataset.name));
+        const ini = av.querySelector('span'); if (ini && hasFeature('bioNames')) ini.textContent = initials(staffLabel(av.dataset.name));
         const old = av.querySelector('img');
         if (b && b.photo) { if (!old || old.getAttribute('src') !== b.photo) { if (old) old.remove(); const img = document.createElement('img'); img.alt = ''; img.src = b.photo; av.appendChild(img); } }
         else if (old) old.remove();
@@ -10129,7 +10332,7 @@ function setupHallOfFame(h) {
     });
   }
   if (hasFeature('hallOfFame')) setupHallOfFame({ loadBios, loadUserLinks, matchBio, firstName, initials, short, box });
-  window.__podiumRefresh = force => { loadBios(!!force).then(paintPhotos); };
+  window.__podiumRefresh = force => { loadBios(!!force).then(() => { paintPhotos(); applyStaffNames(); }); };
   render();
 })();
 
@@ -10694,6 +10897,7 @@ function setupNavV2() {
     });
   }
   if ($('btnAdminSub-lfl')) $('btnAdminSub-lfl').classList.add('nv-hide');
+  if (hasFeature('tidy') && $('btnAdminSub-slide')) $('btnAdminSub-slide').classList.add('nv-hide'); // sudah ada di Performa
   if ($('btnAdminSub-sync')) $('btnAdminSub-sync').innerHTML = $('btnAdminSub-sync').innerHTML.replace(/Sync/, 'Unggah');
   // tombol kembali ke Saya di halaman admin & slip gaji
   ['tab-upload', 'tab-staf'].forEach(id => {
@@ -10881,7 +11085,7 @@ async function buildDeck(mon) {
   const ym = sun.slice(0, 7), monthStart = ym + '-01';
   const start = pMon < monthStart ? pMon : monthStart;
   const [rows, tg, trCur, trPrev, reports] = await Promise.all([
-    loadRange(start, sun), getTargets(ym), getTraffic(mon), getTraffic(pMon), fetchReports(mon, sun, true)
+    loadRange(start, sun), getTargets(ym), getTraffic(mon), getTraffic(pMon), fetchReports(mon, sun, true), ensureNames()
   ]);
 
   // Pencapaian MTD s/d hari Minggu
@@ -10905,12 +11109,13 @@ async function buildDeck(mon) {
   // KPI
   const cur = L.computeWeekKpi(rows, mon, sun), prev = L.computeWeekKpi(rows, pMon, pSun);
   cur.traffic = trCur; prev.traffic = trPrev;
+  cur.staff = cur.staff.filter(x => !window.isRankExcluded(x.name)).map(x => Object.assign({}, x, { name: staffLabel(x.name) }));
   cur.cvr = trCur ? cur.trx / trCur * 100 : null;
   prev.cvr = trPrev ? prev.trx / trPrev * 100 : null;
 
   // Kendala dikelompokkan per staf
   const byStaff = {};
-  reports.filter(r => !r.noIssue).forEach(r => { const n = String(r.name || '-').trim(); (byStaff[n] = byStaff[n] || []).push({ date: r.date, text: String(r.text || '').trim() }); });
+  reports.filter(r => !r.noIssue).forEach(r => { const n = staffLabel(r.name) || '-'; (byStaff[n] = byStaff[n] || []).push({ date: r.date, text: String(r.text || '').trim() }); });
   const kendala = Object.keys(byStaff).sort((a, b) => a.localeCompare(b)).map(n => ({ name: n, items: byStaff[n].sort((a, b) => a.date < b.date ? -1 : 1) }));
 
   return {
