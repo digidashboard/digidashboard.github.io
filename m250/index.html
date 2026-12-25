@@ -10627,7 +10627,7 @@ function openTeamOrder() {
   function paintTrend(d) {
     const body = $('spTrenBody'), l = d.tren || [];
     if (l.filter(x => x.a > 0).length < 2) { body.innerHTML = '<p class="sp-note">Tren muncul setelah ada minimal dua bulan data.</p>'; return; }
-    const W = widthOf(body) - (body.clientWidth ? 28 : 0), H = 196, T = 20, B = 146, st = W / 6, bw = Math.min(44, st - 14), mx = Math.max(...l.map(x => Math.max(x.a || 0, x.t || 0)));
+    const W = widthOf(body) - (body.clientWidth ? 28 : 0), H = 182, T = 12, B = 142, st = W / 6, bw = Math.min(44, st - 14), mx = Math.max(...l.map(x => Math.max(x.a || 0, x.t || 0)));
     const y = v => T + (B - T) * (1 - Math.max(0, v) / mx);
     let g = `<line x1="0" x2="${W}" y1="${B}" y2="${B}" stroke="#D5DAE1"/>`;
     l.forEach((x, i) => {
@@ -10640,10 +10640,9 @@ function openTeamOrder() {
         g += tall ? b(yt + (x.t > 0 && Math.abs(y(x.t) - yt) < 20 && y(x.t) > yt ? 34 : 17), v, cur ? 'on' : 'wh') : b(yt - 6, v, 'on halo');
       } else g += b(B - 6, '–');
       g += b(B + 17, mon3(x.ym));
-      if (x.t > 0 && x.a > 0) g += b(B + 32, Math.round(x.a / x.t * 100) + '%', 'on');
-      if (x.r) g += b(B + (l.some(z => z.t > 0) ? 46 : 32), '#' + x.r);
+      if (x.r) g += b(B + 33, '#' + x.r);
     });
-    body.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="sp-ch" role="img" aria-label="${esc(l.filter(x => x.a > 0).map(x => mon3(x.ym) + ' ' + jt(x.a) + ' peringkat ' + x.r).join(', '))}">${g}</svg><p class="sp-note">Sales dalam juta.${l.some(x => x.t > 0) ? ' Garis hitam = target, % = pencapaiannya.' : ''} # = peringkat.${d.ym === todayIso().slice(0, 7) ? ' ' + mon3(d.ym) + ' masih berjalan.' : ''}</p>`;
+    body.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="sp-ch" role="img" aria-label="${esc(l.filter(x => x.a > 0).map(x => mon3(x.ym) + ' ' + jt(x.a) + ' peringkat ' + x.r).join(', '))}">${g}</svg>`;
   }
   let rz = 0;
   window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!SP.d || view.style.display === 'none' || Number($('spBars').dataset.w) === widthOf($('spBars'))) return; drawChart(SP.d); if (SP.d.tren) paintTrend(SP.d); }, 150); });
