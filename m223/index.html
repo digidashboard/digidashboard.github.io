@@ -2578,6 +2578,23 @@ window.DigimapLogic = (function () {
     .f-bioNames .stc-pick select { padding-right:24px; background-position:right 7px center; }
     .f-bioNames select.fb-tj-name { appearance:none; -webkit-appearance:none; font-size:13px !important; padding-left:10px !important; padding-right:26px !important; text-overflow:ellipsis; background-repeat:no-repeat; background-position:right 9px center; background-size:14px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7686' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
     .ak-spw { font-size:12px; color:var(--text-muted); margin-bottom:8px; line-height:1.4; }
+    /* Loading */
+    .fb-login-overlay { transition:opacity .3s; } .fb-login-overlay.bye { opacity:0; pointer-events:none; } .fb-login-overlay.splash .fb-login-card { display:none; } .fb-login-overlay:not(.splash) .spl { display:none; }
+    .spl { display:flex; flex-direction:column; align-items:center; text-align:center; } .spl b { font-size:18px; font-weight:700; margin-top:14px; } .spl span { font-size:13px; color:var(--text-muted); margin-top:3px; } .spl em { font-style:normal; font-size:12.5px; color:var(--text-muted); margin-top:18px; opacity:0; animation:lpShow .3s 6s forwards; }
+    .spl-b { animation:splBar .9s ease-in-out infinite alternate; } .spl-b:nth-child(2) { animation-delay:-.35s; } .spl-b:nth-child(3) { animation-delay:-.7s; }
+    @keyframes splBar { from { transform:translateY(8px); } to { transform:translateY(82px); } } @keyframes lpShow { to { opacity:1; } } @keyframes lpSh { to { transform:translateX(100%); } } @keyframes lpGrow { from { width:0; } } @keyframes btnSpin { to { transform:rotate(1turn); } }
+    .loading-text.lps-box { margin:0; text-align:left; } .lps { width:100%; } .lps i { display:block; position:relative; overflow:hidden; background:#E6EAF0; border-radius:7px; } .lps i::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent); transform:translateX(-100%); animation:lpSh 1.3s infinite; }
+    .lps-r { display:flex; justify-content:space-between; align-items:center; padding:13px 0; border-top:1px solid #EFF1F4; } .lps > .lps-r:first-child { border-top:0; }
+    .lps-p { background:#F2F2F2; border-radius:24px; padding:14px 12px; margin-bottom:16px; } .lps-c { background:var(--card-bg); border:1px solid var(--border); border-radius:var(--radius-large); padding:16px; box-sizing:border-box; } .lps-2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; } .lps-2 .lps-c { padding:12px 14px; } .lps-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; align-items:end; padding-bottom:0; }
+    .top-line { position:fixed; left:0; top:0; height:3px; width:0; background:var(--primary); z-index:2990; opacity:0; pointer-events:none; } .top-line.run { opacity:1; width:88%; transition:width 6s cubic-bezier(.08,.75,.2,1); } .top-line.run.end { width:100%; opacity:0; transition:width .2s, opacity .3s .15s; }
+    .ld-dim { opacity:.5; pointer-events:none; transition:opacity .15s; } .dsc-card.ld-dim { opacity:1; pointer-events:auto; } .dsc-card.ld-dim .dsc-total, .dsc-card.ld-dim [id^="val"], .dsc-card.ld-dim #spLob, .dsc-card.ld-dim .dsc-units { opacity:.45; }
+    .ld-sk [id^="valStoreDaily"], .ld-sk [id^="valDaily"], .ld-sk [id^="storeDailyQty"], .ld-sk .dsc-meta { color:transparent !important; background:#E8ECF1; border-radius:7px; } .ld-sk #valStoreDailyTotal, .ld-sk #valDailyTotal { display:inline-block; min-width:150px; } .ld-sk [id^="valStoreDaily"], .ld-sk [id^="storeDailyQty"] { min-width:44px; text-align:center; }
+    .bar-grow { animation:lpGrow .9s cubic-bezier(.2,.8,.2,1); }
+    #dashBadge { position:absolute; opacity:0; margin-left:8px; font-size:12px; transition:opacity .3s; white-space:nowrap; } #dashBadge.on { opacity:1; } #dashBadge::before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--primary); margin-right:5px; vertical-align:1px; } #dashBadge.ok::before { background:#16A34A; } #dashBadge.bad::before { background:#D97706; }
+    .btn-spin { display:inline-block; width:15px; height:15px; box-sizing:border-box; border-radius:50%; border:2.5px solid currentColor; border-top-color:transparent; margin-right:8px; vertical-align:-2px; animation:btnSpin .7s linear infinite; } .btn-ok { background:#16A34A !important; border-color:#16A34A !important; color:#fff !important; opacity:1 !important; }
+    @media (min-width:1024px) { #loadingDash .lps { display:grid; grid-template-columns:1fr 1fr; gap:0 24px; } #loadingDash .lps-p:first-child { grid-column:1 / -1; } }
+    @media (prefers-reduced-motion:reduce) { .spl-b, .lps i::after, .bar-grow { animation:none; } }
+
     /* Performa per orang */
     #staffView .sp-hide { display:none !important; }
     .sp-cols { display:flex; flex-direction:column; } .sp-c { display:contents; }
@@ -2680,7 +2697,13 @@ window.DigimapLogic = (function () {
 </head>
 <body>
   <!-- Layar login (Firebase) -->
-  <div class="fb-login-overlay" id="fbLoginOverlay">
+  <div class="fb-login-overlay splash" id="fbLoginOverlay">
+    <div class="spl" role="status" aria-label="Membuka dashboard">
+      <svg width="116" height="116" viewBox="0 0 512 512" aria-hidden="true"><image href="data:image/png;base64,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" width="512" height="512"/><rect x="274" y="216" width="174" height="137" fill="#F4F4F4"/><clipPath id="splClip"><rect x="270" y="200" width="180" height="153"/></clipPath><g clip-path="url(#splClip)" stroke="#000" stroke-width="16"><rect class="spl-b" x="288" y="224" width="32" height="260" rx="8" fill="#F44336"/><rect class="spl-b" x="344" y="224" width="32" height="260" rx="8" fill="#FBC02D"/><rect class="spl-b" x="400" y="224" width="32" height="260" rx="8" fill="#7CB342"/></g></svg>
+      <b>Digimap Staff Portal</b>
+      <span><script>document.write(window.STORE ? window.STORE.code + ' · ' + window.STORE.full : '')</script></span>
+      <em>Koneksi agak lambat, masih mencoba...</em>
+    </div>
     <div class="fb-login-card">
       <div class="fb-login-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
       <div class="fb-login-title">Digimap Staff Portal</div>
@@ -2700,6 +2723,7 @@ window.DigimapLogic = (function () {
     setTimeout(function () {
       var st = document.getElementById('fbLoginStatus');
       if (!window.__fbUser && st && st.style.display !== 'none' && /Memeriksa sesi/.test(st.textContent)) {
+        document.getElementById('fbLoginOverlay').classList.remove('splash');
         st.innerHTML = 'Gagal terhubung ke server.<br><small>Periksa koneksi internet, lalu muat ulang halaman.</small>';
       }
     }, 15000);
@@ -3903,6 +3927,101 @@ window.DigimapLogic = (function () {
       }
     };
 
+    // ---------- Kerangka abu-abu pengganti lingkaran persen ----------
+    // Unggah data tetap memakai persentase (ProgressLoader.button).
+    const LpSkel = {
+      b: (w, h, st) => '<i style="width:' + w + ';height:' + h + 'px;' + (st || '') + '"></i>',
+      rows(n) { let s = ''; for (let k = 0; k < n; k++) s += '<div class="lps-r">' + this.b([46, 58, 38, 52, 44][k % 5] + '%', 14) + this.b('22%', 14) + '</div>'; return s; },
+      wrap: (t, h) => '<div class="lps" role="status" aria-label="' + escapeHtml(t || 'Memuat') + '">' + h + '</div>',
+      dash() {
+        const b = this.b, lob = '<div style="margin-bottom:18px">' + b('34%', 15) + b('100%', 7, 'margin:9px 0') + '<div class="lps-r" style="padding:0;border:0">' + b('27%', 13) + b('27%', 13) + b('24%', 13) + '</div></div>';
+        const pod = (h, a) => '<div>' + b(a + 'px', a, 'border-radius:50%;margin:0 auto 8px') + b('60%', 12, 'margin:0 auto 8px') + b('100%', h, 'border-radius:12px 12px 0 0') + '</div>';
+        return '<div class="lps-p">' + b('38%', 12, 'margin:4px 6px 7px') + b('46%', 22, 'margin:0 6px 14px') + '<div class="lps-c" style="height:234px">' + b('30%', 12) + '<div class="lps-r" style="padding:6px 0 14px;border:0">' + b('38%', 32) + b('24%', 32) + '</div>' + b('100%', 9) + b('100%', 72, 'margin-top:30px;border-radius:14px') + '</div><div class="lps-2"><div class="lps-c">' + b('60%', 12) + b('80%', 17, 'margin-top:8px') + '</div><div class="lps-c">' + b('60%', 12) + b('50%', 17, 'margin-top:8px') + '</div></div></div>' +
+          '<div class="lps-p">' + b('18%', 16, 'margin:4px 6px 14px') + '<div class="lps-c">' + lob + lob + lob + '</div></div><div class="lps-p">' + b('38%', 16, 'margin:4px 6px 14px') + '<div class="lps-c lps-3">' + pod(52, 58) + pod(76, 70) + pod(38, 58) + '</div></div>';
+      },
+      page() { return '<div class="lps-p">' + this.b('34%', 16, 'margin:4px 6px 14px') + '<div class="lps-c">' + this.b('52%', 26, 'margin-bottom:10px') + this.rows(5) + '</div></div>'; }
+    };
+    Object.assign(ProgressLoader, {
+      start(id, title, opts) {
+        const box = document.getElementById(id); if (!box) return;
+        box.innerHTML = LpSkel.wrap(title, id === 'loadingDash' ? LpSkel.dash() : opts && opts.compact ? LpSkel.rows(4) : LpSkel.page());
+        box.classList.add('lps-box'); box.classList.remove('loading-progress');
+        box.style.display = 'block';
+      },
+      complete() { return Promise.resolve(); },
+      finish(id) { this.hide(id); },
+      hide(id) { const box = document.getElementById(id); if (box) box.style.display = 'none'; },
+      fail(id, msg) { const box = document.getElementById(id); if (box) { box.classList.remove('lps-box'); box.innerText = msg; box.style.display = 'block'; } },
+      inline(title) { return LpSkel.wrap(title, LpSkel.rows(5)); }
+    });
+
+    // Garis tipis di atas layar. Baru muncul kalau prosesnya lebih dari 150 ms.
+    const TopLine = {
+      n: 0, el: null, t: 0,
+      start() {
+        let ended = false;
+        if (this.n++ === 0) { clearTimeout(this.t); this.t = setTimeout(() => {
+          if (!this.el) { this.el = document.createElement('div'); this.el.className = 'top-line'; document.body.appendChild(this.el); }
+          this.el.className = 'top-line'; void this.el.offsetWidth; this.el.className = 'top-line run';
+        }, 150); }
+        return () => { if (ended) return; ended = true; if (--this.n > 0) return; clearTimeout(this.t); if (this.el && this.el.classList.contains('run')) this.el.className = 'top-line run end'; };
+      }
+    };
+    // Memuat ulang satu bagian: isi lama tetap terlihat (diredupkan) sampai yang baru siap.
+    window.softLoad = function (body, html) {
+      if (!body.firstElementChild || body.querySelector('.lps')) { if (html) body.innerHTML = html; return function () {}; }
+      const end = TopLine.start();
+      body.__ld = (body.__ld || 0) + 1;
+      const t = setTimeout(() => body.classList.add('ld-dim'), 150);
+      let done = false;
+      return function () { if (done) return; done = true; end(); clearTimeout(t); if (--body.__ld <= 0) body.classList.remove('ld-dim'); };
+    };
+    // Tombol: putaran kecil saat menyimpan, centang setelah berhasil
+    window.BTN_SPIN = '<span class="btn-spin" aria-hidden="true"></span>';
+    window.btnDone = function (btn, label) {
+      btn.classList.add('btn-ok'); btn.textContent = '✓ Tersimpan';
+      setTimeout(() => { btn.classList.remove('btn-ok'); btn.textContent = label; }, 1600);
+    };
+
+    // ---------- Angka dan batang mengisi ----------
+    const FILL_NUM = '#tgPanel [data-k="sales"], #tgPanel [data-k="pct"]';
+    const calmMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function countTo(elm, fromTxt) {
+      const end = elm.textContent, re = /-?[\d.]+(?:,\d+)?/, m = end.match(re); if (!m) return;
+      const val = s => Number(s.replace(/\./g, '').replace(',', '.')), to = val(m[0]);
+      let from = 0;
+      if (fromTxt) { const f = fromTxt.match(re); if (!f || fromTxt.replace(re, '#') !== end.replace(re, '#')) return; from = val(f[0]); }
+      if (!isFinite(to) || !isFinite(from) || from === to) return;
+      const d = (m[0].split(',')[1] || '').length, t0 = performance.now(), ms = fromTxt ? 600 : 850;
+      let last = end;
+      const step = t => {
+        if (elm.textContent !== last) return; // sudah diganti bagian lain
+        const p = Math.min(1, Math.max(0, (t - t0) / ms)), e = 1 - Math.pow(1 - p, 3);
+        last = p >= 1 ? end : end.replace(re, (from + (to - from) * e).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }));
+        elm.textContent = last;
+        if (p < 1) requestAnimationFrame(step);
+      };
+      step(t0);
+    }
+    function fillIn(before) {
+      if (calmMotion() || document.hidden) return;
+      requestAnimationFrame(() => {
+        document.querySelectorAll(FILL_NUM).forEach((e, i) => countTo(e, before ? before[i] : ''));
+        if (!before) document.querySelectorAll('#tgPanel .tgh-fill, #barStoreDevice, #barStoreAcc, #barStoreVas').forEach(e => { e.classList.add('bar-grow'); setTimeout(() => e.classList.remove('bar-grow'), 1000); });
+      });
+    }
+    function dashBadge(state) {
+      const host = document.querySelector('#storeView .app-head-sub'); if (!host) return;
+      let b = document.getElementById('dashBadge');
+      if (!b) { b = document.createElement('span'); b.id = 'dashBadge'; b.setAttribute('role', 'status'); host.appendChild(b); }
+      clearTimeout(dashBadge.t);
+      b.className = state ? 'on ' + state : '';
+      if (state) b.textContent = { run: 'Memperbarui...', ok: 'Terbaru', bad: 'Belum bisa diperbarui' }[state];
+      if (state === 'ok') dashBadge.t = setTimeout(() => dashBadge(''), 1600);
+    }
+
+    // Angka kunjungan terakhir disimpan di perangkat per akun, dan baru ditampilkan setelah akunnya diperiksa.
+    const dashKey = () => 'dash:' + ((window.__fbUser || {}).uid || '');
     async function loadDashboardData(force = false) {
       if (isDashboardLoading && !force) return;
       if (dashboardData && !force) {
@@ -3912,20 +4031,46 @@ window.DigimapLogic = (function () {
       }
 
       isDashboardLoading = true;
-      ProgressLoader.start('loadingDash', 'Menyiapkan dashboard...');
+      const had = !!dashboardData && document.getElementById('storeView').style.display !== 'none';
+      let shown = '', endLine = null;
+      if (had) endLine = TopLine.start();
+      else ProgressLoader.start('loadingDash', 'Menyiapkan dashboard...');
 
       try {
+        await window.__apiReady;
+        if (!had && !dashboardData) {
+          try {
+            const c = JSON.parse(localStorage.getItem(dashKey()) || 'null');
+            if (c && c.j) {
+              window.__storeKpi = c.k || null;
+              dashboardData = normalizeDashboardData(JSON.parse(c.j)); shown = c.j;
+              populateStaffDropdowns(); showPersonalData();
+              ProgressLoader.hide('loadingDash'); dashBadge('run');
+            }
+          } catch (e) { shown = ''; }
+        }
         const res = await fetch(`${API_URL}?action=getDashboard`, { redirect: 'follow' });
         const json = await res.json();
-        dashboardData = normalizeDashboardData(json);
-        populateStaffDropdowns();
-        showPersonalData();
+        if (!json || json.status === 'error' || json.success === false) throw new Error((json && json.message) || 'Data tidak terbaca');
+        const j = JSON.stringify(json), first = !shown && !had;
+        try { localStorage.setItem(dashKey(), JSON.stringify({ j, k: window.__storeKpi || null })); } catch (e) {}
+        if (j !== shown) {
+          if (shown) await new Promise(r => setTimeout(r, 80)); // biarkan Sales Harian selesai dulu
+          const before = first ? null : Array.from(document.querySelectorAll(FILL_NUM)).map(e => e.textContent);
+          dashboardData = normalizeDashboardData(json);
+          populateStaffDropdowns();
+          showPersonalData();
+          fillIn(before);
+        }
+        if (shown) dashBadge('ok');
       } catch (err) {
         console.error('Gagal memuat dashboard:', err);
-        document.getElementById('storeView').style.display = 'block';
-        showLinkToast('Gagal menyambung ke server data');
+        document.getElementById('storeView').style.display = currentSelectedStaff ? 'none' : 'block';
+        if (shown) dashBadge('bad');
+        showLinkToast(shown ? 'Belum bisa diperbarui, menampilkan data terakhir' : 'Gagal menyambung ke server data');
       } finally {
         isDashboardLoading = false;
+        if (endLine) endLine();
         ProgressLoader.finish('loadingDash');
       }
     }
@@ -4368,7 +4513,8 @@ window.DigimapLogic = (function () {
       return raw;
     }
 
-    async function loadDailySales(isInitialLoad = false) {
+    async function loadDailySales(isInitialLoad = false) { return dailyLoad('dailyMetaInfo', () => loadDailySalesNow(isInitialLoad)); }
+    async function loadDailySalesNow(isInitialLoad) {
       const staffName = currentSelectedStaff;
       const startInp = document.getElementById('dailyStartDate');
       const endInp = document.getElementById('dailyEndDate');
@@ -4713,7 +4859,15 @@ window.DigimapLogic = (function () {
       };
     }
 
-    async function loadStoreDailySales(isInitialLoad = false) {
+    async function dailyLoad(metaId, run) {
+      const meta = document.getElementById(metaId), card = meta && meta.closest('.dsc-card');
+      if (!card) return run();
+      const first = !card.dataset.ready, end = first ? null : softLoad(card);
+      if (first) card.classList.add('ld-sk');
+      try { return await run(); } finally { card.dataset.ready = '1'; card.classList.remove('ld-sk'); if (end) end(); }
+    }
+    async function loadStoreDailySales(isInitialLoad = false) { return dailyLoad('storeDailyMetaInfo', () => loadStoreDailySalesNow(isInitialLoad)); }
+    async function loadStoreDailySalesNow(isInitialLoad) {
       const startInp = document.getElementById('storeDailyStartDate');
       const endInp = document.getElementById('storeDailyEndDate');
       const startStr = (startInp && startInp.value) ? startInp.value : getTodayLocalStr();
@@ -5060,7 +5214,7 @@ window.DigimapLogic = (function () {
 
       const btn = document.getElementById('btnSaveLink');
       btn.disabled = true;
-      btn.innerText = 'Menyimpan...';
+      btn.innerHTML = BTN_SPIN + 'Menyimpan...';
 
       const id = editingLinkId || ('link-' + Date.now());
       const payloadItem = { id, title, desc, cat: category, category, url };
@@ -5445,7 +5599,7 @@ window.DigimapLogic = (function () {
 
       const btn = document.getElementById('btnSaveBio');
       btn.disabled = true;
-      btn.innerText = 'Menyimpan...';
+      btn.innerHTML = BTN_SPIN + 'Menyimpan...';
 
       const bioObj = {
         id: editingBioId || ('bio-' + Date.now()),
@@ -7121,7 +7275,7 @@ window.DigimapLogic = (function () {
 
       window.loadLflData = async function () {
         el('lflError').style.display = 'none';
-        ProgressLoader.start('loadingLfl', 'Menghitung perbandingan tahun lalu...');
+        if (el('lflBody').style.display === 'none' || !el('lflBody').firstElementChild) ProgressLoader.start('loadingLfl', 'Menghitung perbandingan tahun lalu...');
         try {
           await ensureMonths(false);
           if (!lflMonths.length) {
@@ -7157,8 +7311,8 @@ window.DigimapLogic = (function () {
         const key = lflYm + '|' + lflMode;
         el('lflError').style.display = 'none';
         if (lflCache[key]) { lflData = lflCache[key]; renderLfl(); return; }
-        ProgressLoader.start('loadingLfl', 'Menghitung perbandingan tahun lalu...');
-        el('lflBody').style.display = 'none';
+        const lb = el('lflBody'), keep = !!lb.firstElementChild && lb.style.display !== 'none', end = keep ? softLoad(lb) : null;
+        if (!keep) { ProgressLoader.start('loadingLfl', 'Menghitung perbandingan tahun lalu...'); lb.style.display = 'none'; }
         try {
           const url = API_URL + '?action=getLflComparison&month=' + month + '&tyYear=' + tyYear + '&lyYear=' + (tyYear - 1) + '&mode=' + lflMode;
           const r = await getJson(url);
@@ -7167,8 +7321,9 @@ window.DigimapLogic = (function () {
           await ProgressLoader.complete('loadingLfl');
           renderLfl();
         } catch (err) {
-          showLflError('Gagal memuat perbandingan: ' + err.message);
+          lb.style.display = 'none'; showLflError('Gagal memuat perbandingan: ' + err.message);
         } finally {
+          if (end) end();
           ProgressLoader.hide('loadingLfl');
         }
       }
@@ -7391,6 +7546,8 @@ const overlay = $('fbLoginOverlay');
 
 function showOverlay(state, msg) {
   overlay.style.display = 'flex';
+  overlay.classList.remove('bye');
+  overlay.classList.toggle('splash', state === 'loading'); // logo bergerak selama akun diperiksa
   $('fbLoginForm').style.display = state === 'login' ? 'block' : 'none';
   $('fbLoginStatus').style.display = state === 'login' ? 'none' : 'block';
   $('fbLoginStatus').innerHTML = msg || '';
@@ -7424,7 +7581,8 @@ function usernameToEmail(u) {
 
 $('fbLoginBtn').addEventListener('click', doLogin);
 ['fbLoginUser', 'fbLoginPass'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); }));
-$('fbLogoutAlt').addEventListener('click', async () => { await signOut(auth); location.reload(); });
+const dropDash = () => { try { [auth.currentUser, window.__fbUser].forEach(u => { if (u && u.uid) localStorage.removeItem('dash:' + u.uid); }); } catch (e) {} };
+$('fbLogoutAlt').addEventListener('click', async () => { dropDash(); await signOut(auth); location.reload(); });
 
 async function doLogin() {
   const u = $('fbLoginUser').value, p = $('fbLoginPass').value;
@@ -7432,7 +7590,7 @@ async function doLogin() {
   err.textContent = '';
   if (!u.trim() || !p) { err.textContent = 'Isi username dan password.'; return; }
   const btn = $('fbLoginBtn');
-  btn.disabled = true; btn.textContent = 'Masuk...';
+  btn.disabled = true; btn.innerHTML = window.BTN_SPIN + 'Masuk...';
   try {
     await signInWithEmailAndPassword(auth, usernameToEmail(u), p);
   } catch (e) {
@@ -7447,6 +7605,7 @@ async function doLogin() {
 
 window.fbLogout = async function () {
   if (!confirm('Keluar dari akun ini?')) return;
+  dropDash();
   await signOut(auth);
   location.reload();
 };
@@ -7481,7 +7640,8 @@ onAuthStateChanged(auth, async (user) => {
     const d = snap.data();
     ME = { uid: user.uid, name: d.name || '', staffKey: d.staffKey || L.staffKey(d.name), role: d.role || 'staff', username: d.username || '', bioId: d.bioId || '' };
     window.__fbUser = ME;
-    overlay.style.display = 'none';
+    overlay.classList.add('bye');
+    setTimeout(() => { if (overlay.classList.contains('bye')) overlay.style.display = 'none'; }, 320);
     applyRoleUi();
     if (!apiStarted) { apiStarted = true; window.__setApiHandler(handleApi); }
   } catch (e) {
@@ -8140,8 +8300,14 @@ function buildAdminPanel() {
   buildAdminHub(tab, wrap);
 
   $('fbTgMonth').addEventListener('change', () => loadTargetForm($('fbTgMonth').value));
-  $('fbTgSave').addEventListener('click', saveTargetForm);
-  $('fbBnSave').addEventListener('click', saveBonusForm);
+  const saving = (id, st, fn) => $(id).addEventListener('click', async () => {
+    const b = $(id), label = b.dataset.label || (b.dataset.label = b.textContent);
+    b.disabled = true; b.innerHTML = window.BTN_SPIN + 'Menyimpan...';
+    try { await fn(); } finally { b.disabled = false; b.textContent = label; }
+    if (/green/.test($(st).style.color)) window.btnDone(b, label);
+  });
+  saving('fbTgSave', 'fbTgStatus', saveTargetForm);
+  saving('fbBnSave', 'fbBnStatus', saveBonusForm);
   $('fbBnTunjAdd').addEventListener('click', () => addTunjRow('', 0));
   $('fbUsCreate').addEventListener('click', createUserAccount);
   akWire();
@@ -8643,7 +8809,7 @@ async function kasSave() {
   const ed = KAS.edit, old = ed && (KAS.months[ed.ym] || {})[ed.id];
   const ym = d.slice(0, 7), id = ed ? ed.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const item = { d, t, n, a, c: t === 'out' ? (KAS.cat || 'Lainnya') : '', by: (old && old.by) || staffShort(ME.name), at: (old && old.at) || Date.now() };
-  const btn = $('ksSave'); btn.disabled = true; btn.textContent = 'Menyimpan...';
+  const btn = $('ksSave'); btn.disabled = true; btn.innerHTML = window.BTN_SPIN + 'Menyimpan...';
   try {
     const b = writeBatch(db);
     b.set(kasRef(ym), { kind: 'pettycash', ym, items: { [id]: item } }, { merge: true });
@@ -9408,6 +9574,7 @@ window.selectWowWeek = function (i) { wowSel = i; renderWow(); };
 
 async function loadWow() {
   const body = $('wowBody');
+  let done = () => {};
   try {
     const meta = await getMeta();
     const months = Object.keys(meta.months || {}).sort().reverse();
@@ -9417,7 +9584,7 @@ async function loadWow() {
     const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
     sel.innerHTML = opts.map(ym => `<option value="${ym}" ${ym === wowYm ? 'selected' : ''}>${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}</option>`).join('');
     sel.value = wowYm; // segarkan tampilan dropdown
-    body.innerHTML = ProgressLoader.inline('Menghitung perbandingan mingguan...');
+    done = window.softLoad(body, ProgressLoader.inline('Menghitung perbandingan mingguan...'));
     const yms = [prevYm(wowYm, 1), wowYm, nextYm(wowYm)];
     const rows = [].concat.apply([], await Promise.all(yms.map(ym => loadMonth(ym))));
     wowData = L.computeWeekly(rows, wowYm, wowMode);
@@ -9430,7 +9597,7 @@ async function loadWow() {
     renderWow();
   } catch (e) {
     body.innerHTML = `<div class="lfl-empty">Gagal memuat data mingguan: ${esc(e.message)}</div>`;
-  }
+  } finally { done(); }
 }
 
 function wowDiffHtml(cur, prev) {
@@ -9576,6 +9743,7 @@ function stcStats(rows, start, end) {
 async function loadStc() {
   const body = $('stcBody'), req = ++stcReq;
   stcData = null;
+  let done = () => {};
   try {
     const meta = await getMeta();
     const months = Object.keys(meta.months || {}).sort().reverse();
@@ -9583,7 +9751,7 @@ async function loadStc() {
     const opts = Array.from(new Set([stcYm].concat(months))).sort().reverse();
     $('stcMonth').innerHTML = opts.map(ym => `<option value="${ym}" ${ym === stcYm ? 'selected' : ''}>${STC_MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}</option>`).join('');
     $('stcMonth').value = stcYm; // segarkan tampilan dropdown
-    body.innerHTML = ProgressLoader.inline('Menghitung perbandingan staff...');
+    done = window.softLoad(body, ProgressLoader.inline('Menghitung perbandingan staff...'));
     const ym = stcYm, year = stcMode === 'year', pm = prevYm(ym, year ? 12 : 1);
     const [cur, prev] = await Promise.all([loadMonth(ym), loadMonth(pm), ensureNames()]);
     if (req !== stcReq) return;
@@ -9604,7 +9772,7 @@ async function loadStc() {
     renderStc();
   } catch (e) {
     if (req === stcReq) body.innerHTML = `<div class="lfl-empty">Gagal memuat perbandingan staff: ${esc(e.message)}</div>`;
-  }
+  } finally { done(); }
 }
 
 function renderStc() {
@@ -10235,7 +10403,7 @@ function openTeamOrder() {
 
   ov.querySelector('.to-ok').addEventListener('click', async () => {
     const ids = Array.from(listEl.querySelectorAll('.to-row')).map(r => r.dataset.id);
-    const ok = ov.querySelector('.to-ok'); ok.disabled = true; ok.textContent = 'Menyimpan...';
+    const ok = ov.querySelector('.to-ok'); ok.disabled = true; ok.innerHTML = window.BTN_SPIN + 'Menyimpan...';
     try {
       await setDoc(doc(db, 'config', 'teamOrder'), { ids, updatedAt: tsNow() });
       TEAM_ORDER = ids;
@@ -10655,6 +10823,7 @@ function openTeamOrder() {
       const today = todayIso(), ym = (metaCache && metaCache.activeYm) || today.slice(0, 7);
       $('dailyStartDate').value = ym + '-01'; $('dailyEndDate').value = ym === today.slice(0, 7) ? today : ym + '-' + pad(dim(ym));
       ['spNeed', 'spInsBody', 'spBars', 'spDay', 'spTrxBody', 'spBestBody', 'spLob', 'spLg', 'spVs', 'spGap', 'spAv'].forEach(i => { $(i).innerHTML = ''; });
+      ['spInsBody', 'spBars', 'spTrxBody', 'spBestBody'].forEach(i => { $(i).innerHTML = ProgressLoader.inline('Memuat'); });
     }
     const r = orig.apply(this, arguments), h = $('heroStaffName');
     if (h.textContent === h.textContent.toUpperCase()) h.textContent = nmTitle(h.textContent); // nama SPW huruf besar semua terlalu lebar
@@ -11076,7 +11245,7 @@ function renderPromoPage() {
     const p = PROMO.promos[+b.dataset.hide]; if (!p) return;
     const was = PROMO_HIDDEN.indexOf(p.name) !== -1;
     const next = was ? PROMO_HIDDEN.filter(n => n !== p.name) : PROMO_HIDDEN.concat([p.name]);
-    b.disabled = true; b.textContent = 'Menyimpan...';
+    b.disabled = true; b.innerHTML = window.BTN_SPIN + 'Menyimpan...';
     try { await setDoc(doc(db, 'pricelist', 'promoHidden'), { names: next, updatedAt: Date.now() }); PROMO_HIDDEN = next; renderPromoPage(); }
     catch (err) { b.disabled = false; b.textContent = 'Gagal, coba lagi'; }
   }));
@@ -11203,12 +11372,12 @@ async function renderTrafficRow() {
   if (btn) btn.addEventListener('click', async () => {
     const v = Math.round(Number($('trInput').value));
     if (!(v >= 0) || $('trInput').value === '') { $('trInput').focus(); return; }
-    btn.disabled = true; btn.textContent = 'Menyimpan...';
+    btn.disabled = true; btn.innerHTML = window.BTN_SPIN + 'Menyimpan...';
     try {
       if (v === 0) await deleteDoc(doc(db, 'traffic', 'd-' + start));
       else await setDoc(doc(db, 'traffic', 'd-' + start), { count: v, date: start, by: ME.name || '', updatedAt: tsNow() });
       TRAFFIC_DAYS = null;
-      renderTrafficRow();
+      window.btnDone(btn, 'Simpan'); setTimeout(renderTrafficRow, 900);
     } catch (e) { btn.disabled = false; btn.textContent = 'Gagal, coba lagi'; }
   });
 }
@@ -11310,7 +11479,7 @@ async function refreshReminder() {
     <div class="rm-s">${rmState.sh ? 'Shift ' + SHIFT_LABEL[rmState.sh] + ' selesai ' + rmState.endStr + '. ' : ''}Cukup 5 detik kok.</div></div></div>
     <div class="rm-btns"><button type="button" class="rm-ok" id="rmOk">✓ Tidak ada kendala</button><button type="button" class="rm-write" id="rmWrite">Tulis kendala</button></div>`;
   $('rmOk').addEventListener('click', async () => {
-    $('rmOk').disabled = true; $('rmOk').textContent = 'Menyimpan...'; ban.dataset.saving = '1';
+    $('rmOk').disabled = true; $('rmOk').innerHTML = window.BTN_SPIN + 'Menyimpan...'; ban.dataset.saving = '1';
     try { await saveNoIssue(todayIso()); ban.className = 'rm-banner thanks'; ban.innerHTML = '✓ Terima kasih, laporan hari ini tersimpan.'; setTimeout(() => ban.remove(), 4000); }
     catch (e) { delete ban.dataset.saving; $('rmOk').disabled = false; $('rmOk').textContent = 'Gagal, coba lagi'; }
   });
