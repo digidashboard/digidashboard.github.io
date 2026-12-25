@@ -2578,6 +2578,28 @@ window.DigimapLogic = (function () {
     .f-bioNames .stc-pick select { padding-right:24px; background-position:right 7px center; }
     .f-bioNames select.fb-tj-name { appearance:none; -webkit-appearance:none; font-size:13px !important; padding-left:10px !important; padding-right:26px !important; text-overflow:ellipsis; background-repeat:no-repeat; background-position:right 9px center; background-size:14px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7686' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
     .ak-spw { font-size:12px; color:var(--text-muted); margin-bottom:8px; line-height:1.4; }
+    /* Performa per orang */
+    #staffView .sp-hide { display:none !important; }
+    .sp-cols { display:flex; flex-direction:column; } .sp-c { display:contents; }
+    .sp-av { position:relative; flex:none; width:50px; height:50px; border-radius:50%; background:#D7E7FB; color:#2360B5; font-weight:600; font-size:17px; display:grid; place-items:center; overflow:hidden; } .sp-av.has { cursor:pointer; } .sp-av img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    #staffView .app-head { justify-content:flex-start; gap:11px; } #staffView .sp-who { flex:1; min-width:0; } #staffView .rank-pill { flex:none; }
+    .sp-gap { font-size:12px; color:var(--text-muted); margin-top:2px; line-height:1.35; } .sp-gap b { color:var(--text-main); font-weight:600; }
+    .sp-vs { font-size:12px; font-weight:600; color:var(--text-muted); margin-top:5px; } .sp-vs.up { color:#15803D; } .sp-vs.dn { color:#B42318; } .sp-vs:empty, .sp-gap:empty, .sp-lg:empty, #spNeed:empty { display:none; }
+    .sp-card { background:var(--card-bg); border:1px solid var(--border); border-radius:var(--radius-large); padding:14px; }
+    .sp-title { display:flex; align-items:center; } .sp-lock { margin-left:auto; display:inline-flex; gap:4px; align-items:center; font-size:11px; font-weight:500; color:var(--text-muted); background:#E4E7EC; border-radius:20px; padding:3px 8px; } .sp-lock svg { width:11px; height:11px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; }
+    .sp-rw { display:flex; justify-content:space-between; } .sp-r { text-align:right; } .sp-l { font-size:12px; color:var(--text-muted); } .sp-big { font-size:20px; font-weight:700; letter-spacing:-.01em; font-variant-numeric:tabular-nums; margin-top:2px; }
+    .sp-note { margin:0; font-size:12.5px; line-height:1.45; color:var(--text-muted); } .sp-rw + .sp-note, .sp-ch + .sp-note { margin-top:8px; } .sp-ok { font-size:15px; font-weight:600; color:#15803D; margin-bottom:3px; }
+    .sp-ins > div { display:flex; gap:10px; } .sp-ins > div + div { margin-top:12px; } .sp-ins p { margin:0; font-size:13px; line-height:1.45; } .sp-ins b { font-weight:600; } .sp-ins i { flex:none; width:22px; height:22px; border-radius:50%; font-style:normal; display:grid; place-items:center; font-size:12px; font-weight:700; } .sp-ins i.ok { background:#E3F6E8; color:#15803D; } .sp-ins i.up { background:#FDF1CF; color:#9A6200; }
+    .sp-ch { display:block; overflow:visible; } #spBars .sp-ch { cursor:pointer; } .sp-ch text { font-family:inherit; font-size:10.5px; fill:#6B7686; } .sp-ch text.on { font-weight:600; fill:#1B2430; } .sp-ch text.wh { font-weight:600; fill:#fff; } .sp-ch text.halo { stroke:#fff; stroke-width:4px; paint-order:stroke; }
+    .sp-lg { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--text-muted); margin:8px 0; } .sp-lg span:first-child { flex-basis:100%; } .sp-lg i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; box-sizing:border-box; } .sp-lg i.ds { background:#F3F8FF; border:1px dashed #2F7DE1; }
+    .sp-dayh { display:flex; align-items:center; gap:8px; background:#F5F7FA; border-radius:12px; padding:6px; margin:4px 0; } .sp-dayh div { flex:1; text-align:center; font-size:13px; } .sp-dayh b { font-weight:600; display:block; } .sp-dayh span { font-size:12px; color:var(--text-muted); } .sp-dayh button { all:unset; cursor:pointer; width:38px; height:38px; text-align:center; font-size:20px; color:var(--primary); border-radius:10px; } .sp-dayh button:disabled { opacity:.3; cursor:default; } .sp-dayh button:focus-visible, button.sp-lb:focus-visible { outline:2px solid var(--primary); }
+    .sp-lb { display:flex; align-items:center; gap:8px; font-size:13.5px; padding:9px 0; border-top:1px solid #EFF1F4; } button.sp-lb { appearance:none; background:none; border:0; border-top:1px solid #EFF1F4; width:100%; font-family:inherit; color:inherit; text-align:left; cursor:pointer; } .sp-lb span { flex:1; min-width:0; } .sp-lb span i { font-style:normal; color:var(--primary); } .sp-lb em { font-style:normal; color:var(--text-muted); } .sp-lb em.n { display:inline-block; width:20px; } .sp-lb u { text-decoration:none; color:var(--text-muted); font-size:12.5px; white-space:nowrap; } .sp-lb b { font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; } #spLob .sp-lb b { min-width:96px; text-align:right; } .sp-lb.z, .sp-lb.z u, .sp-lb.z b { color:#8A94A3; } .sp-lb.sum span { font-weight:600; } .sp-card > .sp-lb:first-child { border-top:0; padding-top:2px; } .sp-card > .sp-lb:last-child, #spLob .sp-lb:last-child { padding-bottom:0; } #spLob { margin-top:12px; }
+    .sp-t3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } .sp-t3 .sp-card { padding:12px 6px; text-align:center; } .sp-t3 b { display:block; font-size:16px; font-weight:600; margin:4px 0 2px; font-variant-numeric:tabular-nums; }
+    #spRep:has(.rep-box:empty), #spRep:not(:has(.rep-box)) { display:none; } #spRep .rep-box, #spRep .rep-title { margin-top:0 !important; } #spRep .rep-title { margin-left:4px; } #spRep .dsc-anchor { display:none; }
+    @media (min-width:1024px) {
+      #staffView > .sp-cols { grid-column:1 / -1; grid-row:2; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:24px; align-items:start; } .sp-c { display:flex; flex-direction:column; min-width:0; } #staffView > .btn-back-bottom { grid-row:3; }
+    }
+
     /* Petty Cash */
     .ks-card h2 { text-align:left; margin-bottom:0 !important; } .ks-card .fb-sub { text-align:left !important; margin:2px 0 12px !important; }
     .ks-sum { background:#EAF2FD; border:1px solid #D6E6FB; border-radius:16px; padding:14px; margin-top:10px; }
@@ -10336,6 +10358,312 @@ function openTeamOrder() {
       if (panel) panel.appendChild(el);
     });
   });
+})();
+
+// =========================================================
+// PERFORMA PER ORANG (semua toko): target per shift, ringkasan, sales per hari,
+// sales per LOB, kualitas transaksi, tren 6 bulan, produk terlaris
+// Ringkasan dan kualitas transaksi hanya tampil untuk pemiliknya dan admin.
+// =========================================================
+(function setupStaffPerf() {
+  const view = $('staffView');
+  if (!view || typeof window.renderStaffOverview !== 'function') return;
+  const DEV = ['iPhone', 'iPad', 'Mac', 'Apple Watch', 'AirPods'];
+  const LOBS = [['iPhone', 'iPhone'], ['iPad', 'iPad'], ['Mac', 'Mac'], ['Watch', 'Apple Watch'], ['AirPods', 'AirPods'], ['Accessories', 'Accessories'], ['Qoala', 'Proteksi'], ['Telkomsel', 'Halo'], ['Indosat', 'Indosat'], ['XL', 'XL']];
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const DAY = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  const pad = n => String(n).padStart(2, '0');
+  const dim = ym => new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate();
+  const monShift = (ym, n) => { const d = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1 + n, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
+  const mon3 = ym => MON[Number(ym.slice(5, 7)) - 1];
+  const dec = (v, d) => v.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const jt = v => Math.abs(v) >= 1e6 ? dec(v / 1e6, 1) + ' jt' : fmt(Math.round(v));
+  const same = (r, name) => String(r.n || '').trim().toLowerCase() === name.trim().toLowerCase();
+  const total = l => l.reduce((s, r) => s + (Number(r.a) || 0), 0);
+  const qty = r => r.rt || Number(r.a) < 0 ? -1 : 1;
+  const nick = n => nmTitle(staffLabel(n)).split(/\s+/)[0] || '-';
+  // singkatan tanpa huruf hidup dan kode berangka dibiarkan kapital (MBN, 2.5D, IP17)
+  const niceName = s => String(s || '').split(/(\s+)/).map(w => /^[A-Z.]{1,4}$/.test(w) && !/[AEIOU]/.test(w) || /^\d+\.\d+[A-Z]$|^IP\d/.test(w) || /^[A-Z]+\/|\/.*\//.test(w) ? w : nmTitle(w)).join('').replace(/\bIphone\b/g, 'iPhone').replace(/\bIpad\b/g, 'iPad').replace(/\bImac\b/g, 'iMac').replace(/\bAirpods\b/g, 'AirPods').replace(/\bMacbook\b/g, 'MacBook').replace(/(\d)\s?(gb|tb)\b/gi, (x, a, b) => a + b.toUpperCase());
+  const listing = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' dan ' + a[a.length - 1] : String(a[0]);
+  const isPrivate = name => !!ME && !isDemo() && (isAdmin() || L.staffKey(ME.name) === L.staffKey(name));
+  const SP = { name: '', req: 0, d: null, day: 0 };
+
+  // ---------- susunan halaman ----------
+  const pAcc = view.querySelector('.tg-panel .lob-list').closest('.tg-panel'), pLob = $('qtyKPI').closest('.tg-panel');
+  const pTop = view.querySelector('.app-head').closest('.tg-panel'), pDay = view.querySelector('.dsc-card').closest('.tg-panel');
+  const back = view.querySelector('.btn-back-bottom');
+  const mk = (id, title, html, lock) => { const p = document.createElement('div'); p.className = 'tg-panel'; p.id = id; p.innerHTML = (title ? `<div class="section-title sp-title">${title}${lock ? '<span class="sp-lock"></span>' : ''}</div>` : '') + html; return p; };
+  view.classList.add('sp-on');
+  pLob.classList.add('sp-hide'); // angka unit sekarang ada di Sales per LOB
+  const head = pTop.querySelector('.app-head > div'), av = document.createElement('div');
+  av.id = 'spAv'; av.className = 'sp-av'; head.parentNode.insertBefore(av, head); head.classList.add('sp-who');
+  head.insertAdjacentHTML('beforeend', '<div class="sp-gap" id="spGap"></div>');
+  pTop.querySelector('.ring-info').insertAdjacentHTML('beforeend', '<div class="sp-vs" id="spVs"></div>');
+  pTop.insertAdjacentHTML('beforeend', '<div class="sp-card" id="spNeed"></div>');
+  pAcc.querySelector('.section-title').textContent = 'Target tambahan';
+  [['valAcc', pAcc.querySelectorAll('.lob-row')[0]], ['valQoala', pAcc.querySelectorAll('.lob-row')[1]]].forEach(([id, row]) => {
+    row.querySelector('.lob-sub').outerHTML = `<div class="lob-stats"><div><span>Sales</span><b id="${id}Sales">0</b></div><div><span>Target</span><b id="${id}Target">0</b></div><div class="lob-sisa-col"><span>Kurang</span><b id="${id}Sisa">-</b></div></div>`;
+  });
+  pDay.querySelector('.section-title').textContent = 'Sales per LOB';
+  pDay.querySelectorAll('.dsc-bar, .dsc-rows, .dsc-units').forEach(e => e.classList.add('sp-hide'));
+  pDay.querySelector('.dsc-card').insertAdjacentHTML('beforeend', '<div id="spLob"></div>');
+  const pIns = mk('spIns', 'Ringkasan', '<div class="sp-card sp-ins" id="spInsBody"></div>', true);
+  const pChart = mk('spChart', 'Sales per hari', '<div class="sp-card"><div id="spBars"></div><div class="sp-lg" id="spLg"></div><div id="spDay"></div></div>');
+  const pTrx = mk('spTrx', 'Kualitas transaksi', '<div class="sp-t3" id="spTrxBody"></div>', true);
+  const pTren = mk('spTren', 'Tren 6 bulan', '<div class="sp-card" id="spTrenBody"></div>');
+  const pBest = mk('spBest', 'Produk terlaris', '<div class="sp-card" id="spBestBody"></div>');
+  const pRep = mk('spRep', '', '');
+  pRep.appendChild(view.querySelector('.dsc-anchor'));
+  const cols = document.createElement('div'); cols.className = 'sp-cols';
+  const c1 = document.createElement('div'), c2 = document.createElement('div'); c1.className = c2.className = 'sp-c';
+  [[pIns, 1, c1], [pChart, 3, c1], [pDay, 4, c1], [pAcc, 2, c2], [pTrx, 5, c2], [pTren, 6, c2], [pBest, 7, c2], [pRep, 8, c2]].forEach(([p, o, c]) => { p.style.order = o; c.appendChild(p); });
+  cols.append(c1, c2); view.insertBefore(cols, back);
+
+  // ---------- data ----------
+  const schedCacheM = {};
+  function schedMonth(ym) {
+    if (!schedCacheM[ym]) schedCacheM[ym] = getDocs(query(collection(db, 'schedule'), where(documentId(), '>=', ym + '-01'), where(documentId(), '<=', ym + '-31')))
+      .then(s => { const o = {}; s.forEach(d => { o[d.id] = d.data().data || {}; }); return o; }).catch(() => { delete schedCacheM[ym]; return {}; });
+    return schedCacheM[ym];
+  }
+  const sigOf = (meta, ym) => JSON.stringify((meta.months || {})[ym]) + (Object.keys(meta.months || {}).sort().reverse().indexOf(ym) < 3 ? meta.updatedAt || '' : '');
+  const sumByName = rows => { const o = {}; rows.forEach(r => { const n = String(r.n || '').trim(); if (n && !window.isRankExcluded(n)) o[n] = (o[n] || 0) + (Number(r.a) || 0); }); return o; };
+  // Bulan yang sudah lewat diringkas sekali lalu disimpan di perangkat, supaya tidak membaca ratusan data tiap dibuka
+  async function monthSum(meta, ym) {
+    const key = 'spm:' + window.STORE.code + ':' + ym, sig = sigOf(meta, ym);
+    try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c && c.sig === sig) return c.s; } catch (e) {}
+    const s = sumByName(await loadMonth(ym));
+    try { localStorage.setItem(key, JSON.stringify({ sig, s })); } catch (e) {}
+    return s;
+  }
+  const ranked = o => Object.keys(o).map(n => ({ n, a: o[n] })).sort((a, b) => b.a - a.a);
+
+  async function render(name) {
+    const req = ++SP.req, stale = () => req !== SP.req;
+    const priv = isPrivate(name);
+    [pIns, pTrx].forEach(p => { p.classList.toggle('sp-hide', !priv); p.querySelector('.sp-lock').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>${isAdmin() ? esc(nick(name)) + ' & admin' : 'Kamu & admin'}`; });
+    try {
+      const meta = await getMeta(), ym = meta.activeYm;
+      if (!ym) { cols.classList.add('sp-hide'); $('spNeed').classList.add('sp-hide'); return; }
+      cols.classList.remove('sp-hide'); $('spNeed').classList.remove('sp-hide');
+      const pm = monShift(ym, -1), hasPrev = !!(meta.months || {})[pm];
+      const [rows, tg, prev, sched, bios] = await Promise.all([loadMonth(ym), getTargets(ym), hasPrev ? loadMonth(pm) : [], schedMonth(ym), loadBios(), loadUserLinks()]);
+      if (stale()) return;
+      const last = rows.length ? Number(rows[rows.length - 1].date.slice(8)) : 0, my = rows.filter(r => same(r, name));
+      const bio = matchBio(bios || [], name), k = L.staffKey(name);
+      // jadwal memakai nama biodata; dipakai hanya kalau yakin orangnya sama
+      const schedName = bio && ((NAMA.links && NAMA.links[k] === bio.id) || nmAkin(bio.name, name)) ? bio.name : name;
+      const n = dim(ym), days = [];
+      for (let i = 1; i <= n; i++) {
+        const iso = ym + '-' + pad(i), l = my.filter(r => r.date === iso), sc = sched[iso] || {};
+        const hit = Object.keys(sc).find(x => L.staffKey(x) === L.staffKey(schedName));
+        days.push({ i, iso, a: total(l), rows: l, sh: hit ? String((sc[hit] || {}).shift || '').toUpperCase() : '' });
+      }
+      const t = ((tg.staff || {})[k]) || {};
+      const d = SP.d = { name, ym, last, my, rows, tg, days, meta, bio, rank: ranked(sumByName(rows)), sales: total(my), target: Number(t.total) || 0, accT: Number(t.acc) || 0, qoT: Number(t.qoala) || 0 };
+      d.need = needOf(d);
+      drawHead(d, prev, pm); drawNeed(d); drawAcc(d); drawChart(d); drawDay(d); drawBest(d);
+      if (priv) { drawIns(d); drawTrx(d); }
+      drawTrend(d, stale);
+    } catch (e) {
+      if (!stale()) $('spNeed').innerHTML = '<p class="sp-note">Rincian performa belum bisa dimuat. Cek koneksi lalu buka lagi halaman ini.</p>';
+    }
+  }
+
+  // Sisa shift dari jadwal. Kalau jadwalnya belum lengkap, dihitung dari hari kalender.
+  function needOf(d) {
+    const today = todayIso(), n = d.days.length;
+    const from = d.ym === today.slice(0, 7) ? Math.max(d.last + 1, Number(today.slice(8))) : d.ym > today.slice(0, 7) ? 1 : n + 1;
+    const left = d.days.filter(x => x.i >= from), full = left.length > 0 && left.every(x => x.sh);
+    const work = left.filter(x => x.sh !== 'OFF');
+    const past = d.days.filter(x => x.i <= d.last), pastFull = past.length > 0 && past.every(x => x.sh);
+    const pastWork = pastFull ? past.filter(x => x.sh !== 'OFF').length : past.length;
+    const lack = d.target - d.sales;
+    const known = left.filter(x => x.sh).pop();
+    return { left, work, full, lack, per: work.length && lack > 0 && d.target > 0 ? lack / work.length : 0, avg: pastWork > 0 ? d.sales / pastWork : 0, avgUnit: pastFull ? 'shift' : 'hari', until: known ? known.i : 0, over: !left.length };
+  }
+  function drawHead(d, prev, pm) {
+    const src = d.bio && d.bio.photo, ini = nmTitle(staffLabel(d.name)).split(/\s+/).slice(0, 2).map(x => x[0] || '').join('');
+    av.innerHTML = `<span>${esc(ini)}</span>${src ? `<img src="${esc(src)}" alt="Foto ${esc(nick(d.name))}">` : ''}`;
+    av.classList.toggle('has', !!src);
+    av.onclick = src ? () => openPhotoPreview(d.bio.photo, d.bio.id) : null;
+    const i = d.rank.findIndex(x => x.n.toLowerCase() === d.name.trim().toLowerCase()), g = $('spGap');
+    if (i > 0) g.innerHTML = `Kurang <b>${jt(d.rank[i - 1].a - d.rank[i].a)}</b> ke #${i} ${esc(nick(d.rank[i - 1].n))}`;
+    else if (i === 0 && d.rank[1]) g.innerHTML = `Unggul <b>${jt(d.rank[0].a - d.rank[1].a)}</b> dari #2 ${esc(nick(d.rank[1].n))}`;
+    else g.textContent = '';
+    const ps = total(prev.filter(r => same(r, d.name) && Number(r.date.slice(8)) <= d.last)), v = $('spVs');
+    if (ps > 0 && d.last) {
+      const p = Math.round((d.sales / ps - 1) * 100), end = Math.min(d.last, dim(pm));
+      v.className = 'sp-vs ' + (p > 0 ? 'up' : p < 0 ? 'dn' : '');
+      v.textContent = (p > 0 ? '▲ ' + p + '%' : p < 0 ? '▼ ' + Math.abs(p) + '%' : 'Sama') + ' dari 1–' + end + ' ' + mon3(pm);
+    } else { v.className = 'sp-vs'; v.textContent = ''; }
+  }
+  function drawNeed(d) {
+    const el = $('spNeed'), x = d.need, u = x.full ? 'shift' : 'hari';
+    if (!d.target) { el.innerHTML = '<p class="sp-note">Target bulan ini belum diisi, jadi kebutuhan per shift belum bisa dihitung.</p>'; return; }
+    if (x.lack <= 0) { el.innerHTML = `<div class="sp-ok">✓ Target tercapai</div><p class="sp-note">Lebih ${jt(-x.lack)} dari target.</p>`; return; }
+    if (x.over) { el.innerHTML = `<p class="sp-note">${STC_MONTHS[Number(d.ym.slice(5, 7)) - 1]} sudah selesai. Kurang ${jt(x.lack)} dari target.</p>`; return; }
+    if (!x.work.length) { el.innerHTML = `<p class="sp-note">Tidak ada shift lagi di bulan ini. Kurang ${jt(x.lack)} dari target.</p>`; return; }
+    const nx = x.work[0], when = nx.iso === todayIso() ? 'hari ini' : DAY[new Date(nx.iso + 'T00:00:00').getDay()] + ' ' + nx.i + ' ' + mon3(d.ym);
+    const sh = nx.sh && typeof SHIFTS !== 'undefined' && SHIFTS[nx.sh] ? SHIFTS[nx.sh].label : '';
+    el.innerHTML = `<div class="sp-rw"><div><span class="sp-l">Perlu per ${u}</span><div class="sp-big">${jt(x.per)}</div></div><div class="sp-r"><span class="sp-l">Sisa ${u}</span><div class="sp-big">${x.work.length}</div></div></div>
+      <p class="sp-note">Sejauh ini rata-rata ${jt(x.avg)} per ${x.avgUnit}.${x.full ? ` Shift berikutnya: ${when}${sh ? ', ' + sh : ''}.` : x.until ? ` Jadwal baru terisi sampai ${x.until} ${mon3(d.ym)}, sisanya dihitung dari hari kalender.` : ' Jadwalnya belum diisi, jadi dihitung dari hari kalender.'}</p>`;
+  }
+  function drawAcc(d) {
+    const sum = c => total(d.my.filter(r => c.indexOf(r.c) !== -1));
+    d.accS = sum(['Accessories', 'AirPods']); d.qoS = sum(['Proteksi']);
+    [['valAccSisa', d.accS, d.accT], ['valQoalaSisa', d.qoS, d.qoT]].forEach(([id, s, t]) => { const e = $(id); e.className = t > 0 && s >= t ? 'lob-done' : ''; e.textContent = !(t > 0) ? '-' : s >= t ? 'Tercapai' : fmt(t - s); });
+  }
+
+  // ---------- grafik per hari ----------
+  const colBar = (x, y, w, b, extra) => { const q = Math.max(0, Math.min(3, b - y, w / 2)); return `<path d="M${x.toFixed(1)} ${b}V${(y + q).toFixed(1)}Q${x.toFixed(1)} ${y.toFixed(1)} ${(x + q).toFixed(1)} ${y.toFixed(1)}H${(x + w - q).toFixed(1)}Q${(x + w).toFixed(1)} ${y.toFixed(1)} ${(x + w).toFixed(1)} ${(y + q).toFixed(1)}V${b}Z" ${extra}/>`; };
+  const widthOf = el => Math.max(240, Math.round(el.clientWidth || Math.min(window.innerWidth, 560) - 70));
+  function drawChart(d) {
+    const box = $('spBars'), W = widthOf(box), H = 176, T = 16, B = H - 22, Lf = 30, n = d.days.length;
+    box.dataset.w = W;
+    const top = Math.max(...d.days.map(x => x.a), 0), want = Math.max(top, Math.min(d.need.per, (top || d.need.per) * 1.6), 1e6);
+    const mx = [2, 4, 10, 20, 30, 40, 50, 60, 80, 100, 150, 200, 300, 400, 600, 1000, 2000].map(x => x * 1e6).find(x => x >= want) || want;
+    const y = v => T + (B - T) * (1 - Math.max(0, Math.min(v, mx)) / mx), st = (W - Lf) / n, bw = st - 2;
+    let g = '';
+    d.days.forEach(x => { if (x.sh === 'OFF') g += `<rect x="${(Lf + (x.i - 1) * st + .4).toFixed(1)}" y="${T}" width="${(st - .8).toFixed(1)}" height="${B - T}" fill="#EDEFF3"/>`; });
+    [0, mx / 2, mx].forEach(v => { g += `<line x1="${Lf}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#E6E9EE"/><text x="${Lf - 6}" y="${y(v) + 3.5}" text-anchor="end">${dec(v / 1e6, 0)}</text>`; });
+    const go = d.need.per > 0 ? d.need.work.map(x => x.i) : [];
+    d.days.forEach(x => {
+      const px = Lf + (x.i - 1) * st + 1, on = x.i === SP.day;
+      if (go.indexOf(x.i) !== -1) g += colBar(px + .5, y(d.need.per), bw - 1, B, 'fill="#F3F8FF" stroke="#2F7DE1" stroke-width="1" stroke-dasharray="2.5 2"');
+      else if (x.a > 0) g += colBar(px, Math.min(y(x.a), B - 2), bw, B, `fill="${on ? '#1B4F9C' : '#2F7DE1'}"`);
+      if (x.i === 1 || x.i === n || (x.i % 5 === 0 && n - x.i > 2)) g += `<text x="${(px + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle"${on ? ' class="on"' : ''}>${x.i}</text>`;
+    });
+    if (top > 0) { const b = d.days.find(x => x.a === top); g += `<text class="on halo" x="${Math.min(W - 14, Math.max(Lf + 12, Lf + (b.i - .5) * st)).toFixed(1)}" y="${(y(top) - 5).toFixed(1)}" text-anchor="middle">${dec(top / 1e6, 1)}</text>`; }
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="sp-ch" role="img" aria-label="Sales per hari ${STC_MONTHS[Number(d.ym.slice(5, 7)) - 1]}, tertinggi ${jt(top)}">${g}</svg>`;
+    box.firstElementChild.onclick = e => { const r = box.getBoundingClientRect(), i = Math.floor((e.clientX - r.left - Lf) / st) + 1; if (i >= 1 && i <= n) pickDay(i); };
+    $('spLg').innerHTML = `<span>${STC_MONTHS[Number(d.ym.slice(5, 7)) - 1]}, dalam juta</span><span><i style="background:#2F7DE1"></i>Terjual</span>${go.length ? '<span><i class="ds"></i>Perlu dicapai</span>' : ''}${d.days.some(x => x.sh === 'OFF') ? '<span><i style="background:#DFE3E9"></i>OFF</span>' : ''}`;
+  }
+  function pickDay(i) { if (!SP.d) return; SP.day = Math.max(1, Math.min(SP.d.days.length, i)); drawChart(SP.d); drawDay(SP.d); }
+  function drawDay(d) {
+    const el = $('spDay'), x = d.days[SP.day - 1];
+    if (!x) { el.innerHTML = '<p class="sp-note">Ketuk grafik untuk melihat rincian hari itu.</p>'; return; }
+    const inv = new Set(x.rows.filter(r => !r.rt && r.i).map(r => r.i)).size, by = {};
+    x.rows.forEach(r => { const nm = String(r.p || 'Tanpa nama'), o = by[nm] = by[nm] || { q: 0, a: 0 }; o.q += qty(r); o.a += Number(r.a) || 0; });
+    const shift = x.sh === 'OFF' ? 'OFF' : x.sh && typeof SHIFTS !== 'undefined' && SHIFTS[x.sh] ? 'Shift ' + SHIFTS[x.sh].label : '';
+    el.innerHTML = `<div class="sp-dayh"><button type="button" aria-label="Hari sebelumnya" ${x.i === 1 ? 'disabled' : ''}>‹</button><div><b>${DAY[new Date(x.iso + 'T00:00:00').getDay()]}, ${x.i} ${mon3(d.ym)}</b><span>${[shift, x.i > d.last ? 'belum ada data' : x.rows.length ? inv + ' nota' : 'tidak ada sales'].filter(Boolean).join(' · ')}</span></div><button type="button" aria-label="Hari berikutnya" ${x.i === d.days.length ? 'disabled' : ''}>›</button></div>
+      ${x.rows.length ? Object.keys(by).sort((a, b) => by[b].a - by[a].a).map(k => `<div class="sp-lb"><span>${esc(niceName(k))}${by[k].q !== 1 ? ` <em>${by[k].q}×</em>` : ''}</span><b>${fmt(by[k].a)}</b></div>`).join('') + `<div class="sp-lb sum"><span>Total</span><b>${fmt(x.a)}</b></div>` : ''}`;
+    const bt = el.querySelectorAll('.sp-dayh button'); bt[0].onclick = () => pickDay(x.i - 1); bt[1].onclick = () => pickDay(x.i + 1);
+  }
+
+  // ---------- sales per LOB (mengikuti pilihan tanggal) ----------
+  async function drawLob() {
+    const name = SP.name, a = $('dailyStartDate').value, b = $('dailyEndDate').value || a;
+    if (!name || !a) return;
+    const from = a < b ? a : b, to = a < b ? b : a;
+    const l = (await loadRange(from, to)).filter(r => r.date >= from && r.date <= to && same(r, name));
+    if (name !== SP.name || a !== $('dailyStartDate').value || b !== ($('dailyEndDate').value || a)) return;
+    const list = LOBS.map(([lb, c]) => { const x = l.filter(r => r.c === c); return { lb, dev: DEV.indexOf(c) !== -1, q: x.reduce((s, r) => s + qty(r), 0), a: total(x) }; });
+    const rest = l.filter(r => !LOBS.some(x => x[1] === r.c));
+    if (rest.length) list.push({ lb: 'Lainnya', q: rest.reduce((s, r) => s + qty(r), 0), a: total(rest) });
+    $('spLob').innerHTML = list.map(x => { const tap = x.dev && x.q !== 0, t = tap ? 'button' : 'div'; return `<${t}${tap ? ` type="button" data-lob="${x.lb}"` : ''} class="sp-lb${x.q || x.a ? '' : ' z'}"><span>${x.lb}${tap ? ' <i>›</i>' : ''}</span><u>${x.q} unit</u><b>${fmt(x.a)}</b></${t}>`; }).join('');
+  }
+  $('spLob').addEventListener('click', e => { const b = e.target.closest('[data-lob]'); if (b) openProductBreakdownModal('staff', b.dataset.lob); });
+
+  // ---------- ringkasan & kualitas transaksi (pemilik dan admin) ----------
+  // Pembanding: orang yang punya target bulan ini, supaya akun online tidak ikut menarik rata-rata
+  function peers(d) {
+    const ts = d.tg.staff || {}, all = d.rank.filter(x => x.a > 0).map(x => x.n), t = all.filter(n => Number((ts[L.staffKey(n)] || {}).total) > 0);
+    return t.length > 1 ? t : all;
+  }
+  function drawIns(d) {
+    const out = [], ps = peers(d).map(n => L.staffKey(n)), N = ps.length, unit = l => l.reduce((s, r) => s + qty(r), 0);
+    const team = d.rows.filter(r => ps.indexOf(L.staffKey(r.n)) !== -1);
+    const c = DEV.map(x => { const q = unit(d.my.filter(r => r.c === x)), avg = N ? unit(team.filter(r => r.c === x)) / N : 0; return { lb: x, q, avg, r: avg > 0 ? q / avg : 0 }; });
+    const best = c.filter(x => x.q >= 2 && x.r >= 1.1).sort((a, b) => b.r - a.r)[0];
+    const big = LOBS.map(([lb, k]) => ({ lb, a: total(d.my.filter(r => r.c === k)) })).sort((a, b) => b.a - a.a)[0];
+    if (N > 1 && best) out.push(['ok', `<b>${best.lb} paling menonjol.</b> ${best.q} unit, rata-rata tim ${dec(best.avg, 1)}.`]);
+    else if (d.sales > 0 && big.a > 0) out.push(['ok', `<b>${big.lb} penyumbang terbesar.</b> ${Math.round(big.a / d.sales * 100)}% dari total sales bulan ini.`]);
+    const ideal = d.last / d.days.length * 100;
+    const low = [['Accessories', d.accS, d.accT], ['Qoala', d.qoS, d.qoT]].filter(x => x[2] > 0).map(x => ({ lb: x[0], p: x[1] / x[2] * 100 })).filter(x => x.p < ideal - 5).sort((a, b) => a.p - b.p);
+    if (low.length === 2) out.push(['up', `<b>Accessories dan Qoala perlu dikejar.</b> ${Math.round(low[0].p) === Math.round(low[1].p) ? 'Keduanya baru ' + Math.round(low[0].p) + '%' : 'Baru ' + Math.round(low.find(x => x.lb === 'Accessories').p) + '% dan ' + Math.round(low.find(x => x.lb === 'Qoala').p) + '%'} dari target, idealnya ${Math.round(ideal)}% di tanggal ${d.last}.`]);
+    else if (low.length) out.push(['up', `<b>${low[0].lb} perlu dikejar.</b> Baru ${Math.round(low[0].p)}% dari target, idealnya ${Math.round(ideal)}% di tanggal ${d.last}.`]);
+    const weak = c.filter(x => x.avg >= 1.5 && x.r <= .7).sort((a, b) => a.r - b.r)[0];
+    if (N > 1 && weak && !low.length) out.push(['up', `<b>${weak.lb} masih di bawah rata-rata.</b> ${weak.q} unit, rata-rata tim ${dec(weak.avg, 1)}.`]);
+    const work = d.days.filter(x => x.i <= d.last && x.sh && x.sh !== 'OFF'), zero = work.filter(x => !x.rows.length).map(x => x.i);
+    if (zero.length) out.push(['up', `<b>${zero.length} hari kerja tanpa sales${zero.length <= 6 ? ':</b> ' + listing(zero) + ' ' + mon3(d.ym) + '.' : '.</b> Lihat hari kosongnya di grafik.'}`]);
+    else if (work.length >= 5) out.push(['ok', '<b>Selalu ada sales di tiap hari kerja.</b>']);
+    $('spInsBody').innerHTML = out.length ? out.map(x => `<div><i class="${x[0]}">${x[0] === 'ok' ? '✓' : '↑'}</i><p>${x[1]}</p></div>`).join('') : '<p class="sp-note">Belum ada data bulan ini.</p>';
+  }
+  function drawTrx(d) {
+    const ps = peers(d).map(n => L.staffKey(n)), calc = L.computeWeekKpi(d.rows, d.ym + '-01', d.ym + '-31').staff;
+    const me = calc.find(x => L.staffKey(x.name) === L.staffKey(d.name)) || { trx: 0, atv: 0, upt: 0 }, tm = calc.filter(x => ps.indexOf(L.staffKey(x.name)) !== -1);
+    const trx = tm.reduce((s, x) => s + x.trx, 0), sl = tm.reduce((s, x) => s + x.sales, 0), it = tm.reduce((s, x) => s + x.items, 0), many = tm.length > 1;
+    const c = (l, v, t) => `<div class="sp-card"><span class="sp-l">${l}</span><b>${v}</b>${many ? `<span class="sp-l">tim ${t}</span>` : ''}</div>`;
+    $('spTrxBody').innerHTML = c('Jumlah nota', me.trx, Math.round(trx / (tm.length || 1))) + c('Nilai per nota', jt(me.atv), jt(trx ? sl / trx : 0)) + c('Item per nota', dec(me.upt, 1), dec(trx ? it / trx : 0, 1));
+  }
+  function drawBest(d) {
+    const by = {};
+    d.my.filter(r => DEV.indexOf(r.c) !== -1).forEach(r => { const p = String(r.p || '').toUpperCase().trim(), m = p.match(/^(.*\d+\s?(?:GB|TB))\b/), k = m ? m[1] : L.baseModelName ? L.baseModelName(p) : p, o = by[k] = by[k] || { q: 0, a: 0 }; o.q += qty(r); o.a += Number(r.a) || 0; });
+    const l = Object.keys(by).filter(k => by[k].q > 0).sort((a, b) => by[b].q - by[a].q || by[b].a - by[a].a).slice(0, 5);
+    $('spBestBody').innerHTML = l.length ? l.map((k, i) => `<div class="sp-lb"><span><em class="n">${i + 1}</em>${esc(niceName(k))}</span><b>${by[k].q} unit</b></div>`).join('') : '<p class="sp-note">Belum ada device terjual bulan ini.</p>';
+  }
+
+  // ---------- tren 6 bulan ----------
+  let trenWait = null, trenIO = null;
+  if ('IntersectionObserver' in window) trenIO = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && trenWait) { const f = trenWait; trenWait = null; f(); } }, { rootMargin: '300px' });
+  if (trenIO) trenIO.observe(pTren);
+  function drawTrend(d, stale) {
+    const body = $('spTrenBody');
+    if (body.dataset.k !== d.name + d.ym) { body.innerHTML = '<p class="sp-note">Memuat...</p>'; body.dataset.k = d.name + d.ym; }
+    const run = async () => {
+      try {
+        const yms = [-5, -4, -3, -2, -1, 0].map(i => monShift(d.ym, i)), has = ym => !!(d.meta.months || {})[ym];
+        const data = await Promise.all(yms.map(async ym => {
+          if (ym !== d.ym && !has(ym)) return { ym };
+          const [s, tg] = await Promise.all([ym === d.ym ? sumByName(d.rows) : monthSum(d.meta, ym), getTargets(ym).catch(() => ({}))]);
+          const r = ranked(s), i = r.findIndex(x => x.n.toLowerCase() === d.name.trim().toLowerCase());
+          return i < 0 ? { ym } : { ym, a: r[i].a, r: i + 1, t: Number((((tg || {}).staff || {})[L.staffKey(d.name)] || {}).total) || 0 };
+        }));
+        if (stale()) return;
+        d.tren = data; paintTrend(d);
+      } catch (e) { if (!stale()) body.innerHTML = '<p class="sp-note">Tren belum bisa dimuat.</p>'; }
+    };
+    if (trenIO) { trenWait = run; trenIO.unobserve(pTren); trenIO.observe(pTren); } else run();
+  }
+  function paintTrend(d) {
+    const body = $('spTrenBody'), l = d.tren || [];
+    if (l.filter(x => x.a > 0).length < 2) { body.innerHTML = '<p class="sp-note">Tren muncul setelah ada minimal dua bulan data.</p>'; return; }
+    const W = widthOf(body) - (body.clientWidth ? 28 : 0), H = 196, T = 20, B = 146, st = W / 6, bw = Math.min(44, st - 14), mx = Math.max(...l.map(x => Math.max(x.a || 0, x.t || 0)));
+    const y = v => T + (B - T) * (1 - Math.max(0, v) / mx);
+    let g = `<line x1="0" x2="${W}" y1="${B}" y2="${B}" stroke="#D5DAE1"/>`;
+    l.forEach((x, i) => {
+      const c = st * (i + .5), cur = x.ym === d.ym, b = (yy, t, cl) => `<text x="${c.toFixed(1)}" y="${yy.toFixed(1)}" text-anchor="middle"${cl ? ` class="${cl}"` : ''}>${t}</text>`;
+      if (x.a > 0) {
+        const yt = Math.min(y(x.a), B - 2), tall = B - yt > 38;
+        g += colBar(c - bw / 2, yt, bw, B, `fill="${cur ? '#A9CBF5' : '#2F7DE1'}"`);
+        if (x.t > 0) g += `<line x1="${(c - bw / 2 - 4).toFixed(1)}" x2="${(c + bw / 2 + 4).toFixed(1)}" y1="${y(x.t).toFixed(1)}" y2="${y(x.t).toFixed(1)}" stroke="#fff" stroke-width="5"/><line x1="${(c - bw / 2 - 4).toFixed(1)}" x2="${(c + bw / 2 + 4).toFixed(1)}" y1="${y(x.t).toFixed(1)}" y2="${y(x.t).toFixed(1)}" stroke="#1B2430" stroke-width="2"/>`;
+        const v = dec(x.a / 1e6, x.a < 1e7 ? 1 : 0);
+        g += tall ? b(yt + (x.t > 0 && Math.abs(y(x.t) - yt) < 20 && y(x.t) > yt ? 34 : 17), v, cur ? 'on' : 'wh') : b(yt - 6, v, 'on halo');
+      } else g += b(B - 6, '–');
+      g += b(B + 17, mon3(x.ym));
+      if (x.t > 0 && x.a > 0) g += b(B + 32, Math.round(x.a / x.t * 100) + '%', 'on');
+      if (x.r) g += b(B + (l.some(z => z.t > 0) ? 46 : 32), '#' + x.r);
+    });
+    body.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="sp-ch" role="img" aria-label="${esc(l.filter(x => x.a > 0).map(x => mon3(x.ym) + ' ' + jt(x.a) + ' peringkat ' + x.r).join(', '))}">${g}</svg><p class="sp-note">Sales dalam juta.${l.some(x => x.t > 0) ? ' Garis hitam = target, % = pencapaiannya.' : ''} # = peringkat.${d.ym === todayIso().slice(0, 7) ? ' ' + mon3(d.ym) + ' masih berjalan.' : ''}</p>`;
+  }
+  let rz = 0;
+  window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!SP.d || view.style.display === 'none' || Number($('spBars').dataset.w) === widthOf($('spBars'))) return; drawChart(SP.d); if (SP.d.tren) paintTrend(SP.d); }, 150); });
+
+  // ---------- sambungkan ke halaman ----------
+  const orig = window.renderStaffOverview, origDaily = window.loadDailySales;
+  window.renderStaffOverview = function (name) {
+    if (SP.name !== name) {
+      SP.name = name; SP.day = 0; SP.d = null;
+      const today = todayIso(), ym = (metaCache && metaCache.activeYm) || today.slice(0, 7);
+      $('dailyStartDate').value = ym + '-01'; $('dailyEndDate').value = ym === today.slice(0, 7) ? today : ym + '-' + pad(dim(ym));
+      ['spNeed', 'spInsBody', 'spBars', 'spDay', 'spTrxBody', 'spBestBody', 'spLob', 'spLg', 'spVs', 'spGap', 'spAv'].forEach(i => { $(i).innerHTML = ''; });
+    }
+    const r = orig.apply(this, arguments), h = $('heroStaffName');
+    if (h.textContent === h.textContent.toUpperCase()) h.textContent = nmTitle(h.textContent); // nama SPW huruf besar semua terlalu lebar
+    render(name); return r;
+  };
+  window.loadDailySales = async function () { const r = await origDaily.apply(this, arguments); drawLob().catch(() => {}); return r; };
 })();
 
 // =========================================================
