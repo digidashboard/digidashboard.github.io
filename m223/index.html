@@ -10416,7 +10416,7 @@ function openTeamOrder() {
   pRep.appendChild(view.querySelector('.dsc-anchor'));
   const cols = document.createElement('div'); cols.className = 'sp-cols';
   const c1 = document.createElement('div'), c2 = document.createElement('div'); c1.className = c2.className = 'sp-c';
-  [[pIns, 1, c1], [pChart, 3, c1], [pDay, 4, c1], [pAcc, 2, c2], [pTrx, 5, c2], [pTren, 6, c2], [pBest, 7, c2], [pRep, 8, c2]].forEach(([p, o, c]) => { p.style.order = o; c.appendChild(p); });
+  [[pAcc, 1, c1], [pIns, 2, c1], [pDay, 4, c1], [pChart, 3, c2], [pTrx, 5, c2], [pTren, 6, c2], [pBest, 7, c2], [pRep, 8, c2]].forEach(([p, o, c]) => { p.style.order = o; c.appendChild(p); });
   cols.append(c1, c2); view.insertBefore(cols, back);
 
   // ---------- data ----------
