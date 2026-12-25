@@ -10738,6 +10738,9 @@ function setupHallOfFame(h) {
   const tbody = document.getElementById('rankTableBody');
   const box = document.querySelector('#storeView .rank-list');
   if (!tbody || !box) return;
+  // Klasemen di atas Sales Harian
+  const rankPanel = box.closest('.tg-panel'), dayPanel = document.querySelector('#storeView .tg-panel .dsc-card');
+  if (rankPanel && dayPanel) dayPanel.closest('.tg-panel').before(rankPanel);
   const pod = document.createElement('div');
   pod.id = 'rankPodium'; pod.className = 'rk-podium';
   const table = document.getElementById('rankTable');
