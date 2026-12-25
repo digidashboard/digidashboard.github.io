@@ -2594,7 +2594,7 @@ window.DigimapLogic = (function () {
     .sp-lg { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--text-muted); margin:8px 0; } .sp-lg span:first-child { flex-basis:100%; } .sp-lg i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; box-sizing:border-box; } .sp-lg i.ds { background:#F3F8FF; border:1px dashed #2F7DE1; }
     .sp-dayh { display:flex; align-items:center; gap:8px; background:#F5F7FA; border-radius:12px; padding:6px; margin:4px 0; } .sp-dayh div { flex:1; text-align:center; font-size:13px; } .sp-dayh b { font-weight:600; display:block; } .sp-dayh span { font-size:12px; color:var(--text-muted); } .sp-dayh button { all:unset; cursor:pointer; width:38px; height:38px; text-align:center; font-size:20px; color:var(--primary); border-radius:10px; } .sp-dayh button:disabled { opacity:.3; cursor:default; } .sp-dayh button:focus-visible, button.sp-lb:focus-visible { outline:2px solid var(--primary); }
     .sp-lb { display:flex; align-items:center; gap:8px; font-size:13.5px; padding:9px 0; border-top:1px solid #EFF1F4; } button.sp-lb { appearance:none; background:none; border:0; border-top:1px solid #EFF1F4; width:100%; font-family:inherit; color:inherit; text-align:left; cursor:pointer; } .sp-lb span { flex:1; min-width:0; } .sp-lb span i { font-style:normal; color:var(--primary); } .sp-lb em { font-style:normal; color:var(--text-muted); } .sp-lb em.n { display:inline-block; width:20px; } .sp-lb u { text-decoration:none; color:var(--text-muted); font-size:12.5px; white-space:nowrap; } .sp-lb b { font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; } #spLob .sp-lb b { min-width:96px; text-align:right; } .sp-lb.z, .sp-lb.z u, .sp-lb.z b { color:#8A94A3; } .sp-lb.sum span { font-weight:600; } .sp-card > .sp-lb:first-child { border-top:0; padding-top:2px; } .sp-card > .sp-lb:last-child, #spLob .sp-lb:last-child { padding-bottom:0; } #spLob { margin-top:12px; }
-    .sp-t3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } .sp-t3 .sp-card { padding:12px 6px; text-align:center; } .sp-t3 b { display:block; font-size:16px; font-weight:600; margin:4px 0 2px; font-variant-numeric:tabular-nums; }
+    .sp-t3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } .sp-t3 .sp-card { padding:12px 6px; text-align:center; } .sp-t3 b { display:block; font-size:16px; font-weight:600; margin:4px 0 0; font-variant-numeric:tabular-nums; }
     #spRep:has(.rep-box:empty), #spRep:not(:has(.rep-box)) { display:none; } #spRep .rep-box, #spRep .rep-title { margin-top:0 !important; } #spRep .rep-title { margin-left:4px; } #spRep .dsc-anchor { display:none; }
     @media (min-width:1024px) {
       #staffView > .sp-cols { grid-column:1 / -1; grid-row:2; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:24px; align-items:start; } .sp-c { display:flex; flex-direction:column; min-width:0; } #staffView > .btn-back-bottom { grid-row:3; }
@@ -10362,8 +10362,8 @@ function openTeamOrder() {
 
 // =========================================================
 // PERFORMA PER ORANG (semua toko): target per shift, ringkasan, sales per hari,
-// sales per LOB, kualitas transaksi, tren 6 bulan, produk terlaris
-// Ringkasan dan kualitas transaksi hanya tampil untuk pemiliknya dan admin.
+// sales per LOB, KPI, tren 6 bulan, produk terlaris
+// Ringkasan dan KPI hanya tampil untuk pemiliknya dan admin.
 // =========================================================
 (function setupStaffPerf() {
   const view = $('staffView');
@@ -10409,7 +10409,7 @@ function openTeamOrder() {
   pDay.querySelector('.dsc-card').insertAdjacentHTML('beforeend', '<div id="spLob"></div>');
   const pIns = mk('spIns', 'Ringkasan', '<div class="sp-card sp-ins" id="spInsBody"></div>', true);
   const pChart = mk('spChart', 'Sales per hari', '<div class="sp-card"><div id="spBars"></div><div class="sp-lg" id="spLg"></div><div id="spDay"></div></div>');
-  const pTrx = mk('spTrx', 'Kualitas transaksi', '<div class="sp-t3" id="spTrxBody"></div>', true);
+  const pTrx = mk('spTrx', 'KPI', '<div class="sp-t3" id="spTrxBody"></div>', true);
   const pTren = mk('spTren', 'Tren 6 bulan', '<div class="sp-card" id="spTrenBody"></div>');
   const pBest = mk('spBest', 'Produk terlaris', '<div class="sp-card" id="spBestBody"></div>');
   const pRep = mk('spRep', '', '');
@@ -10565,7 +10565,7 @@ function openTeamOrder() {
   }
   $('spLob').addEventListener('click', e => { const b = e.target.closest('[data-lob]'); if (b) openProductBreakdownModal('staff', b.dataset.lob); });
 
-  // ---------- ringkasan & kualitas transaksi (pemilik dan admin) ----------
+  // ---------- ringkasan & KPI (pemilik dan admin) ----------
   // Pembanding: orang yang punya target bulan ini, supaya akun online tidak ikut menarik rata-rata
   function peers(d) {
     const ts = d.tg.staff || {}, all = d.rank.filter(x => x.a > 0).map(x => x.n), t = all.filter(n => Number((ts[L.staffKey(n)] || {}).total) > 0);
@@ -10591,11 +10591,9 @@ function openTeamOrder() {
     $('spInsBody').innerHTML = out.length ? out.map(x => `<div><i class="${x[0]}">${x[0] === 'ok' ? '✓' : '↑'}</i><p>${x[1]}</p></div>`).join('') : '<p class="sp-note">Belum ada data bulan ini.</p>';
   }
   function drawTrx(d) {
-    const ps = peers(d).map(n => L.staffKey(n)), calc = L.computeWeekKpi(d.rows, d.ym + '-01', d.ym + '-31').staff;
-    const me = calc.find(x => L.staffKey(x.name) === L.staffKey(d.name)) || { trx: 0, atv: 0, upt: 0 }, tm = calc.filter(x => ps.indexOf(L.staffKey(x.name)) !== -1);
-    const trx = tm.reduce((s, x) => s + x.trx, 0), sl = tm.reduce((s, x) => s + x.sales, 0), it = tm.reduce((s, x) => s + x.items, 0), many = tm.length > 1;
-    const c = (l, v, t) => `<div class="sp-card"><span class="sp-l">${l}</span><b>${v}</b>${many ? `<span class="sp-l">tim ${t}</span>` : ''}</div>`;
-    $('spTrxBody').innerHTML = c('Jumlah nota', me.trx, Math.round(trx / (tm.length || 1))) + c('Nilai per nota', jt(me.atv), jt(trx ? sl / trx : 0)) + c('Item per nota', dec(me.upt, 1), dec(trx ? it / trx : 0, 1));
+    const me = L.computeWeekKpi(d.rows, d.ym + '-01', d.ym + '-31').staff.find(x => L.staffKey(x.name) === L.staffKey(d.name)) || { trx: 0, atv: 0, upt: 0 };
+    const c = (l, v) => `<div class="sp-card"><span class="sp-l">${l}</span><b>${v}</b></div>`;
+    $('spTrxBody').innerHTML = c('Transaksi', me.trx) + c('ATV', jt(me.atv)) + c('UPT', dec(me.upt, 1));
   }
   function drawBest(d) {
     const by = {};
