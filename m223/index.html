@@ -8099,7 +8099,7 @@ const handlers = {
     }
     if (p.pl && p.pl.length) {
       const pl = L.parsePriceList(p.pl);
-      if (!pl.count) msg.push('Price list: sheet DIGIMAP PL APPLE DEVICE tidak terbaca');
+      if (!pl.count) msg.push('Price list: daftar harga tidak terbaca');
       else {
         await setDoc(doc(db, 'pricelist', 'current'), { title: pl.title, items: pl.items, count: pl.count, updatedAt: new Date().toISOString() });
         msg.push('Price list: ' + pl.count + ' artikel');
@@ -10130,8 +10130,12 @@ window.readPriceListFile = function (file) {
       try {
         const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
         const name = wb.SheetNames.find(n => /DIGIMAP\s*PL\s*APPLE/i.test(n))
-          || wb.SheetNames.find(n => /PL\s*APPLE/i.test(n) && !/DIGIPLUS/i.test(n));
-        if (!name) return reject(new Error('Sheet "DIGIMAP PL APPLE DEVICE" tidak ditemukan'));
+          || wb.SheetNames.find(n => /(PL|PRICE\s*LIST)\s*APPLE/i.test(n) && !/DIGIPLUS/i.test(n))
+          || wb.SheetNames.find(n => { // nama sheet bisa berganti: kenali dari judul kolomnya
+            const top = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '' }).slice(0, 30), has = re => top.some(r => r.some(c => re.test(String(c))));
+            return !/DIGIPLUS/i.test(n) && !has(/DIGIPLUS/i) && has(/^\s*SAP\s*Article\s*$/i) && has(/^\s*promotion\s*price\s*$/i);
+          });
+        if (!name) return reject(new Error('Daftar harga Digimap tidak ditemukan di file Price List ini'));
         resolve(XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '' }));
       } catch (err) { reject(err); }
     };
