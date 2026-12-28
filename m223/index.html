@@ -11801,8 +11801,14 @@ async function buildDeck(mon) {
   reports.filter(r => !r.noIssue).forEach(r => { const n = staffLabel(r.name) || '-'; (byStaff[n] = byStaff[n] || []).push({ date: r.date, text: String(r.text || '').trim() }); });
   const kendala = Object.keys(byStaff).sort((a, b) => a.localeCompare(b)).map(n => ({ name: n, items: byStaff[n].sort((a, b) => a.date < b.date ? -1 : 1) }));
 
+  // MTD per staff, urut dari sales terbesar
+  const mtdStaff = dash.staffList.filter(x => !window.isRankExcluded(x.name)).sort((a, b) => b.sales - a.sales).map(x => ({
+    name: staffLabel(x.name), sales: x.sales, target: x.target, est: tgPct > 0 ? x.sales / (tgPct / 100) : 0,
+    acc: x.accSales, accTarget: x.accTarget, qoala: x.qoalaSales, qoalaTarget: x.qoalaTarget
+  }));
+
   return {
-    mon, sun, pMon, pSun, wkNo: L.fiscalWeek(mon), prevWkNo: L.fiscalWeek(pMon),
+    mtdStaff, mon, sun, pMon, pSun, wkNo: L.fiscalWeek(mon), prevWkNo: L.fiscalWeek(pMon),
     store: st, target: st.target, tgPct, est, ideal, lob, monthLabel: BULAN_PJ[Number(ym.slice(5, 7)) - 1] + ' ' + ym.slice(0, 4),
     cats: weekly.cats, wk, cur, prev, kendala, preparedBy: (window.STORE ? (window.STORE.code + ' Digimap ' + (window.STORE.full || window.STORE.name)) : 'Digimap')
   };
@@ -11861,6 +11867,15 @@ function slidesHtml(d) {
     </tbody></table>
     ${foot(2)}</div>`);
 
+  const pctTd = (v, t) => t ? `<td class="${v / t * 100 >= d.tgPct ? 'pos' : 'neg'}">${pct1(v / t * 100)}</td>` : '<td>-</td>';
+  out.push(`<div class="sl">
+    ${head('Pencapaian ' + d.monthLabel, 'MTD Staff s/d ' + hariTgl(d.sun))}
+    <table class="sl-table"><thead><tr><th>#</th><th style="text-align:left">Nama</th><th>Sales MTD</th><th>Target</th><th>% Capai</th><th>Estimasi</th><th>Accy</th><th>% Accy</th><th>Qoala</th><th>% Qoala</th></tr></thead><tbody>
+      ${d.mtdStaff.length ? d.mtdStaff.map((s, i) => `<tr><td>${i + 1}</td><td class="sl-name">${esc(s.name)}</td><td>${fmt(s.sales)}</td><td>${s.target ? fmt(s.target) : '-'}</td>${pctTd(s.sales, s.target)}<td>${fmt(s.est)}</td><td>${fmt(s.acc)}</td>${pctTd(s.acc, s.accTarget)}<td>${fmt(s.qoala)}</td>${pctTd(s.qoala, s.qoalaTarget)}</tr>`).join('') : '<tr><td colspan="10">Belum ada penjualan</td></tr>'}
+    </tbody></table>
+    <div class="sl-note">Timegone ${pct1(d.tgPct)} · hijau = sudah sesuai timegone, merah = tertinggal</div>
+    ${foot(3)}</div>`);
+
   const w = d.wk;
   const catRow = (label, c, p, bold) => {
     const dd = c.sales - p.sales, dl = deltaOf(c.sales, p.sales);
@@ -11872,7 +11887,7 @@ function slidesHtml(d) {
     <table class="sl-table"><thead><tr><th>Kategori</th><th>Qty W${d.wkNo}</th><th>Sales W${d.wkNo}</th><th>Qty W${d.prevWkNo}</th><th>Sales W${d.prevWkNo}</th><th>Selisih</th><th>%</th></tr></thead><tbody>
       ${w ? catRow('TOTAL', w.total, w.prev.total, true) + d.cats.map(c => catRow(c.label, w.cats[c.key], w.prev.cats[c.key])).join('') : '<tr><td colspan="7">Data minggu ini belum ada</td></tr>'}
     </tbody></table>
-    ${foot(3)}</div>`);
+    ${foot(4)}</div>`);
 
   const k = (label, curV, prevV, curTxt, prevTxt, kind) => {
     const dl = deltaOf(curV, prevV, kind);
@@ -11890,16 +11905,16 @@ function slidesHtml(d) {
       ${k('UPT', c.upt, p.upt, dec2(c.upt), dec2(p.upt))}
     </div>
     <div class="sl-note">CVR = Transaksi ÷ Traffic · ATV = Sales ÷ Transaksi · UPT = Item ÷ Transaksi</div>
-    ${foot(4)}</div>`);
+    ${foot(5)}</div>`);
 
   out.push(`<div class="sl">
     ${head('Klasemen Staff', 'Performa W' + d.wkNo)}
-    <table class="sl-table"><thead><tr><th>#</th><th>Nama</th><th>Sales</th><th>Trx</th><th>ATV</th><th>UPT</th><th>Unit</th><th>Accy</th><th>Qoala</th></tr></thead><tbody>
+    <table class="sl-table"><thead><tr><th>#</th><th style="text-align:left">Nama</th><th>Sales</th><th>Trx</th><th>ATV</th><th>UPT</th><th>Unit</th><th>Accy</th><th>Qoala</th></tr></thead><tbody>
       ${c.staff.length ? c.staff.map((s, i) => `<tr><td>${i + 1}</td><td class="sl-name">${esc(s.name)}</td><td>${fmt(s.sales)}</td><td>${fmt(s.trx)}</td><td>${fmt(s.atv)}</td><td>${dec2(s.upt)}</td><td>${fmt(s.units)}</td><td>${fmt(s.acc)}</td><td>${fmt(s.qoala)}</td></tr>`).join('') : '<tr><td colspan="9">Belum ada penjualan</td></tr>'}
     </tbody></table>
-    ${foot(5)}</div>`);
+    ${foot(6)}</div>`);
 
-  let n = 6;
+  let n = 7;
   const pages = kendalaPages(d.kendala);
   pages.forEach((pg, i) => {
     out.push(`<div class="sl">
@@ -12030,7 +12045,17 @@ function buildPptx(d) {
   ])), tableOpts([3.6, 3.0, 3.0, 2.53], 4.15));
   footer(s, 2);
 
-  // 3 Weekly per kategori
+  // 3 MTD per staff
+  s = P.addSlide(); header(s, 'Pencapaian ' + d.monthLabel, 'MTD Staff s/d ' + hariTgl(d.sun));
+  const pctP = (v, t) => t ? numCell(pct1(v / t * 100), v / t * 100 >= d.tgPct ? C.green : C.red, true) : numCell('-');
+  const rowsM = [[th('#', 1), th('Nama', 1), th('Sales MTD'), th('Target'), th('% Capai'), th('Estimasi'), th('Accy'), th('% Accy'), th('Qoala'), th('% Qoala')]];
+  d.mtdStaff.forEach((x, i) => rowsM.push([{ text: String(i + 1), options: { align: 'center' } }, { text: x.name, options: { bold: true } }, numCell(fmt(x.sales)), numCell(x.target ? fmt(x.target) : '-'), pctP(x.sales, x.target), numCell(fmt(x.est)), numCell(fmt(x.acc)), pctP(x.acc, x.accTarget), numCell(fmt(x.qoala)), pctP(x.qoala, x.qoalaTarget)]));
+  if (!d.mtdStaff.length) rowsM.push([{ text: 'Belum ada penjualan', options: { colspan: 10 } }]);
+  s.addTable(rowsM, Object.assign(tableOpts([0.4, 2.75, 1.4, 1.4, 0.85, 1.4, 1.15, 0.8, 1.15, 0.83], 1.5), { fontSize: 11, rowH: 0.38 }));
+  s.addText('Timegone ' + pct1(d.tgPct) + ' · hijau = sudah sesuai timegone, merah = tertinggal', { x: 0.6, y: 6.5, w: 12, h: 0.3, fontSize: 10, color: C.muted, fontFace: FONT });
+  footer(s, 3);
+
+  // 4 Weekly per kategori
   s = P.addSlide(); header(s, 'Weekly Senin–Minggu', 'W' + d.wkNo + ' vs W' + d.prevWkNo);
   const w = d.wk;
   const rowsW = [[th('Kategori', 1), th('Qty W' + d.wkNo), th('Sales W' + d.wkNo), th('Qty W' + d.prevWkNo), th('Sales W' + d.prevWkNo), th('Selisih'), th('%')]];
@@ -12045,9 +12070,9 @@ function buildPptx(d) {
   if (w) { rowsW.push(catRowP('TOTAL', w.total, w.prev.total, true)); d.cats.forEach(c => rowsW.push(catRowP(c.label, w.cats[c.key], w.prev.cats[c.key]))); }
   else rowsW.push([{ text: 'Data minggu ini belum ada', options: { colspan: 7 } }]);
   s.addTable(rowsW, Object.assign(tableOpts([2.4, 1.2, 2.2, 1.2, 2.2, 2.0, 0.93], 1.5), { rowH: 0.42 }));
-  footer(s, 3);
+  footer(s, 4);
 
-  // 4 KPI
+  // 5 KPI
   const c = d.cur, p = d.prev;
   s = P.addSlide(); header(s, 'KPI Toko', 'W' + d.wkNo + ' · Traffic, CVR, ATV & UPT');
   const kp = [
@@ -12067,18 +12092,18 @@ function buildPptx(d) {
     s.addText(k[3].txt, { x: x + 0.2, y: y + 1.7, w: 3.5, h: 0.35, fontSize: 13, bold: true, color: k[3].cls === 'up' ? C.green : (k[3].cls === 'down' ? C.red : C.muted), fontFace: FONT });
   });
   s.addText('CVR = Transaksi ÷ Traffic · ATV = Sales ÷ Transaksi · UPT = Item ÷ Transaksi', { x: 0.6, y: 6.5, w: 12, h: 0.3, fontSize: 10, color: C.muted, fontFace: FONT });
-  footer(s, 4);
+  footer(s, 5);
 
-  // 5 Klasemen
+  // 6 Klasemen
   s = P.addSlide(); header(s, 'Klasemen Staff', 'Performa W' + d.wkNo);
   const rowsK = [[th('#', 1), th('Nama', 1), th('Sales'), th('Trx'), th('ATV'), th('UPT'), th('Unit'), th('Accy'), th('Qoala')]];
   c.staff.forEach((x, i) => rowsK.push([{ text: String(i + 1), options: { align: 'center' } }, { text: x.name, options: { bold: true } }, numCell(fmt(x.sales)), numCell(fmt(x.trx)), numCell(fmt(x.atv)), numCell(dec2(x.upt)), numCell(fmt(x.units)), numCell(fmt(x.acc)), numCell(fmt(x.qoala))]));
   if (!c.staff.length) rowsK.push([{ text: 'Belum ada penjualan', options: { colspan: 9 } }]);
   s.addTable(rowsK, Object.assign(tableOpts([0.5, 3.4, 1.75, 0.7, 1.45, 0.75, 0.75, 1.45, 1.38], 1.5), { fontSize: 11, rowH: 0.38 }));
-  footer(s, 5);
+  footer(s, 6);
 
-  // 6+ Kendala
-  let n = 6;
+  // 7+ Kendala
+  let n = 7;
   const pages = kendalaPages(d.kendala);
   pages.forEach((pg, i) => {
     s = P.addSlide(); header(s, 'Kendala Minggu Ini', 'Laporan staff W' + d.wkNo + (pages.length > 1 ? ' (' + (i + 1) + '/' + pages.length + ')' : ''));
