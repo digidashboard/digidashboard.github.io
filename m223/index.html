@@ -10,7 +10,7 @@
 (function () {
   var STORES = {
     m223: {
-      code: 'M223', features: { reportReminder: true, navV2: true, reportNumbering: true, staffCompare: true, hallOfFame: true, rankPhoto: true, bioNames: true, tidy: true, payrollRecover: true, pettyCash: true }, rankExclude: ['digimapcoid'], name: 'Jember Roxy', full: 'Jember Roxy Square', short: 'Roxy', city: 'Jember',
+      code: 'M223', features: { reportReminder: true, navV2: true, reportNumbering: true, staffCompare: true, hallOfFame: true, rankPhoto: true, bioNames: true, tidy: true, payrollRecover: true, pettyCash: true, widget: true }, rankExclude: ['digimapcoid'], name: 'Jember Roxy', full: 'Jember Roxy Square', short: 'Roxy', city: 'Jember',
       config: {
         apiKey: "AIzaSyCc_fPd_l76hRawwLPMH6tAxf-8H2UeGF0",
         authDomain: "digidashboard-6336a.firebaseapp.com",
@@ -2618,6 +2618,103 @@ window.DigimapLogic = (function () {
       #staffView > .sp-cols { grid-column:1 / -1; grid-row:2; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:24px; align-items:start; } .sp-c { display:flex; flex-direction:column; min-width:0; } #staffView > .btn-back-bottom { grid-row:3; }
     }
 
+    /* ===== Tampilan widget (f-widget) ===== */
+    .f-widget { --radius-large:20px; --radius-medium:18px; }
+    .f-widget .tg-panel, .f-widget #tgPanel { border-radius:24px; }
+    .wg-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; }
+    .wg { display:block; width:100%; min-width:0; box-sizing:border-box; margin:0; padding:14px 15px; background:var(--card-bg); border:1px solid var(--border); border-radius:20px; font:inherit; color:var(--text-main); text-align:left; }
+    .wg[hidden] { display:none; } button.wg { cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .12s, border-color .15s; } button.wg:active { transform:scale(.985); }
+    .wg:focus-visible, .wg button:focus-visible, .wg-lk a:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+    .wg-full { grid-column:1 / -1; } .wg-sm { padding:11px 15px; border-radius:18px; }
+    .wg-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .wg-lb { font-size:12px; color:var(--text-muted); font-weight:400; } .wg-h { font-size:14.5px; font-weight:600; }
+    .wg-n { font-size:16px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.2px; } .wg-n.sm { font-size:14px; letter-spacing:-.4px; white-space:nowrap; } .wg-n.lg { display:block; font-size:20px; letter-spacing:-.4px; line-height:1.3; }
+    .wg-big { font-size:28px; font-weight:700; letter-spacing:-.8px; line-height:1.2; font-variant-numeric:tabular-nums; margin-top:2px; }
+    .wg .up { color:#15803D; } .wg .dn { color:#B42318; } .wg-none { display:block; padding:16px 4px; text-align:center; font-size:12.5px; color:var(--text-muted); }
+    .wg-sm .wg-top .wg-lb { white-space:nowrap; } .wg-sm .lfl-badge { font-size:10.5px; padding:2px 7px; }
+    .f-widget .hero-header { border-radius:0; overflow:visible; } .f-widget .tg-panel > .app-head { margin:0 4px 12px; padding:0; }
+    /* perjalanan target */
+    .wg-chip { display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:var(--text-muted); text-align:right; } .wg-chip.ok { color:#15803D; } .wg-chip.bad { color:#B42318; } .wg-chip:not(:empty)::before { content:""; flex:none; width:7px; height:7px; border-radius:50%; background:currentColor; }
+    .wg-arc { display:block; position:relative; margin:0 auto; max-width:430px; } .wg-arc svg { display:block; width:100%; height:auto; overflow:visible; } .wg-pct { position:absolute; left:0; right:0; bottom:0; text-align:center; font-size:32px; line-height:1; font-weight:700; letter-spacing:-.8px; color:var(--primary); font-variant-numeric:tabular-nums; }
+    .wg-ends { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; margin-top:6px; min-height:28px; } .wg-ends b[data-k] { font-size:22px; font-weight:700; letter-spacing:-.6px; line-height:1.2; font-variant-numeric:tabular-nums; }
+    .wg-est { font-size:12px; color:var(--text-muted); padding-bottom:3px; } .wg-est b { font-weight:600; color:var(--text-main); } .wg-ends.full b[data-k] { font-size:16px; letter-spacing:-.2px; } .wg-ends.full .wg-est { order:3; width:100%; text-align:center; padding:4px 0 0; }
+    @media (max-width:375px) { .wg-est { font-size:11px; } .wg-ends b[data-k] { font-size:20px; } }
+    /* 7 hari dan sisa hari */
+    .wg-v { font-size:22px; font-weight:700; letter-spacing:-.6px; line-height:1.2; font-variant-numeric:tabular-nums; }
+    .wg-bars { display:grid; grid-template-columns:repeat(7,1fr); height:94px; margin:6px -6px -6px; } .wg-bars button { all:unset; box-sizing:border-box; cursor:pointer; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px; font-size:10.5px; color:var(--text-muted); -webkit-tap-highlight-color:transparent; }
+    .wg-bars i { width:11px; border-radius:6px; background:#CBDDF6; transition:height .6s cubic-bezier(.2,.8,.2,1), background .15s; } .wg-bars .on { color:var(--primary); font-weight:700; } .wg-bars .on i { background:var(--primary); }
+    .wg-left { display:flex; flex-direction:column; align-items:center; justify-content:space-between; } .wg-need { font-size:12px; color:var(--text-muted); margin-top:6px; text-align:center; } .wg-need b { color:var(--text-main); }
+    .wg-ring { position:relative; display:block; width:74px; height:74px; margin:0 auto; } .wg-ring.lg { width:106px; height:106px; } .wg-ring svg { display:block; width:100%; height:100%; transform:rotate(-90deg); } .wg-ring b { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:16px; font-weight:700; letter-spacing:-.4px; line-height:1.05; font-variant-numeric:tabular-nums; }
+    .wg-ring.lg b { font-size:27px; } .wg-ring b small { font-size:11.5px; font-weight:400; color:var(--text-muted); letter-spacing:0; margin-top:3px; } .wg-ring b em { font-style:normal; font-size:15px; } .wg-ring-f { transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1); }
+    /* jadwal hari ini */
+    .wg-av { position:relative; display:inline-flex; align-items:center; justify-content:center; flex:none; width:38px; height:38px; box-sizing:border-box; border-radius:50%; overflow:hidden; border:2.5px solid #fff; background:#E9EDF2; font-size:12.5px; font-weight:700; } .wg-av img { width:100%; height:100%; object-fit:cover; } .wg-av.sm { width:28px; height:28px; border:0; font-size:10.5px; } .wg-av.lg { width:58px; height:58px; font-size:18px; box-shadow:0 0 0 2px #DCE6F3; }
+    .wg-avs { display:flex; flex:none; } .wg-avs .wg-av + .wg-av { margin-left:-11px; }
+    .wg-duty { padding:8px 14px 8px 9px; border-radius:26px; } .wg-duty-t { all:unset; box-sizing:border-box; width:100%; display:flex; align-items:center; gap:11px; cursor:pointer; -webkit-tap-highlight-color:transparent; } .wg-duty-n { flex:1; min-width:0; } .wg-duty-n b { display:block; font-size:13.5px; font-weight:600; } .wg-duty-n small { display:block; font-size:12px; color:var(--text-muted); } .wg-chev { width:18px; height:18px; margin:0; color:var(--text-muted); transition:transform .2s; } .open > .wg-duty-t .wg-chev { transform:rotate(180deg); }
+    .wg-duty-l { display:none; padding:12px 2px 4px 6px; } .open > .wg-duty-l { display:block; } .wg-link { border:0; background:none; padding:10px 0 2px; font:inherit; font-size:13px; font-weight:600; color:var(--primary); cursor:pointer; }
+    .wg-shs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 12px; margin-top:8px; } .wg-sh > small { font-size:11px; color:var(--text-muted); margin-left:7px; font-variant-numeric:tabular-nums; white-space:nowrap; } .wg-sh p { display:flex; align-items:center; gap:8px; margin:8px 0 0; font-size:13px; font-weight:500; line-height:1.25; } .wg-sh p > span:last-child { min-width:0; overflow-wrap:anywhere; } .wg-sh p small { display:block; font-size:11px; font-weight:400; color:var(--text-muted); }
+    .wg-tag { display:inline-block; font-size:11.5px; font-weight:700; border-radius:9px; padding:2px 9px; border:0 !important; }
+    /* LOB */
+    .wg-g3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:8px; } .wg-lob { padding:13px 4px 11px; text-align:center; } .wg-lob.on { border-color:currentColor; box-shadow:inset 0 0 0 .5px currentColor; } .wg-lob-n { display:block; margin-top:7px; font-size:12.5px; font-weight:600; color:var(--text-main); }
+    .wg-kv { display:grid; grid-template-columns:repeat(3,auto); justify-content:space-between; gap:8px; } .wg-kv div:nth-child(2) { text-align:center; } .wg-kv div:last-child { text-align:right; } .wg-kv span { display:block; font-size:12px; color:var(--text-muted); } .wg-kv b { font-size:clamp(11px,3.25vw,14px); font-weight:600; font-variant-numeric:tabular-nums; }
+    /* Sales Harian */
+    .f-widget .dsc-card { padding:14px 14px 13px; } .f-widget .dsc-presets .daily-preset-btn { min-height:36px; border-radius:18px; } .f-widget .dsc-presets .daily-preset-btn.active { background:var(--primary); border-color:var(--primary); color:#fff; } .f-widget .dsc-cal { flex-basis:36px; height:36px; }
+    .f-widget .dsc-total { font-size:28px; letter-spacing:-.8px; } .f-widget .dsc-bar { height:10px; gap:3px; background:none; border-radius:5px; overflow:visible; } .f-widget .dsc-bar span { border-radius:5px; }
+    .f-widget .dsc-rows { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; } .f-widget .dsc-row { display:grid; grid-template-columns:auto minmax(0,1fr); gap:1px 5px; align-items:center; background:#F6F8FB; border-radius:14px; padding:9px 9px; } .f-widget .dsc-row .dsc-dot { width:7px; height:7px; } .f-widget .dsc-row .dsc-name { font-size:11px; letter-spacing:-.1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .f-widget .dsc-row b { grid-column:1 / -1; font-size:clamp(11px,3.35vw,13.5px); white-space:nowrap; }
+    .f-widget .dsc-traffic { grid-column:1 / -1; margin-top:3px; } .f-widget .dsc-units { border-top:0; padding-top:0; margin-top:8px; gap:6px; } .f-widget .dsc-unit { background:#EAF2FD; border-radius:14px; padding:8px 0 7px; } .f-widget .dsc-unit b { font-size:17px; }
+    @media (max-width:375px) { .f-widget .dsc-rows { grid-template-columns:repeat(2,minmax(0,1fr)); } .f-widget .dsc-row b { font-size:13px; } .wg-sm { padding:11px 12px; } }
+    /* klasemen */
+    .f-widget .rank-list { border-radius:20px; } .f-widget .rk-step { border-radius:14px 14px 0 0; }
+    /* Performa dan Produk: judul menyatu dengan isinya */
+    .f-widget #tab-lfl > .tg-panel:has(> .hero-header) { border-radius:24px 24px 0 0; margin-bottom:0; padding-bottom:2px; } .f-widget #tab-lfl > #lflYoyWrap, .f-widget #tab-lfl > #wowWrap, .f-widget #tab-lfl > #stcWrap { border-radius:0 0 24px 24px; padding-top:8px; }
+    .f-widget #nvProdSegWrap { border-radius:24px 24px 0 0; margin-bottom:0; padding:14px 12px 2px !important; } .f-widget #nvProdSegWrap ~ .tg-panel { border-radius:0 0 24px 24px; padding-top:8px; } .f-widget #nvProdSegWrap .app-head { margin:0 4px 12px; padding:0; }
+    .f-widget .lfl-seg, .f-widget .nv-seg, .f-widget .nv-seg-wrap .nv-seg { border-radius:14px; background:#E7E9ED; border-color:transparent; } .f-widget .lfl-seg button, .f-widget .nv-seg button { border-radius:11px; min-height:38px; white-space:nowrap; box-sizing:border-box; padding-top:0; padding-bottom:0; }
+    .f-widget #lflBody { display:block; } .f-widget #wowBody { display:block; }
+    .wg-area { display:block; width:100%; height:auto; margin-top:8px; touch-action:pan-y; cursor:pointer; } .wg-leg { display:flex; flex-wrap:wrap; gap:4px 16px; font-size:12px; color:var(--text-muted); margin:6px 0 4px; } .wg-leg i { display:inline-block; width:14px; height:3px; border-radius:2px; margin-right:6px; vertical-align:3px; } .wg-leg i.dot { background:repeating-linear-gradient(90deg,#9BA6B5 0 3px,transparent 3px 6px); }
+    .wg-line { display:flex; justify-content:space-between; gap:10px; font-size:12.5px; color:var(--text-muted); padding-top:7px; } .wg-line b { font-weight:600; color:var(--text-main); font-variant-numeric:tabular-nums; }
+    #wgLflCap b { color:var(--text-main); }
+    .wg-cat { all:unset; box-sizing:border-box; display:block; width:100%; padding:11px 0 9px; border-top:1px solid var(--border); } .wg-top + .wg-cat { border-top:0; padding-top:8px; } button.wg-cat { cursor:pointer; -webkit-tap-highlight-color:transparent; } .wg-cat:last-child { padding-bottom:0; }
+    .wg-cat-t, .wg-cat-f { display:flex; justify-content:space-between; align-items:center; gap:10px; } .wg-cat-t { font-size:13.5px; font-weight:600; } .wg-cat-t small { font-size:11.5px; font-weight:400; color:var(--text-muted); margin-left:4px; } .wg-cat-t b { font-weight:600; font-variant-numeric:tabular-nums; } .wg-go { font-style:normal; color:var(--primary); margin-left:5px; }
+    .wg-cat-f { font-size:11.5px; color:var(--text-muted); font-variant-numeric:tabular-nums; min-height:18px; } .wg-cat .lfl-badge { font-size:10.5px; padding:2px 7px; }
+    .wg-track { position:relative; display:block; height:9px; border-radius:5px; background:#EDF1F6; margin:7px 0 6px; } .wg-track i { position:absolute; left:0; top:0; bottom:0; border-radius:5px; background:var(--primary); transition:width .5s; } .wg-track i.old { background:#B4BFCD; } .wg-track u { position:absolute; top:-3px; bottom:-3px; width:2.5px; border-radius:2px; background:#8391A5; transform:translateX(-50%); }
+    .wg-model { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid var(--border); font-size:13px; } .wg-model > div:last-child { text-align:right; flex:none; } .wg-model b { font-weight:600; display:block; } .wg-model small { font-size:11.5px; color:var(--text-muted); } .wg .chip-row { margin:10px 0 6px; }
+    .wg-weeks { display:grid; gap:8px; align-items:end; height:148px; margin:12px 0 6px; } .wg-weeks button { all:unset; box-sizing:border-box; cursor:pointer; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:5px; font-size:11px; font-weight:600; color:var(--text-muted); -webkit-tap-highlight-color:transparent; } .wg-weeks em { font-style:normal; font-size:10px; white-space:nowrap; font-variant-numeric:tabular-nums; } .wg-weeks i { width:100%; max-width:38px; border-radius:12px; background:#CBDDF6; transition:height .4s, background .15s; } .wg-weeks .on { color:var(--primary); } .wg-weeks .on i { background:var(--primary); } .wg-wk { color:var(--primary); }
+    .wg-stc-t { display:flex; align-items:center; gap:10px; } .wg-stc-t > b { flex:1; min-width:0; font-size:14px; font-weight:600; overflow-wrap:anywhere; } .wg-pair { display:flex; justify-content:space-between; font-size:12.5px; color:var(--text-muted); margin-top:9px; font-variant-numeric:tabular-nums; } .wg-pair strong { color:var(--text-main); font-weight:600; } .wg-stc .wg-track { margin:5px 0 0; } .wg-stc .wg-line { border-top:1px solid var(--border); margin-top:12px; }
+    .wg-duel-h { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; justify-items:center; gap:10px; font-size:12px; color:var(--text-muted); margin-bottom:12px; }
+    .wg-vs { display:grid; grid-template-columns:1fr 74px 1fr; align-items:center; gap:6px; padding:9px 0; border-top:1px solid var(--border); font-size:12px; color:var(--text-muted); text-align:center; } .wg-vs div { min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:5px; } .wg-vs .l { align-items:flex-end; } .wg-vs b { font-size:14px; font-weight:600; color:var(--text-main); font-variant-numeric:tabular-nums; } .wg-vs i { height:9px; border-radius:5px; background:#CBDDF6; transition:width .5s; } .wg-vs i.w { background:var(--primary); }
+    /* Produk */
+    #wgSoh { margin:0 0 8px; } #wgLow .wg-n { color:#B45309; } #wgLow.on { border-color:#E8A317; background:#FFFBF0; } .f-widget #sohTable thead { display:none; } .f-widget #sohTable td { padding:0; border:0; } .f-widget #sohTable tr + tr .wg-prod { border-top:1px solid var(--border); } .f-widget #sohTable tr:hover td { background:none; }
+    .wg-prod { display:flex; align-items:center; gap:12px; padding:11px 15px; } .wg-prod > div:first-child { flex:1; min-width:0; } .wg-prod b { font-size:13.5px; font-weight:600; line-height:1.35; } .wg-prod small { display:block; font-size:11px; color:var(--text-muted); margin-top:1px; }
+    .wg-lv { flex:none; width:46px; text-align:center; } .wg-lv b { display:block; font-size:19px; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; } .wg-lv span { display:flex; justify-content:center; gap:2px; margin-top:5px; } .wg-lv i { width:6px; height:6px; border-radius:50%; background:#DDE4ED; } .wg-lv i.f { background:var(--primary); } .wg-lv.lo b { color:#B45309; } .wg-lv.lo i.f { background:#E8A317; }
+    .f-widget .pr-list { background:none; border:0; border-radius:0; overflow:visible; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } .f-widget .pr-card { background:var(--card-bg); border:1px solid var(--border) !important; border-radius:20px; padding:13px 14px; min-width:0; display:flex; flex-direction:column; } .f-widget .pr-card:not(.open):not(.wg-soon) { min-height:118px; }
+    .f-widget .pr-card .pr-head { flex:1; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:8px; padding:0; } .f-widget .pr-card .pr-ttl { font-size:13.5px; line-height:1.3; overflow-wrap:anywhere; } .f-widget .pr-card .pr-ben { background:none; padding:0; font-size:13.5px; font-weight:700; color:#15803D; white-space:normal; letter-spacing:-.4px; text-wrap:balance; } .f-widget .pr-card .pr-meta { padding:0 !important; margin:5px 0 0; flex-wrap:wrap; gap:1px 8px; font-size:11.5px; } .f-widget .pr-card .pr-more-hint { margin-left:0; }
+    .f-widget .pr-card.open, .f-widget .pr-card.wg-soon { grid-column:1 / -1; } .f-widget .pr-card .pr-det { padding-left:0; padding-right:0; margin-top:12px; background:none; } .f-widget .pr-card.wg-soon { display:grid; grid-template-columns:74px minmax(0,1fr); column-gap:14px; align-items:center; } .wg-soon .wg-soon-r { grid-row:1 / span 2; cursor:pointer; } .wg-soon .wg-ring b { font-size:20px; } .wg-soon .pr-tag.red { display:none; } .f-widget .pr-card.wg-soon .pr-head { align-self:end; gap:2px; } .f-widget .pr-card.wg-soon .pr-meta { align-self:start; } .wg-soon .pr-det { grid-column:1 / -1; }
+    /* Tim dan Saya */
+    .f-widget #staffHubChoice > .hub-choice-card { display:none !important; } .f-widget #staffHubChoice:not([style*="display: none"]):not([style*="display:none"]) { display:block !important; }
+    #wgTim > button.wg-full:not([hidden]) { display:flex; flex-direction:column; justify-content:flex-start; align-items:stretch; }
+    #wgLapN b { color:var(--text-main); } #wgLap .rs-row { margin-top:10px; padding:0; } .wg-rd { display:none; width:9px; height:9px; border-radius:50%; background:#E24B4A; margin-left:7px; } .rm-dot .wg-rd { display:inline-block; }
+    .wg-tile, #wgTim > button.wg-tile.wg-full:not([hidden]) { min-height:106px; display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; gap:12px; } .wg-tile[hidden] { display:none; } .wg-tile b { display:block; font-size:14px; font-weight:600; } .wg small { font-size:12px; color:var(--text-muted); } .wg small.hot { color:#B45309; font-weight:600; } .wg-cake { font-size:27px; line-height:1.2; }
+    .wg-lk { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:12px; } .wg-lk a, .wg-lk button { all:unset; display:block; align-self:start; cursor:pointer; text-align:center; font-size:11.5px; line-height:1.3; color:var(--text-main); -webkit-tap-highlight-color:transparent; } .wg-lk a > span:last-child { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; } .wg-lk .wg-ib { margin:0 auto 6px; }
+    .wg-ib { display:flex; align-items:center; justify-content:center; flex:none; width:44px; height:44px; border-radius:15px; background:#EAF2FD; color:var(--primary); } .wg-ib svg { width:20px; height:20px; margin:0; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; } .wg-ib.gr { background:#DCF5E4; color:#15803D; } .wg-ib.pu { background:#E9E6FB; color:#5146B0; } .wg-ib.ye { background:#FFF1C2; color:#8A5A00; }
+    .wg-row { display:flex; align-items:center; gap:13px; } .wg-row > span:nth-child(2) { flex:1; min-width:0; } .wg-row b { display:block; font-size:14px; font-weight:600; } .wg-row small { display:block; } .wg-arrow { font-size:20px; color:var(--text-muted); }
+    .f-widget #nvSayaMenu .section-title { margin:0 4px 11px !important; }
+    .f-widget .pf-week { border-radius:20px; } .f-widget .pf-day { border-radius:14px; } .f-widget .ig-btn { border-radius:13px; min-height:42px; }
+    /* Halaman dalam: gaya kotak yang sama */
+    .f-widget .lfl-hero, .f-widget .hero-ring-card, .f-widget .pf-perf, .f-widget .rep-mysales, .f-widget .ks-sum { background:var(--card-bg); border:1px solid var(--border); border-radius:20px; }
+    .f-widget .btn-primary, .f-widget .btn-outline, .f-widget .fb-btn { border-radius:14px; min-height:46px; }
+    .f-widget input:not([type=checkbox]):not([type=radio]):not([type=range]), .f-widget select, .f-widget textarea, .f-widget .search-box, .f-widget .msel-btn { border-radius:14px; } .f-widget #tab-soh .search-box, .f-widget .pr-search { border-radius:24px; } .f-widget .pr-search input { border-radius:24px; }
+    .f-widget .chip-btn { border-radius:18px; min-height:34px; }
+    .f-widget .rep-card, .f-widget .form-card, .f-widget .bio2-card, .f-widget .bio2-summary, .f-widget .bio2-bday, .f-widget .ak-list, .f-widget .sl-pv-cell { border-radius:18px; } .f-widget .sl-pv-cell { background:#F6F8FB; border-color:transparent; }
+    .f-widget #staffSubSwitcher, .f-widget #adminSubSwitcher { border-radius:16px; } .f-widget .sub-switch-btn { border-radius:12px; }
+    .f-widget .sl-traffic-row .btn-outline { min-height:0; }
+    @media (min-width:1024px) {
+      .f-widget #tgPanel .wg-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } .f-widget #tgPanel #wgTrip { grid-column:span 2; grid-row:span 2; } .f-widget #tgPanel #wgDuty { grid-column:1 / -1; order:5; } .f-widget .lfl-controls .lfl-seg { min-width:max-content; }
+      .f-widget #lflBody .wg-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; } .f-widget #lflBody .wg-half { grid-column:span 2; align-self:start; } .f-widget #wowBody .wg-grid { gap:12px; } .f-widget #wowBody .wg-half { grid-column:auto; align-self:start; }
+      .f-widget .pr-list { grid-template-columns:repeat(4,minmax(0,1fr)); } .f-widget .pr-card.wg-soon:not(.open) { grid-column:span 2; }
+      .f-widget #staffHubChoice .wg-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } .f-widget #staffHubChoice #wgTim > .wg-full { grid-column:span 2; } .f-widget #wgTim .wg-shs { grid-template-columns:repeat(2,minmax(0,1fr)); } .f-widget #tab-staf .wg-tile { min-height:0; }
+      .f-widget .wg-duty .wg-shs { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    }
+    @media (prefers-reduced-motion:reduce) { .wg-bars i, .wg-ring-f, .wg-track i, .wg-vs i, .wg-weeks i { transition:none; } }
+
     /* Petty Cash */
     .ks-card h2 { text-align:left; margin-bottom:0 !important; } .ks-card .fb-sub { text-align:left !important; margin:2px 0 12px !important; }
     .ks-sum { background:#EAF2FD; border:1px solid #D6E6FB; border-radius:16px; padding:14px; margin-top:10px; }
@@ -3937,7 +4034,7 @@ window.DigimapLogic = (function () {
       dash() {
         const b = this.b, lob = '<div style="margin-bottom:18px">' + b('34%', 15) + b('100%', 7, 'margin:9px 0') + '<div class="lps-r" style="padding:0;border:0">' + b('27%', 13) + b('27%', 13) + b('24%', 13) + '</div></div>';
         const pod = (h, a) => '<div>' + b(a + 'px', a, 'border-radius:50%;margin:0 auto 8px') + b('60%', 12, 'margin:0 auto 8px') + b('100%', h, 'border-radius:12px 12px 0 0') + '</div>';
-        return '<div class="lps-p">' + b('38%', 12, 'margin:4px 6px 7px') + b('46%', 22, 'margin:0 6px 14px') + '<div class="lps-c" style="height:234px">' + b('30%', 12) + '<div class="lps-r" style="padding:6px 0 14px;border:0">' + b('38%', 32) + b('24%', 32) + '</div>' + b('100%', 9) + b('100%', 72, 'margin-top:30px;border-radius:14px') + '</div><div class="lps-2"><div class="lps-c">' + b('60%', 12) + b('80%', 17, 'margin-top:8px') + '</div><div class="lps-c">' + b('60%', 12) + b('50%', 17, 'margin-top:8px') + '</div></div></div>' +
+        return '<div class="lps-p">' + b('38%', 12, 'margin:4px 6px 7px') + b('46%', 22, 'margin:0 6px 14px') + '<div class="lps-c" style="height:' + (window.featureOn && window.featureOn('widget') ? 394 : 234) + 'px">' + b('30%', 12) + '<div class="lps-r" style="padding:6px 0 14px;border:0">' + b('38%', 32) + b('24%', 32) + '</div>' + b('100%', 9) + b('100%', 72, 'margin-top:30px;border-radius:14px') + '</div><div class="lps-2"><div class="lps-c">' + b('60%', 12) + b('80%', 17, 'margin-top:8px') + '</div><div class="lps-c">' + b('60%', 12) + b('50%', 17, 'margin-top:8px') + '</div></div></div>' +
           '<div class="lps-p">' + b('18%', 16, 'margin:4px 6px 14px') + '<div class="lps-c">' + lob + lob + lob + '</div></div><div class="lps-p">' + b('38%', 16, 'margin:4px 6px 14px') + '<div class="lps-c lps-3">' + pod(52, 58) + pod(76, 70) + pod(38, 58) + '</div></div>';
       },
       page() { return '<div class="lps-p">' + this.b('34%', 16, 'margin:4px 6px 14px') + '<div class="lps-c">' + this.b('52%', 26, 'margin-bottom:10px') + this.rows(5) + '</div></div>'; }
@@ -5044,6 +5141,7 @@ window.DigimapLogic = (function () {
         return matchSearch && matchCat;
       });
 
+      if (window.wgStock && window.wgStock(filtered)) return;
       if (filtered.length === 0) {
         tbody.innerHTML = '<tr><td colspan="2" style="text-align:center; padding:25px; color:var(--text-muted);">Produk tidak ditemukan</td></tr>';
         return;
@@ -7331,6 +7429,7 @@ window.DigimapLogic = (function () {
 
       function renderLfl() {
         const d = lflData; if (!d) return;
+        if (window.wgLfl && window.wgLfl({ d: d, cat: lflModelCat, all: lflShowAllModels, rp: rp, short: short, growth: growth, badge: badge, pctText: pctText, MONTHS_ID: MONTHS_ID, MONTHS_SHORT: MONTHS_SHORT })) { ProgressLoader.hide('loadingLfl'); return; }
         const body = el('lflBody');
         const monthName = MONTHS_ID[d.month - 1];
         const rangeTxt = '1–' + d.cutoffDay + ' ' + MONTHS_SHORT[d.month - 1];
@@ -7528,6 +7627,389 @@ window.DigimapLogic = (function () {
     })();
   </script>
   <script type="module">
+// =========================================================
+// TAMPILAN WIDGET (fitur per toko: widget)
+// Semua angka memakai sumber yang sama dengan tampilan lama; di sini hanya cara menampilkannya.
+// =========================================================
+var WG = { full: false, ring: false, lob: 0, day: -1, days: null, daySig: '', pct: null, sched: {}, low: false, soh: null, raf: 0 };
+function wgCalm() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+function wgShort(n) {
+  const a = Math.abs(n), s = n < 0 ? '−' : '';
+  if (a >= 1e9) return s + (a / 1e9).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' M';
+  if (a >= 1e6) return s + (a / 1e6).toLocaleString('id-ID', { maximumFractionDigits: a >= 1e8 ? 0 : 1 }) + ' jt';
+  return s + Math.round(a).toLocaleString('id-ID');
+}
+function wgTap(el, fn) { if (el) el.addEventListener('click', fn); }
+function wgInit(name) { return String(name || '').trim().split(/\s+/).slice(0, 2).map(w => (w[0] || '').toUpperCase()).join(''); }
+function wgAv(name, photo, cls) {
+  const [bg, fg] = avatarColor(name), st = photo ? '' : `background:${bg};color:${fg}`;
+  return `<span class="wg-av${cls ? ' ' + cls : ''}" style="${esc(st)}" title="${esc(name)}">${photo ? `<img src="${esc(photo)}" alt="">` : esc(wgInit(name))}</span>`;
+}
+function wgRing(p, color, txt, size) {
+  const C = 2 * Math.PI * 31;
+  return `<span class="wg-ring${size ? ' ' + size : ''}"><svg viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="31" fill="none" stroke="#E8EDF4" stroke-width="8"/><circle class="wg-ring-f" cx="37" cy="37" r="31" fill="none" stroke="${color}" stroke-width="8" stroke-linecap="${p > 0 ? 'round' : 'butt'}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - Math.max(0, Math.min(1, p / 100)))).toFixed(1)}"/></svg><b>${txt}</b></span>`;
+}
+// Satu baris kategori: nilai sekarang (batang) dan pembanding (garis kecil)
+function wgCat(o) {
+  const tag = o.act ? 'button type="button"' : 'div', end = o.act ? 'button' : 'div';
+  return `<${tag} class="wg-cat"${o.act ? ` onclick="${o.act}"` : ''}><span class="wg-cat-t"><span>${esc(o.label)}${o.act ? '<i class="wg-go">›</i>' : ''}${o.sub ? ` <small>${esc(o.sub)}</small>` : ''}</span><b>${o.val}</b></span>
+    <span class="wg-track"><i style="width:${Math.max(0, Math.min(100, o.w || 0)).toFixed(1)}%"></i>${o.mark > 0 ? `<u style="left:${Math.min(100, o.mark).toFixed(1)}%"></u>` : ''}</span>
+    <span class="wg-cat-f"><span>${o.foot || ''}</span><span>${o.right || ''}</span></span></${end}>`;
+}
+
+// ---------- BERANDA ----------
+function wgHome(view, ring, grid) {
+  const head = view.querySelector('.app-head');
+  const panel = document.createElement('div'); panel.id = 'tgPanel';
+  const g = document.createElement('div'); g.className = 'wg-grid'; g.id = 'wgHome';
+  g.innerHTML = `
+    <button type="button" class="wg wg-full" id="wgTrip" aria-label="Sales bulan ini, ketuk untuk angka lengkap">
+      <span class="wg-top"><span class="wg-lb">Sales bulan ini</span><span class="wg-chip" id="wgGap"></span></span>
+      <span class="wg-arc"><svg viewBox="0 0 320 92" aria-hidden="true"><path d="M12 80Q160 -26 308 80" fill="none" stroke="#C3CCD8" stroke-width="2.5" stroke-dasharray="1 7" stroke-linecap="round"/><path id="wgPath" d="M12 80Q160 -26 308 80" fill="none" stroke="#2F7DE1" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="80" r="5" fill="#2F7DE1"/><circle id="wgEnd" cx="308" cy="80" r="5" fill="#C3CCD8"/><g id="wgTick"><line y1="-8" y2="8" stroke="#1B2430" stroke-width="2.5" stroke-linecap="round"/></g><text id="wgIdeal" font-size="11" fill="#6B7686" text-anchor="middle">ideal</text>
+        <g id="wgPlane"><circle r="15" fill="#fff"/><path transform="rotate(45) scale(1.12) translate(-12 -12)" fill="#2F7DE1" d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></g></svg><span class="wg-pct" data-k="pct">-</span></span>
+      <span class="wg-ends"><b data-k="sales">-</b><span class="wg-est" id="wgEst"></span><b data-k="target">-</b></span>
+    </button>
+    <div class="wg"><div class="wg-v" id="wgDayV">-</div><div class="wg-lb" id="wgDayL">Sales 7 hari terakhir</div><div class="wg-bars" id="wgBars"></div></div>
+    <button type="button" class="wg wg-left" id="wgLeft" aria-label="Sisa hari bulan ini, ketuk untuk timegone"><span id="wgLeftR"></span><span class="wg-need" id="wgNeed"></span></button>
+    <div class="wg wg-full wg-duty" id="wgDuty" hidden></div>
+    <div class="wg wg-sm"><div class="wg-lb">ATV · UPT</div><div class="wg-n" data-k="atvupt">-</div></div>
+    <div class="wg wg-sm"><div class="wg-lb">Total poin</div><div class="wg-n" data-k="poin">-</div></div>`;
+  head.parentNode.insertBefore(panel, head); panel.appendChild(head); panel.appendChild(g);
+  ring.classList.add('tgh-hidden'); grid.classList.add('tgh-hidden');
+
+  // LOB: tiga lingkaran, rinciannya di bawah
+  const list = view.querySelector('.lob-list');
+  const lob = document.createElement('div'); lob.id = 'wgLob';
+  if (list) { list.parentNode.insertBefore(lob, list); list.classList.add('tgh-hidden'); }
+
+  const num = id => { const el = $(id); if (!el) return 0; const t = String(el.textContent || '').replace(/[^\d,\-−]/g, '').replace('−', '-').replace(',', '.'); return Number(t) || 0; };
+  const txt = id => { const el = $(id); return el ? String(el.textContent || '').trim() : ''; };
+  const k = n => g.querySelector(`[data-k="${n}"]`);
+  const path = $('wgPath'), LEN = path.getTotalLength ? path.getTotalLength() || 330 : 330;
+  path.style.strokeDasharray = LEN;
+  const ang = d => { const a = path.getPointAtLength(Math.max(0, d - 1)), b = path.getPointAtLength(Math.min(LEN, d + 1)); return Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI; };
+  const place = f => { const q = path.getPointAtLength(LEN * f); path.style.strokeDashoffset = LEN * (1 - f); $('wgPlane').setAttribute('transform', `translate(${q.x.toFixed(2)} ${q.y.toFixed(2)}) rotate(${ang(LEN * f).toFixed(1)})`); };
+  const fly = (from, to) => {
+    cancelAnimationFrame(WG.raf);
+    if (wgCalm() || document.hidden || Math.abs(to - from) < .002) { place(to); return; }
+    const t0 = performance.now();
+    const step = t => { const p = Math.min(1, Math.max(0, (t - t0) / 1100)), e = 1 - Math.pow(1 - p, 3); place(from + (to - from) * e); if (p < 1) WG.raf = requestAnimationFrame(step); };
+    step(t0);
+  };
+  place(0);
+
+  function drawLob() {
+    const L3 = [['Device', 'Device', '#2F7DE1'], ['Acc', 'Accessories', '#7F5AE0'], ['Vas', 'VAS', '#E8A317']];
+    if (!list) return;
+    const sig = L3.map(l => ['Pct', 'Sales', 'Target', 'Sisa'].map(x => txt('valStore' + l[0] + x)).join('|')).join('#') + WG.lob;
+    if (lob.dataset.sig === sig) return;
+    lob.dataset.sig = sig;
+    const s = L3[WG.lob], sisa = $('valStore' + s[0] + 'Sisa');
+    lob.innerHTML = `<div class="wg-g3">${L3.map((l, i) => { const p = txt('valStore' + l[0] + 'Pct') || '0%'; return `<button type="button" class="wg wg-lob${i === WG.lob ? ' on' : ''}" data-i="${i}" style="color:${l[2]}" aria-pressed="${i === WG.lob}">${wgRing(parseFloat(p.replace(',', '.')) || 0, l[2], esc(p))}<span class="wg-lob-n">${l[1]}</span></button>`; }).join('')}</div>
+      <div class="wg wg-kv"><div><span>Sales</span><b>${esc(txt('valStore' + s[0] + 'Sales'))}</b></div><div><span>Target</span><b>${esc(txt('valStore' + s[0] + 'Target'))}</b></div><div><span>Sisa</span><b class="${sisa && /done/.test(sisa.className + sisa.parentNode.className) ? 'up' : 'dn'}">${esc(sisa ? sisa.textContent.trim() : '-')}</b></div></div>`;
+  }
+  wgTap(lob, e => { const b = e.target.closest('[data-i]'); if (!b) return; WG.lob = +b.dataset.i; drawLob(); });
+
+  function update() {
+    const sales = num('valStoreSales'), target = num('valStoreTarget'), est = num('valStoreEstSales');
+    const gt = txt('valStoreIdealGap'), gap = (/^[−-]/.test(gt) ? -1 : 1) * Math.abs(num('valStoreIdealGap'));
+    const tg = Number(window.__tgPct) || 0, m = txt('valStoreDaysInfo').match(/(\d+)\s*\/\s*(\d+)/);
+    const day = m ? +m[1] : 0, days = m ? +m[2] : 0, left = Math.max(0, days - day);
+    const pct = target > 0 ? sales / target * 100 : 0, done = target > 0 && sales >= target, f = WG.full ? fmt : wgShort;
+    k('sales').textContent = f(sales); k('target').textContent = target > 0 ? f(target) : '-';
+    k('pct').textContent = target > 0 ? Math.round(pct) + '%' : '-';
+    g.querySelector('.wg-ends').classList.toggle('full', WG.full);
+    const chip = $('wgGap');
+    chip.className = 'wg-chip ' + (!target ? '' : (done || gap >= 0) ? 'ok' : 'bad');
+    chip.textContent = !target ? 'Target belum diisi' : done ? 'Target tercapai 🎉' : (gap < 0 ? 'Tertinggal ' : 'Di atas ideal ') + f(Math.abs(gap));
+    $('wgEst').innerHTML = target > 0 ? `estimasi <b>${f(est)}</b> (${Math.round(est / target * 100)}%)` : '';
+    $('wgEnd').setAttribute('fill', done ? '#2F7DE1' : '#C3CCD8');
+    // garis ideal disembunyikan kalau tertutup pesawat (selisihnya sudah tertulis di pojok)
+    const ok = tg > 0 && tg < 100 && target > 0 && Math.abs(tg - Math.min(100, pct)) > 4.5, q = path.getPointAtLength(LEN * Math.min(1, tg / 100));
+    $('wgTick').style.display = $('wgIdeal').style.display = ok ? '' : 'none';
+    if (ok) {
+      $('wgTick').setAttribute('transform', `translate(${q.x.toFixed(2)} ${q.y.toFixed(2)}) rotate(${ang(LEN * tg / 100).toFixed(1)})`);
+      const nearPct = q.x > 108 && q.x < 214; // jangan menabrak angka persen di tengah
+      $('wgIdeal').setAttribute('x', (nearPct ? q.x : q.x + (q.x > 160 ? -6 : 8)).toFixed(1)); $('wgIdeal').setAttribute('y', (nearPct ? q.y - 13 : q.y + 24).toFixed(1));
+    }
+    const to = Math.max(0, Math.min(1, pct / 100));
+    if (WG.pct === null ? sales > 0 : Math.abs(to - WG.pct) > .0005) { fly(WG.pct || 0, to); WG.pct = to; }
+    const sisa = Math.max(0, target - sales);
+    $('wgLeftR').innerHTML = m ? (WG.ring ? wgRing(tg, '#2F7DE1', `${Math.round(tg)}%<small>timegone</small>`, 'lg') : wgRing(days ? day / days * 100 : 0, '#2F7DE1', left ? `${left}<small>hari lagi</small>` : `<em>Selesai</em>`, 'lg')) : wgRing(0, '#2F7DE1', '-', 'lg');
+    $('wgNeed').innerHTML = !target ? 'Target belum diisi' : done ? `Lebih <b>${f(sales - target)}</b>` : left ? `Butuh <b>${f(sisa / left)}</b>/hari` : `Kurang <b>${f(sisa)}</b>`;
+    k('atvupt').classList.toggle('sm', WG.full);
+    k('atvupt').textContent = `${txt('valStoreAtv') === '-' ? '-' : (WG.full ? txt('valStoreAtv') : wgShort(num('valStoreAtv')))} · ${txt('valStoreUpt') || '-'}`;
+    k('poin').textContent = txt('valStorePoint') || '-';
+    drawLob();
+    if (sales) wgDays(sales);
+  }
+  let t = 0;
+  const later = () => { clearTimeout(t); t = setTimeout(update, 30); };
+  new MutationObserver(l => { if (l.some(r => !panel.contains(r.target) && !lob.contains(r.target))) later(); }).observe(view, { subtree: true, childList: true, characterData: true });
+  wgTap($('wgTrip'), () => { WG.full = !WG.full; update(); });
+  wgTap($('wgLeft'), () => { WG.ring = !WG.ring; update(); });
+  wgTap($('wgBars'), e => { const b = e.target.closest('[data-d]'); if (b) { WG.day = +b.dataset.d; wgDrawDays(); } });
+  update();
+
+  // Jadwal yang baru disimpan langsung ikut berubah
+  ['saveScheduleBatch', 'saveSchedule'].forEach(n => {
+    const o = handlers[n]; if (typeof o !== 'function') return;
+    handlers[n] = async function () { const r = await o.apply(handlers, arguments); WG.sched = {}; Object.keys(schedCache).forEach(x => delete schedCache[x]); return r; };
+  });
+  window.__apiReady.then(wgDuty);
+  const sw = window.switchTab;
+  window.switchTab = function (n) { const r = sw.apply(this, arguments); if (n === 'dashboard') wgDuty(); return r; };
+}
+
+// Sales 7 hari sampai tanggal data terakhir
+async function wgDays(sig) {
+  try {
+    const meta = await getMeta(), key = sig + '|' + (meta.lastDate || meta.activeYm);
+    if (WG.daySig === key) return;
+    WG.daySig = key;
+    const cur = await loadMonth(meta.activeYm);
+    const last = cur.reduce((m, r) => r.date > m ? r.date : m, ''); if (!last) return;
+    const list = []; const d0 = new Date(last + 'T00:00:00');
+    for (let i = 6; i >= 0; i--) { const d = new Date(d0); d.setDate(d.getDate() - i); list.push({ iso: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), wd: d.getDay(), v: 0 }); }
+    const rows = list[0].iso.slice(0, 7) === meta.activeYm ? cur : await loadRange(list[0].iso, last);
+    rows.forEach(r => { const x = list.find(q => q.iso === r.date); if (x) x.v += Number(r.a) || 0; });
+    const first = !WG.days; WG.days = list; WG.day = 6;
+    wgDrawDays(first);
+  } catch (e) { WG.daySig = ''; console.warn('Sales 7 hari gagal dimuat:', e); }
+}
+function wgDrawDays(grow) {
+  const l = WG.days, box = $('wgBars'); if (!l || !box) return;
+  const N = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'], mx = Math.max(1, ...l.map(x => x.v)), s = l[WG.day] || l[6];
+  $('wgDayV').textContent = wgShort(s.v); $('wgDayL').textContent = `Sales ${N[s.wd]}, ${shortDate(s.iso)}`;
+  if (box.children.length !== l.length || grow) box.innerHTML = l.map((x, i) => `<button type="button" data-d="${i}"><i style="height:0"></i><span></span></button>`).join('');
+  const paint = () => [...box.children].forEach((b, i) => { b.classList.toggle('on', i === WG.day); b.setAttribute('aria-label', `${N[l[i].wd]} ${shortDate(l[i].iso)}: ${wgShort(l[i].v)}`); b.lastChild.textContent = N[l[i].wd][0]; b.firstChild.style.height = Math.max(3, Math.max(0, l[i].v) / mx * 70) + 'px'; });
+  if (grow) { void box.offsetWidth; requestAnimationFrame(paint); } else paint();
+}
+
+// Siapa yang masuk di satu tanggal, dari Jadwal Shift
+async function wgShift(iso) {
+  let s = WG.sched[iso];
+  if (!s) { const r = await handlers.getSchedule({ startDate: iso, endDate: iso }); s = (r && r.schedule && r.schedule[iso]) || {}; WG.sched[iso] = s; }
+  let bios = [];
+  try { bios = await loadBios(); await loadTeamOrder(); bios = sortByTeamOrder(bios.slice()); } catch (e) {}
+  const out = [], names = bios.length ? bios.map(b => String(b.name || '').trim()) : Object.keys(s);
+  names.forEach(n => { const c = s[n], code = c && String(c.shift || '').toUpperCase(); if (!code || typeof SHIFTS === 'undefined' || !SHIFTS[code]) return; const b = bios.find(x => String(x.name || '').trim() === n); out.push({ name: n, code, note: String((c && c.note) || '').trim(), photo: (b && b.photo) || '' }); });
+  return out;
+}
+function wgShiftGroups(list) {
+  return ['P', 'M', 'S', 'OFF'].map(c => ({ c, s: SHIFTS[c], l: list.filter(x => x.code === c) })).filter(g => g.l.length);
+}
+function wgShiftHtml(list) {
+  return wgShiftGroups(list).map(g => `<div class="wg-sh"><span class="wg-tag ${g.s.badgeClass}">${esc(g.s.label)}</span>${g.c !== 'OFF' && g.s.hours ? `<small>${esc(g.s.hours)}</small>` : ''}${g.l.map(x => `<p>${wgAv(x.name, x.photo, 'sm')}<span>${esc(x.name.split(/\s+/).slice(0, 2).join(' '))}${x.note ? `<small>${esc(x.note)}</small>` : ''}</span></p>`).join('')}</div>`).join('');
+}
+async function wgDuty() {
+  const box = $('wgDuty'); if (!box || !ME) return;
+  try {
+    const list = await wgShift(todayIso()), on = list.filter(x => x.code !== 'OFF');
+    const open = box.classList.contains('open');
+    box.hidden = !list.length; if (!list.length) return;
+    const cnt = wgShiftGroups(on).map(g => g.l.length + ' ' + (g.c === 'M' ? 'mid' : g.s.label.toLowerCase())).join(' · ');
+    box.innerHTML = `<button type="button" class="wg-duty-t" aria-expanded="${open}"><span class="wg-avs">${on.slice(0, on.length > 4 ? 3 : 4).map(x => wgAv(x.name, x.photo)).join('')}${on.length > 4 ? `<span class="wg-av">+${on.length - 3}</span>` : ''}</span><span class="wg-duty-n"><b>${on.length ? on.length + ' masuk hari ini' : 'Semua off hari ini'}</b><small>${esc(cnt)}</small></span><svg class="ic wg-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="wg-duty-l"><div class="wg-shs">${wgShiftHtml(list)}</div><button type="button" class="wg-link" onclick="switchTab('staf'); openStaffSubMenu('jadwal')">Buka jadwal ›</button></div>`;
+    wgTap(box.firstElementChild, () => box.firstElementChild.setAttribute('aria-expanded', box.classList.toggle('open')));
+  } catch (e) { console.warn('Jadwal hari ini gagal dimuat:', e); }
+}
+
+// ---------- PERFORMA ----------
+window.wgLfl = function (h) {
+  if (!hasFeature('widget')) return false;
+  const d = h.d, body = $('lflBody'), mon = h.MONTHS_ID[d.month - 1], range = '1–' + d.cutoffDay + ' ' + h.MONTHS_SHORT[d.month - 1];
+  const hasLy = d.hasLyData && d.ly.totalSales !== 0, dif = d.ty.totalSales - d.ly.totalSales, int = v => Math.round(v).toLocaleString('id-ID');
+  const kp = [['Unit Terjual', d.ty.totalUnits, d.ly.totalUnits, int], ['Transaksi', d.ty.trxCount, d.ly.trxCount, int], ['ATV', d.ty.atv, d.ly.atv, h.rp], ['UPT', d.ty.upt, d.ly.upt, v => (Math.round(v * 100) / 100).toLocaleString('id-ID')]];
+  const rowsOf = l => { return l.map(x => { const mx = Math.max(1, Math.abs(x.t), Math.abs(x.l)); return wgCat({ label: x.n, sub: x.tq != null ? x.tq + ' unit' : '', val: h.short(x.t), w: x.t / mx * 100, mark: x.l / mx * 100, foot: d.lyYear + ': ' + h.short(x.l) + (x.lq != null ? ' · ' + x.lq + ' unit' : ''), right: h.badge(h.growth(x.t, x.l), x.l !== 0) }); }).join(''); };
+  const lobs = (d.lobs || []).filter(x => x.tySales !== 0 || x.lySales !== 0 || x.tyQty !== 0 || x.lyQty !== 0).map(x => ({ n: x.label, t: x.tySales, l: x.lySales, tq: x.tyQty, lq: x.lyQty }));
+  const models = d.models || [], cats = ['Semua'].concat(models.map(m => m.category).filter((v, i, a) => a.indexOf(v) === i));
+  const flt = models.filter(m => h.cat === 'Semua' || m.category === h.cat), shown = h.all ? flt : flt.slice(0, 10);
+  const daily = d.daily || [], leg = `<span class="wg-lb">garis = ${d.lyYear}</span>`;
+  body.innerHTML = `<div class="wg-grid">
+    ${d.hasLyData ? '' : `<div class="lfl-empty wg-full">Data ${mon} ${d.lyYear} belum ada.<br>Admin bisa mengunggahnya di <b>Saya → Unggah Data</b> supaya bisa dibandingkan.</div>`}
+    <div class="wg wg-full"><div class="wg-top"><span class="wg-lb">Total Sales ${mon} ${d.tyYear}</span>${h.badge(h.growth(d.ty.totalSales, d.ly.totalSales), hasLy)}</div>
+      <div class="wg-big">${h.rp(d.ty.totalSales)}</div><div class="wg-lb" id="wgLflCap">${range} ${d.tyYear} vs ${range} ${d.lyYear}</div>
+      <div id="wgLflCh"></div>
+      <div class="wg-leg"><span><i style="background:#2F7DE1"></i>${d.tyYear}</span><span><i class="dot"></i>${d.lyYear}: ${h.rp(d.ly.totalSales)}</span></div>
+      <div class="wg-line"><span>Selisih</span><b class="${dif >= 0 ? 'up' : 'dn'}">${dif >= 0 ? '+' : '−'}${h.rp(Math.abs(dif))}</b></div>
+      <details class="lfl-details"><summary>Lihat tabel harian</summary><div class="lfl-table-wrap"><table class="lfl-table"><thead><tr><th>Tgl</th><th>${d.tyYear}</th><th>${d.lyYear}</th><th>Growth</th></tr></thead><tbody>${daily.map(x => `<tr><td>${x.day}</td><td>${h.short(x.tySales)}</td><td>${h.short(x.lySales)}</td><td>${h.pctText(x.pct, x.lySales !== 0)}</td></tr>`).join('')}</tbody></table></div></details></div>
+    ${kp.map(k => `<div class="wg wg-sm"><div class="wg-top"><span class="wg-lb">${k[0]}</span>${h.badge(h.growth(k[1], k[2]), hasLy && k[2] !== 0)}</div><div class="wg-n lg">${k[3](k[1])}</div><div class="wg-lb">${d.lyYear}: ${k[3](k[2])}</div></div>`).join('')}
+    <div class="wg wg-full wg-half"><div class="wg-top"><b class="wg-h">Per Grup</b>${leg}</div>${rowsOf(['Device', 'Accessories', 'VAS'].map(n => ({ n, t: d.ty.groups[n] || 0, l: d.ly.groups[n] || 0 })))}</div>
+    <div class="wg wg-full wg-half"><div class="wg-top"><b class="wg-h">Per Kategori</b>${leg}</div>${lobs.length ? rowsOf(lobs) : '<div class="wg-none">Belum ada data</div>'}</div>
+    <div class="wg wg-full"><b class="wg-h">Per Model</b><div class="chip-row">${cats.map(c => `<button type="button" class="chip-btn${c === h.cat ? ' active' : ''}" onclick="setLflModelCat(this.dataset.c)" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+      ${shown.length ? shown.map(m => `<div class="wg-model"><div><b>${esc(m.model)}</b><small>${esc(m.category)} · ${m.tyQty} unit, ${d.lyYear} ${m.lyQty} unit</small></div><div><b>${h.short(m.tySales)}</b><small class="${m.diffSales > 0 ? 'up' : m.diffSales < 0 ? 'dn' : ''}">${m.diffSales > 0 ? '+' : ''}${h.short(m.diffSales)}</small></div></div>`).join('') : '<div class="wg-none">Belum ada data model</div>'}
+      ${flt.length > 10 ? `<button type="button" class="lfl-more" onclick="toggleLflModels()">${h.all ? 'Tampilkan 10 teratas' : 'Lihat semua (' + flt.length + ' model)'}</button>` : ''}</div>
+  </div>`;
+  body.style.display = '';
+  wgArea($('wgLflCh'), daily, $('wgLflCap'), h, d);
+  return true;
+};
+// Akumulasi sales: area tahun ini, titik-titik tahun lalu. Geser atau ketuk untuk membaca angkanya.
+function wgArea(box, daily, cap, h, d) {
+  if (!daily.length) { box.innerHTML = '<div class="wg-none">Belum ada data harian</div>'; return; }
+  let a = 0, b = 0; const T = [], Y = []; daily.forEach(x => { a += x.tySales; b += x.lySales; T.push(a); Y.push(b); });
+  const bw = box.clientWidth || 320, W = bw > 560 ? bw : 320, H = bw > 560 ? 220 : 116, n = daily.length, mx = Math.max(1, ...T, ...Y), X = i => 4 + (n === 1 ? 156 : i * (W - 14) / (n - 1)), y = v => 8 + (H - 14) * (1 - Math.max(0, v) / mx);
+  const P = l => l.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + y(v).toFixed(1)).join('');
+  // bulan berjalan: garis tahun ini berhenti di tanggal data terakhir
+  let last = n - 1; while (last > 0 && !daily[last].tySales && d.mode === 'full') last--;
+  const Tt = T.slice(0, last + 1), base = cap.textContent;
+  box.innerHTML = `<svg class="wg-area" viewBox="0 0 ${W} ${H}" role="img" aria-label="Akumulasi sales harian"><defs><linearGradient id="wgGr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F7DE1" stop-opacity=".26"/><stop offset="1" stop-color="#2F7DE1" stop-opacity="0"/></linearGradient></defs>
+    <path d="${P(Tt)}L${X(last).toFixed(1)} ${H}L${X(0).toFixed(1)} ${H}Z" fill="url(#wgGr)"/><path d="${P(Y)}" fill="none" stroke="#9BA6B5" stroke-width="2.2" stroke-dasharray="1 6" stroke-linecap="round"/><path d="${P(Tt)}" fill="none" stroke="#2F7DE1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <line class="wg-cur" y1="4" y2="${H}" stroke="#A9B8CC" stroke-width="1" visibility="hidden"/><circle class="wg-dot" cx="${X(last).toFixed(1)}" cy="${y(T[last]).toFixed(1)}" r="5" fill="#2F7DE1" stroke="#fff" stroke-width="2"/></svg>`;
+  const sv = box.firstElementChild, cur = sv.querySelector('.wg-cur'), dot = sv.querySelector('.wg-dot');
+  const pick = e => { const r = sv.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left) / r.width * W - 4) / ((W - 14) / Math.max(1, n - 1))))), j = Math.min(i, last); cur.setAttribute('x1', X(i)); cur.setAttribute('x2', X(i)); cur.setAttribute('visibility', 'visible'); dot.setAttribute('cx', X(j)); dot.setAttribute('cy', y(T[j])); cap.innerHTML = `s/d tgl ${daily[i].day}: <b>${wgShort(T[j])}</b> · ${d.lyYear}: ${wgShort(Y[i])}`; };
+  const out = () => { cur.setAttribute('visibility', 'hidden'); dot.setAttribute('cx', X(last)); dot.setAttribute('cy', y(T[last])); cap.textContent = base; };
+  sv.addEventListener('pointerdown', pick); sv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) pick(e); }); sv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') out(); });
+}
+function wgWeekly(body) {
+  const ws = wowData.weeks, w = ws[wowSel], pv = w.prev, mx = Math.max(1, ...ws.map(x => Math.abs(x.total.sales))), t = wowDiffHtml(w.total.sales, pv.total.sales);
+  body.innerHTML = `<div class="wg-grid">
+    <div class="wg wg-full wg-half"><div class="wg-top"><span class="wg-lb"><b class="wg-wk">W${w.wk}</b> ${shortDate(w.start)} – ${shortDate(w.end)} ${w.end.slice(0, 4)}</span>${t.p || ''}</div><div class="wg-big">${fmt(w.total.sales)}</div>
+      <div class="wg-weeks" style="grid-template-columns:repeat(${ws.length},1fr)">${ws.map((x, i) => `<button type="button" class="${i === wowSel ? 'on' : ''}" onclick="selectWowWeek(${i})" aria-label="W${x.wk}, ${shortDate(x.start)} sampai ${shortDate(x.end)}"><em>${x.total.sales ? Math.round(x.total.sales / 1e6).toLocaleString('id-ID') + ' jt' : '-'}</em><i style="height:${Math.max(4, Math.abs(x.total.sales) / mx * 96).toFixed(0)}px"></i><span>W${x.wk}</span></button>`).join('')}</div>
+      <div class="wg-line"><span>Item terjual</span><b>${fmt(w.total.qty)}</b></div><div class="wg-line"><span>W${pv.wk} (${shortDate(pv.start)} – ${shortDate(pv.end)})</span><b>${fmt(pv.total.sales)}</b></div><div class="wg-line"><span>Selisih</span><b>${t.d}</b></div></div>
+    <div class="wg wg-full wg-half"><div class="wg-top"><b class="wg-h">Per Kategori</b><span class="wg-lb">garis = W${pv.wk}</span></div>${wowData.cats.map(c => {
+      const a = w.cats[c.key], b = pv.cats[c.key], dd = wowDiffHtml(a.sales, b.sales), cm = Math.max(1, Math.abs(a.sales), Math.abs(b.sales)), lob = { 'iPhone': 'iPhone', 'iPad': 'iPad', 'Mac': 'Mac', 'Apple Watch': 'Watch', 'AirPods': 'AirPods' }[c.key];
+      return wgCat({ label: c.label, sub: a.qty ? fmt(a.qty) + ' item' : '', val: a.sales ? fmt(a.sales) : '-', w: a.sales / cm * 100, mark: b.sales / cm * 100, foot: dd.d, right: dd.p, act: lob && (a.qty || b.qty) ? `openProductBreakdownModal('store','${lob}','${w.start}','${w.end}','${pv.start}','${pv.end}','W${pv.wk}')` : '' });
+    }).join('')}</div></div>`;
+}
+function wgPhotoOf(name) { try { const b = matchBio(NAMA.bios || [], name); return (b && b.photo) || ''; } catch (e) { return ''; } }
+function wgStaff(body) {
+  const { p, list, year, hasPrev } = stcData;
+  const mn = iso => STC_MONTHS[Number(iso.slice(5, 7)) - 1] + (year ? ' ' + iso.slice(0, 4) : '');
+  const range = (a, b) => `${Number(a.slice(8, 10))}–${shortDate(b)}${year ? ' ' + b.slice(0, 4) : ''}`;
+  if (stcMode !== 'duel') {
+    if (!list.length) return false;
+    const max = Math.max(1, ...list.map(s => Math.max(s.cur ? s.cur.sales : 0, s.prev ? s.prev.sales : 0)));
+    body.innerHTML = `<div class="stc-note">${range(p.cs, p.ce)} dibanding ${range(p.ps, p.pe)}${hasPrev ? '' : `<br>Data ${mn(p.ps)} belum ada.${year ? ' Admin bisa mengunggahnya di Saya → Unggah Data.' : ''}`}</div>
+      <div class="stc-list">${list.map(s => {
+        const c = s.cur ? s.cur.sales : 0, v = s.prev ? s.prev.sales : 0, d = wowDiffHtml(c, v), raw = (s.cur || s.prev).name;
+        const tag = !hasPrev ? '' : (!s.prev ? `<span class="lfl-badge flat">${mn(p.ps)} kosong</span>` : (!s.cur ? '<span class="lfl-badge flat">Belum ada sales</span>' : d.p));
+        return `<div class="wg wg-stc"><div class="wg-stc-t">${wgAv(s.name, wgPhotoOf(raw))}<b>${esc(s.name)}</b>${tag}</div>
+          <div class="wg-pair"><span>${mn(p.cs)}</span><strong>${fmt(c)}</strong></div><div class="wg-track"><i style="width:${Math.max(0, c) / max * 100}%"></i></div>
+          <div class="wg-pair"><span>${mn(p.ps)}</span><span>${fmt(v)}</span></div><div class="wg-track"><i class="old" style="width:${Math.max(0, v) / max * 100}%"></i></div>
+          ${hasPrev ? `<div class="wg-line"><span>Selisih</span><b>${d.d}</b></div>` : ''}</div>`;
+      }).join('')}</div>`;
+    return true;
+  }
+  const act = list.filter(s => s.cur);
+  if (act.length < 2) return false;
+  const has = k => act.some(s => s.key === k);
+  if (!has(stcA)) stcA = act.find(s => s.key !== stcB).key;
+  if (!has(stcB) || stcB === stcA) stcB = act.find(s => s.key !== stcA).key;
+  const sa = act.find(s => s.key === stcA), sb = act.find(s => s.key === stcB), A = sa.cur, B = sb.cur;
+  const nm2 = s => s.name.split(/\s+/).slice(0, 2).join(' '), pick = s => act.filter(x => nm2(x) === nm2(s)).length === 1 ? nm2(s) : s.name;
+  const opt = (sel, other) => act.map(s => `<option value="${esc(s.key)}" ${s.key === sel ? 'selected' : ''} ${s.key === other ? 'disabled' : ''}>${esc(pick(s))}</option>`).join('');
+  const M = [['Sales', 'sales', wgShort], ['Unit', 'units', fmt], ['Qoala', 'qoala', wgShort], ['Accessories', 'acc', wgShort], ['Transaksi', 'trx', fmt], ['ATV', 'atv', wgShort], ['UPT', 'upt', n => (Math.round(n * 100) / 100).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })]];
+  body.innerHTML = `<div class="stc-note">${range(p.cs, p.ce)}</div><div class="wg">
+    <div class="wg-duel-h">${wgAv(sa.name, wgPhotoOf(A.name), 'lg')}<span>vs</span>${wgAv(sb.name, wgPhotoOf(B.name), 'lg')}</div>
+    <div class="stc-pick"><select id="stcSelA" aria-label="Staff pertama">${opt(stcA, stcB)}</select><span></span><select id="stcSelB" aria-label="Staff kedua">${opt(stcB, stcA)}</select></div>
+    ${M.map(([l, k, f]) => { const a = Number(A[k]) || 0, b = Number(B[k]) || 0, m = Math.max(a, b, 1e-9), wd = v => Math.max(4, Math.max(0, v) / m * 100).toFixed(1); return `<div class="wg-vs"><div class="l"><b>${f(a)}</b><i class="${a >= b ? 'w' : ''}" style="width:${wd(a)}%"></i></div><span>${l}</span><div><b>${f(b)}</b><i class="${b >= a ? 'w' : ''}" style="width:${wd(b)}%"></i></div></div>`; }).join('')}
+    <div class="stc-note" style="margin:10px 0 0">Unit = iPhone, iPad, Mac, Watch, AirPods.</div></div>`;
+  $('stcSelA').addEventListener('change', e => { stcA = e.target.value; renderStc(); });
+  $('stcSelB').addEventListener('change', e => { stcB = e.target.value; renderStc(); });
+  return true;
+}
+
+// ---------- PRODUK ----------
+// Stok menipis = 1 atau 2 unit. Ketuk kotaknya untuk menampilkan hanya barang itu.
+window.wgStock = function (list) {
+  if (!hasFeature('widget')) return false;
+  const cont = $('sohTableContainer'); let box = $('wgSoh');
+  if (!box) {
+    box = document.createElement('div'); box.id = 'wgSoh'; box.className = 'wg-grid'; cont.parentNode.insertBefore(box, cont);
+    box.innerHTML = '<div class="wg wg-sm"><div class="wg-lb">Total stok</div><div class="wg-n lg" id="wgTot"></div></div><button type="button" class="wg wg-sm" id="wgLow"><span class="wg-lb">Stok menipis</span><span class="wg-n lg" id="wgLowN"></span></button>';
+    wgTap($('wgLow'), () => { WG.low = !WG.low; renderSOH(); });
+  }
+  const q = x => parseNum(x.qty != null ? x.qty : (x.stock != null ? x.stock : x.soh)), thin = x => q(x) > 0 && q(x) <= 2;
+  $('wgTot').textContent = fmt(list.reduce((s, x) => s + q(x), 0)) + ' unit';
+  const lowN = list.filter(thin).length; $('wgLowN').textContent = lowN + ' barang';
+  $('wgLow').classList.toggle('on', WG.low); $('wgLow').setAttribute('aria-pressed', WG.low);
+  const show = WG.low ? list.filter(thin) : list, tb = $('sohTableBody');
+  let note = $('sohPlNote'); if (!note) { note = document.createElement('div'); note.id = 'sohPlNote'; box.parentNode.insertBefore(note, box); }
+  note.textContent = window.__plInfo && window.__plInfo.title ? 'Update Price List ' + window.__plInfo.title.replace(/^.*PRICE\s*LIST\s*/i, '').trim() : ''; note.style.display = note.textContent ? '' : 'none';
+  tb.innerHTML = show.slice(0, 150).map(x => {
+    const n = q(x), sku = x.article || x.sku || x.code || '', lv = n <= 0 ? 0 : n <= 2 ? 1 : n <= 4 ? 2 : n <= 6 ? 3 : n <= 9 ? 4 : 5;
+    return `<tr><td colspan="2"><div class="wg-prod"><div><b>${esc(x.description || x.name || x.desc || 'Produk')}</b>${sku ? `<small>${esc(sku)}</small>` : ''}${x.price ? `<div class="soh-price">${Number(x.price).toLocaleString('id-ID')}${x.normal ? ` <s>${Number(x.normal).toLocaleString('id-ID')}</s>` : ''}</div>` : ''}</div>
+      <div class="wg-lv${lv <= 1 ? ' lo' : ''}" aria-label="Stok ${n}"><b>${n}</b><span>${[1, 2, 3, 4, 5].map(i => `<i class="${i <= lv ? 'f' : ''}"></i>`).join('')}</span></div></div></td></tr>`;
+  }).join('') || `<tr><td colspan="2"><div class="wg-none">${WG.low && list.length ? 'Tidak ada stok yang menipis' : 'Produk tidak ditemukan'}</div></td></tr>`;
+  if (show.length > 150) tb.insertAdjacentHTML('beforeend', `<tr><td colspan="2"><div class="wg-none">Menampilkan 150 dari ${show.length} barang. Pakai kolom cari untuk mempersempit.</div></td></tr>`);
+  return true;
+};
+function wgPromo(box, soon) {
+  soon.forEach(p => {
+    const c = box.querySelector(`.pr-card[data-i="${p.i}"]`); if (!c || c.querySelector('.wg-ring')) return;
+    c.classList.add('wg-soon');
+    const r = document.createElement('div'); r.className = 'wg-soon-r'; r.innerHTML = wgRing((14 - p.left) / 14 * 100, '#E8A317', `${p.left}<small>hari</small>`);
+    c.insertBefore(r, c.firstChild); r.addEventListener('click', () => c.classList.toggle('open'));
+  });
+}
+
+// ---------- TIM ----------
+function wgTim() {
+  const hub = $('staffHubChoice'); if (!hub || $('wgTim')) return;
+  const g = document.createElement('div'); g.id = 'wgTim'; g.className = 'wg-grid';
+  g.innerHTML = `<button type="button" class="wg wg-full" onclick="openStaffSubMenu('jadwal')"><span class="wg-top"><b class="wg-h">Jadwal Shift</b><span class="wg-lb" id="wgTimD"></span></span><span id="wgTimS"></span></button>
+    <button type="button" class="wg wg-full" id="wgLap" onclick="openStaffSubMenu('laporan')"><span class="wg-top"><b class="wg-h">Laporan Harian<i class="wg-rd"></i></b><span class="wg-lb" id="wgLapN"></span></span><span id="wgLapS"></span></button>
+    <button type="button" class="wg wg-tile" id="wgBio" onclick="openStaffSubMenu('biodata')"></button>
+    <button type="button" class="wg wg-tile" id="wgBday" onclick="openStaffSubMenu('biodata')" hidden></button>
+    <div class="wg wg-full" id="wgLinks"></div>`;
+  hub.appendChild(g);
+  const hh = hub.querySelector('.hero-header');
+  if (hh) hh.outerHTML = '<div class="app-head"><div><div class="app-head-sub">Digimap Staff Portal</div><div class="app-head-title">Tim</div></div></div>';
+  const orig = window.showStaffHubChoice;
+  window.showStaffHubChoice = function () { const r = orig.apply(this, arguments); wgTimFill(); return r; };
+  const sw = window.switchTab;
+  window.switchTab = function (n) { const r = sw.apply(this, arguments); if (n === 'staf' && hub.style.display !== 'none') wgTimFill(); return r; };
+  wgTimFill();
+}
+async function wgTimFill() {
+  if (!$('wgTim') || !ME) return;
+  const today = todayIso(), DN = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  $('wgTimD').textContent = DN[new Date(today + 'T00:00:00').getDay()] + ', ' + shortDate(today);
+  const jobs = [
+    async () => { const l = await wgShift(today); $('wgTimS').innerHTML = l.length ? `<span class="wg-shs">${wgShiftHtml(l)}</span>` : '<span class="wg-none">Jadwal hari ini belum diisi</span>'; },
+    async () => {
+      if (isDemo()) { $('wgLapS').innerHTML = '<span class="wg-lb">Tulis kendala hari ini & lihat laporan tim</span>'; return; }
+      const html = await reportStatusStrip(today, await fetchReports(today, today, true));
+      const t = document.createElement('div'); t.innerHTML = html; const row = t.querySelector('.rs-row'), h = t.querySelector('.rs-head');
+      $('wgLapN').innerHTML = h ? h.innerHTML : ''; $('wgLapS').innerHTML = row ? row.outerHTML : '<span class="wg-lb">Tulis kendala hari ini & lihat laporan tim</span>';
+    },
+    async () => {
+      if (!allBiodataList.length) await loadBiodataData();
+      const l = allBiodataList || [];
+      $('wgBio').innerHTML = `<span class="wg-avs">${l.slice(0, 4).map(b => wgAv(b.name, b.photo)).join('')}</span><span><b>Biodata Tim</b><small>${l.length} orang</small></span>`;
+      const n = l.map(b => ({ b, i: ulangTahunInfo(b.dob) })).filter(x => x.i).sort((a, c) => a.i.days - c.i.days)[0], bd = $('wgBday');
+      bd.hidden = !n; $('wgBio').classList.toggle('wg-full', !n);
+      if (n) bd.innerHTML = `<span class="wg-cake" aria-hidden="true">🎂</span><span><b>${esc(String(n.b.name).split(/\s+/)[0])}</b><small class="${n.i.days <= 7 ? 'hot' : ''}">${esc(n.i.text)}</small></span>`;
+    },
+    async () => {
+      const draw = () => {
+        const l = (allLinksList || []).filter(x => /^https?:\/\//i.test(x.url || '')).slice(0, 3), IC = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>', ALL = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>';
+        $('wgLinks').innerHTML = `<b class="wg-h">Link & Form</b><div class="wg-lk">${l.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer"><span class="wg-ib">${IC}</span><span>${esc(x.title || 'Link')}</span></a>`).join('')}<button type="button" onclick="openStaffSubMenu('links')"><span class="wg-ib">${ALL}</span><span>Semua</span></button></div>`;
+      };
+      draw(); if (!allLinksList.length) { await loadLinksData(); draw(); }
+    }
+  ];
+  jobs.forEach(f => f().catch(e => console.warn('Widget Tim:', e)));
+}
+
+// ---------- SAYA ----------
+function wgSaya(pb) {
+  const box = document.createElement('div'); box.id = 'nvSayaMenu';
+  const go = '<span class="wg-arrow">›</span>';
+  const tile = (ic, t, fn, cls) => `<button type="button" class="wg wg-tile" onclick="${fn}"><span class="wg-ib ${cls}">${ic}</span><b>${t}</b></button>`;
+  let h = `<div class="tg-panel"><div class="section-title">Untukku</div><button type="button" class="wg wg-row" onclick="nvOpenGaji()"><span class="wg-ib">${NV_IC.wallet}</span><span><b>Slip Gaji</b><small>Estimasi gaji pokok & insentif</small></span>${go}</button></div>`;
+  if (canSeeAdmin()) h += `<div class="tg-panel"><div class="section-title">Pengaturan admin</div><div class="wg-grid">
+      <button type="button" class="wg wg-full wg-row" onclick="nvOpenAdmin('sync')"><span class="wg-ib">${NV_IC.upload}</span><span><b>Unggah Data</b><small id="wgUp">SPW, MSR, stok, price list, promo, historis</small></span>${go}</button>
+      ${tile(NV_IC.target, 'Target Bulanan', "nvOpenAdmin('target')", '')}${tile(NV_IC.money, 'Insentif & Gaji', "nvOpenAdmin('gaji')", 'gr')}
+      ${isAdmin() ? tile(NV_IC.users, 'Akun Pengguna', "nvOpenAdmin('akun')", 'pu') : ''}${isAdmin() && hasFeature('pettyCash') ? tile(NV_IC.kas, 'Petty Cash', "nvOpenAdmin('kas')", 'ye') : ''}</div></div>`;
+  box.innerHTML = h;
+  const hero = pb.querySelector('.pf-hero'), at = pb.querySelector('#pfWeek') || (hero && (hero.closest('.tg-panel') || hero)) || pb.firstChild;
+  at.after(box);
+  if ($('wgUp')) getMeta().then(async m => { let d = m.lastDate || ''; if (!d && m.activeYm) d = (await loadMonth(m.activeYm)).reduce((x, r) => r.date > x ? r.date : x, ''); if (d && $('wgUp')) $('wgUp').textContent = 'Data SPW terakhir: ' + shortDate(d); }).catch(() => {});
+}
+
 // =========================================================
 // FIREBASE: login, database, dan pengganti semua endpoint Apps Script
 // =========================================================
@@ -9614,6 +10096,7 @@ function wowDiffHtml(cur, prev) {
 function renderWow() {
   const body = $('wowBody');
   if (!wowData || !body) return;
+  if (hasFeature('widget')) { wgWeekly(body); return; }
   const weeks = wowData.weeks, w = weeks[wowSel], pv = w.prev;
   const maxSales = Math.max(1, ...weeks.map(x => Math.abs(x.total.sales)));
   const t = wowDiffHtml(w.total.sales, pv.total.sales);
@@ -9779,6 +10262,7 @@ async function loadStc() {
 function renderStc() {
   const body = $('stcBody');
   if (!body || !stcData) return;
+  if (hasFeature('widget') && wgStaff(body)) return;
   const { p, list, year, hasPrev } = stcData;
   const mn = iso => STC_MONTHS[Number(iso.slice(5, 7)) - 1] + (year ? ' ' + iso.slice(0, 4) : '');
   const range = (a, b) => `${Number(a.slice(8, 10))}–${shortDate(b)}${year ? ' ' + b.slice(0, 4) : ''}`;
@@ -10437,6 +10921,7 @@ function openTeamOrder() {
   const ring = view.querySelector('.hero-ring-card');
   const grid = view.querySelector('.mini-grid');
   if (!ring || !grid || document.getElementById('tgHero')) return;
+  if (hasFeature('widget')) { wgHome(view, ring, grid); return; }
   const hero = document.createElement('div');
   hero.id = 'tgHero';
   hero.innerHTML = `
@@ -11238,6 +11723,7 @@ function renderPromoPage() {
     ${!list.length ? '<div class="pr-empty">Tidak ada promo yang cocok.</div>' : ''}
     ${oosCount && isAdmin() ? `<button type="button" class="pr-oos-btn" id="promoOosBtn">${promoShowOos ? 'Tutup' : 'Lihat'} promo yang disembunyikan (${oosCount})</button>` : ''}
     <div class="pr-foot">${PROMO_STOCK && PROMO_STOCK.at ? 'Stok per ' + esc(promoFmtDate(PROMO_STOCK.at.slice(0, 10))) + ' · ' : ''}${esc(PROMO.fileName || 'Price list promo')} · diunggah ${esc(promoFmtDate((PROMO.uploadedAt || '').slice(0, 10)))}${expired ? ` · ${expired} promo sudah berakhir disembunyikan` : ''}</div>`;
+  if (hasFeature('widget')) wgPromo(box, soon);
   const inp = $('promoQ');
   inp.addEventListener('input', () => { promoQ = inp.value; clearTimeout(inp._t); inp._t = setTimeout(() => { const pos = inp.selectionStart; renderPromoPage(); const n = $('promoQ'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} }, 250); });
   box.querySelectorAll('.pr-chips button').forEach(b => b.addEventListener('click', () => { promoCat = b.dataset.c; renderPromoPage(); }));
@@ -11473,6 +11959,7 @@ async function refreshReminder() {
   const show = !!rmState;
   const tab = $('btnTabStaf'); if (tab) tab.classList.toggle('rm-dot', show);
   document.querySelectorAll('#staffHubChoice .hub-choice-card').forEach(c => { if (/openStaffSubMenu\('laporan'\)/.test(c.getAttribute('onclick') || '')) c.classList.toggle('rm-dot', show); });
+  if ($('wgLap')) $('wgLap').classList.toggle('rm-dot', show);
   let ban = $('rmBanner');
   if (!show) { if (ban && !ban.classList.contains('thanks') && !ban.dataset.saving) ban.remove(); return; }
   if (ban && ban.dataset.saving) return;
@@ -11561,6 +12048,7 @@ function setupNavV2() {
     const promoWrap = document.createElement('div'); promoWrap.id = 'nvPromoWrap'; promoWrap.className = 'tg-panel'; promoWrap.style.display = 'none';
     const pb = $('promoBody'); if (pb) promoWrap.appendChild(pb);
     const segWrap = document.createElement('div'); segWrap.id = 'nvProdSegWrap'; segWrap.className = 'tg-panel nv-seg-wrap';
+    if (hasFeature('widget')) segWrap.innerHTML = '<div class="app-head"><div><div class="app-head-sub">Digimap Staff Portal</div><div class="app-head-title">Produk</div></div></div>';
     segWrap.appendChild(seg);
     soh.insertBefore(segWrap, soh.firstChild);
     segWrap.after(promoWrap);
@@ -11627,6 +12115,7 @@ function setupNavV2() {
   const pbody = $('profilBody');
   if (pbody) new MutationObserver(() => nvSayaMenu()).observe(pbody, { childList: true });
   nvSayaMenu();
+  if (hasFeature('widget')) wgTim();
 }
 let nvProdView = 'stok';
 function nvProduk(v, quiet) {
@@ -11653,6 +12142,7 @@ function nvMark(name) {
 }
 function nvSayaMenu() {
   const pb = $('profilBody'); if (!pb || !pb.children.length || $('nvSayaMenu')) return;
+  if (hasFeature('widget')) { wgSaya(pb); return; }
   const row = (ic, t, d, fn) => `<button type="button" class="pf-menu-row" onclick="${fn}"><span class="pf-menu-ic">${ic}</span><span class="pf-menu-txt">${t}${d ? `<small>${d}</small>` : ''}</span><span class="pf-menu-arrow">›</span></button>`;
   const box = document.createElement('div'); box.id = 'nvSayaMenu'; box.className = 'tg-panel';
   let h = `<div class="section-title">Untukku</div><div class="pf-menu">${row(NV_IC.wallet, 'Slip Gaji', 'Estimasi gaji pokok & insentif', 'nvOpenGaji()')}</div>`;
