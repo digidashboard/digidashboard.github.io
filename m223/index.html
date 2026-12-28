@@ -2698,6 +2698,22 @@ window.DigimapLogic = (function () {
     .wg-row { display:flex; align-items:center; gap:13px; } .wg-row > span:nth-child(2) { flex:1; min-width:0; } .wg-row b { display:block; font-size:14px; font-weight:600; } .wg-row small { display:block; } .wg-arrow { font-size:20px; color:var(--text-muted); }
     .f-widget #nvSayaMenu .section-title { margin:0 4px 11px !important; }
     .f-widget .pf-week { border-radius:20px; } .f-widget .pf-day { border-radius:14px; } .f-widget .ig-btn { border-radius:13px; min-height:42px; }
+    /* Laporan closing WA */
+    .link-modal-box.wc-box { display:flex; flex-direction:column; padding:0; overflow:hidden; background:#F2F2F2; border-radius:26px; } #wcBody { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:0 12px 12px; } #wcBody > .wg, #wcBody > .wg-grid { margin-bottom:8px; }
+    @media (max-width:640px) { #closingReportModal { align-items:flex-end; padding:0; } .link-modal-box.wc-box { max-width:none; max-height:94vh; max-height:94dvh; border-radius:26px 26px 0 0; } }
+    .wc-h { display:flex; justify-content:space-between; align-items:center; padding:15px 14px 11px 17px; } .wc-h b { display:block; font-size:19px; font-weight:600; letter-spacing:-.3px; } .wc-h small { font-size:12px; color:var(--text-muted); } .wc-box .ic { width:18px; height:18px; margin:0; } .wc-x { width:40px; height:40px; border:0; border-radius:50%; background:#fff; color:var(--text-muted); cursor:pointer; display:flex; align-items:center; justify-content:center; flex:none; }
+    .wc-dt { display:flex; gap:8px; margin-bottom:8px; } .wc-nav { flex:1; display:flex; align-items:center; background:#fff; border:1px solid var(--border); border-radius:23px; padding:3px; } .wc-nav button, .wc-rf { width:38px; height:38px; border:0; border-radius:50%; background:none; color:var(--primary); cursor:pointer; display:flex; align-items:center; justify-content:center; flex:none; } .wc-nav button:disabled { color:#C3CAD5; cursor:default; } .wc-rf { width:46px; height:46px; background:#fff; border:1px solid var(--border); } .wc-rf.go .ic { animation:btnSpin .8s linear infinite; }
+    .wc-nav { align-self:center; height:46px; box-sizing:border-box; } .wc-box .wc-nav label { position:relative; margin:0; padding:0; color:var(--text-main); flex:1; height:38px; display:flex; align-items:center; justify-content:center; cursor:pointer; } .wc-nav label b { font-size:14px; font-weight:600; } .f-widget .wc-nav input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; margin:0; padding:0; border:0; } .wc-nav label:focus-within { outline:2px solid var(--primary); border-radius:19px; }
+    .wc-top { display:flex; align-items:center; gap:14px; } .wc-top > div { flex:1; min-width:0; } .wc-top .wg-big { font-size:clamp(22px,7vw,28px); } .wc-top .wg-ring { width:84px; height:84px; } .wc-top .wg-ring b { font-size:18px; }
+    .wc-tg { display:flex; align-items:center; gap:10px; margin-top:12px; padding:4px 5px 4px 13px; background:#F6F8FB; border-radius:14px; } .wc-box .wc-tg label { padding:0; font-size:13px; color:var(--text-muted); white-space:nowrap; margin:0; } .f-widget .wc-tg input { flex:1; min-width:0; height:40px; border:0; background:none; text-align:right; padding:0 9px; margin:0; font:inherit; font-size:16px; font-weight:600; color:var(--text-main); border-radius:10px; font-variant-numeric:tabular-nums; } .wc-tg:focus-within { box-shadow:0 0 0 2px var(--primary); } .wc-tg input:focus { outline:0; }
+    .wc-two { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; } .wc-two div { background:#F6F8FB; border-radius:14px; padding:8px 13px; } .wc-two small { display:block; } .wc-two b { font-size:14.5px; font-weight:600; font-variant-numeric:tabular-nums; }
+    .wc-lk { border:0; background:none; padding:8px 0 8px 14px; font:inherit; font-size:13px; font-weight:600; color:var(--primary); cursor:pointer; } .wc-lk:disabled { opacity:.4; }
+    .wc-r { display:flex; align-items:center; gap:10px; min-height:54px; padding:7px 0; border-top:1px solid var(--border); } .wc-st { width:30px; height:30px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; background:#EDF1F6; color:var(--text-muted); font-size:13px; font-weight:700; } .wc-st.ok { background:#DCF5E4; color:#15803D; } .wc-nm { flex:1; min-width:0; font-size:14px; font-weight:500; overflow-wrap:anywhere; } .wc-nm small { display:block; font-weight:400; }
+    .wc-stp { display:flex; align-items:center; flex:none; background:#F6F8FB; border-radius:19px; } .wc-stp button { width:38px; height:38px; border:0; border-radius:50%; background:none; font:inherit; font-size:20px; line-height:1; color:var(--primary); cursor:pointer; } .wc-stp button:disabled { color:#C3CAD5; } .wc-stp output { min-width:22px; text-align:center; font-weight:700; font-variant-numeric:tabular-nums; }
+    .f-widget .wc-r input { flex:1; min-width:0; height:42px; margin:0; padding:0 13px; border:1px solid var(--border); border-radius:12px; background:#fff; font:inherit; font-size:16px; color:var(--text-main); } .wc-del { width:42px; height:42px; border:0; border-radius:50%; background:#FDE7E7; color:#B42318; cursor:pointer; display:flex; align-items:center; justify-content:center; flex:none; }
+    .wc-act { display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:6px; } .wc-act button { min-height:44px; border:0; border-radius:14px; background:#EAF2FD; color:#1D5FB8; font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; padding:0 18px; } .wc-act .rs { background:#EEF1F5; color:var(--text-muted); }
+    .wc-wa { background:#E7DFD5; border-radius:20px; padding:8px 12px 12px; } .wc-wa .wg-h { color:#4A4037; } .wc-wa .wc-lk { color:#0B6B53; } .wc-bub { background:#D9FDD3; border-radius:14px 4px 14px 14px; padding:10px 12px; box-shadow:0 1px 1px rgba(0,0,0,.1); } .wc-bub.ed { background:#fff; box-shadow:0 0 0 2px var(--primary); } .f-widget .wc-bub textarea { display:block; width:100%; border:0; padding:0; margin:0; background:none; resize:none; overflow:hidden; font:inherit; font-size:14px; line-height:1.5; color:var(--text-main); border-radius:0; outline:0; } .f-widget .wc-bub.ed textarea { font-size:16px; }
+    .wc-ft { display:grid; grid-template-columns:1fr 1.5fr; gap:8px; padding:10px 12px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid #E0E3E8; } .wc-ft button { min-height:50px; border:1px solid var(--border); border-radius:16px; background:#fff; font:inherit; font-size:15px; font-weight:600; color:var(--text-main); cursor:pointer; } .wc-ft .go { background:#CDEFD8; border-color:#CDEFD8; color:#126B35; } .wc-ft button:disabled { opacity:.5; cursor:default; }
     /* Halaman dalam: gaya kotak yang sama */
     .f-widget .lfl-hero, .f-widget .hero-ring-card, .f-widget .pf-perf, .f-widget .rep-mysales, .f-widget .ks-sum { background:var(--card-bg); border:1px solid var(--border); border-radius:20px; }
     .f-widget .btn-primary, .f-widget .btn-outline, .f-widget .fb-btn { border-radius:14px; min-height:46px; }
@@ -7674,6 +7690,7 @@ function wgHome(view, ring, grid) {
     <div class="wg wg-full wg-duty" id="wgDuty" hidden></div>
     <div class="wg wg-sm"><div class="wg-lb">ATV · UPT</div><div class="wg-n" data-k="atvupt">-</div></div>
     <div class="wg wg-sm"><div class="wg-lb">Total poin</div><div class="wg-n" data-k="poin">-</div></div>`;
+  wgClosing();
   head.parentNode.insertBefore(panel, head); panel.appendChild(head); panel.appendChild(g);
   ring.classList.add('tgh-hidden'); grid.classList.add('tgh-hidden');
 
@@ -8008,6 +8025,78 @@ function wgSaya(pb) {
   const hero = pb.querySelector('.pf-hero'), at = pb.querySelector('#pfWeek') || (hero && (hero.closest('.tg-panel') || hero)) || pb.firstChild;
   at.after(box);
   if ($('wgUp')) getMeta().then(async m => { let d = m.lastDate || ''; if (!d && m.activeYm) d = (await loadMonth(m.activeYm)).reduce((x, r) => r.date > x ? r.date : x, ''); if (d && $('wgUp')) $('wgUp').textContent = 'Data SPW terakhir: ' + shortDate(d); }).catch(() => {});
+}
+
+// ---------- LAPORAN CLOSING WA ----------
+// Hanya tampilannya yang baru: teks pesan tetap dibuat buildClosingReportMessage, simpanan target & LOB tetap sama.
+var WC = { seq: 0, edit: false, data: null, state: 'load' };
+function wgClosing() {
+  const box = document.querySelector('#closingReportModal .link-modal-box'); if (!box || $('wcBody')) return;
+  const ic = p => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+  box.classList.add('wc-box');
+  box.innerHTML = `<div class="wc-h"><div><b>Laporan Closing</b><small>${esc(window.STORE ? window.STORE.code + ' Digimap ' + window.STORE.full : '')}</small></div><button type="button" class="wc-x" onclick="closeClosingReportModal()" aria-label="Tutup">${ic('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div>
+    <div id="wcBody"><div class="wc-dt"><div class="wc-nav"><button type="button" id="wcPrev" aria-label="Hari sebelumnya">${ic('<path d="M15 6l-6 6 6 6"/>')}</button><label><b id="wcDate"></b><input type="date" id="closingReportDate" aria-label="Pilih tanggal laporan"></label><button type="button" id="wcNext" aria-label="Hari berikutnya">${ic('<path d="M9 6l6 6-6 6"/>')}</button></div><button type="button" class="wc-rf" id="wcRf" aria-label="Muat ulang">${ic('<path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/>')}</button></div>
+      <div class="wg wc-sum"><div class="wc-top"><div><span class="wg-lb" id="wcSl"></span><div class="wg-big" id="wcS">-</div><div class="wg-lb" id="wcGap"></div></div><span id="wcRing"></span></div>
+        <div class="wc-tg"><label for="closingDailyTargetInput">Target harian</label><input type="text" id="closingDailyTargetInput" inputmode="numeric" placeholder="Isi target" autocomplete="off" oninput="onClosingDailyTargetInput(this)"></div>
+        <div class="wc-two"><div><small>Device</small><b id="wcD">-</b></div><div><small>Accessories</small><b id="wcA">-</b></div></div></div>
+      <div class="wg"><div class="wg-top"><b class="wg-h">LOB focus</b><button type="button" class="wc-lk" id="wcEd">Ubah</button></div><div id="closingLobFocusList"></div></div>
+      <div class="wg-grid" id="wcV"></div>
+      <div class="wc-wa"><div class="wg-top"><b class="wg-h">Pesan WA</b><button type="button" class="wc-lk" id="wcTe">Edit teks</button></div><div class="wc-bub" id="wcBub"><textarea id="closingReportText" readonly aria-label="Isi pesan WA"></textarea></div></div></div>
+    <div class="wc-ft"><button type="button" id="wcCopy" onclick="copyClosingReport()">Salin teks</button><button type="button" class="go" id="wcSend" onclick="sendClosingReportToWA()">Kirim WA</button></div>`;
+  const D = $('closingReportDate'), T = $('closingReportText'), today = getTodayLocalStr;
+  const cur = () => D.value || today();
+  const move = n => { const d = new Date(cur() + 'T12:00:00'); d.setDate(d.getDate() + n); D.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); go(); };
+  const go = () => { if (!D.value) D.value = today(); syncClosingDailyTargetInput(cur()); loadClosingReport(false); };
+  const fit = () => { T.style.height = 'auto'; if (T.scrollHeight) T.style.height = T.scrollHeight + 'px'; };
+  const lock = on => { T.readOnly = on; $('wcBub').classList.toggle('ed', !on); $('wcTe').textContent = on ? 'Edit teks' : 'Selesai'; };
+
+  function head() {
+    const iso = cur(), N = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+    $('wcDate').textContent = N[new Date(iso + 'T12:00:00').getDay()] + ', ' + shortDate(iso); D.max = today();
+    $('wcNext').disabled = iso >= today(); $('wcSl').textContent = iso === today() ? 'Sales hari ini' : 'Sales ' + shortDate(iso);
+  }
+  function paint() {
+    const d = (WC.data && WC.data.daily) || {}, m = (WC.data && WC.data.mtd) || {}, ok = WC.state === 'ok', n = v => ok ? fmt(parseNum(v)) : '-';
+    const s = parseNum(d.sales), t = parseNum($('closingDailyTargetInput').value), p = t > 0 ? s / t * 100 : 0;
+    $('wcS').textContent = n(d.sales); $('wcD').textContent = n(d.device); $('wcA').textContent = n(d.accessories);
+    $('wcRing').innerHTML = wgRing(ok ? p : 0, p >= 100 ? '#16A34A' : '#2F7DE1', ok && t > 0 ? Math.round(p) + '%' : '-');
+    $('wcGap').innerHTML = !ok ? (WC.state === 'load' ? 'Memuat...' : 'Belum bisa dimuat') : !(t > 0) ? 'Target belum diisi' : s >= t ? `<b class="up">Lebih ${fmt(s - t)}</b>` : `Kurang ${fmt(t - s)}`;
+    $('wcV').innerHTML = [['Qoala', 'qoala'], ['Telkomsel', 'telkomsel'], ['Indosat', 'indosat'], ['XL', 'xl']].map(([l, k]) => `<div class="wg wg-sm"><div class="wg-lb">${l}</div><div class="wg-n">${n(d[k])}</div><div class="wg-lb">bulan ini ${n(m[k])}</div></div>`).join('');
+    ['wcCopy', 'wcSend', 'wcTe'].forEach(i => { $(i).disabled = !ok; });
+  }
+  function list() {
+    const l = getClosingLobFocusList(), prods = (WC.data && WC.data.dailyProducts) || [], ok = WC.state === 'ok';
+    $('closingLobFocusList').innerHTML = l.map((x, i) => {
+      const sold = ok ? countLobFocusSold(prods, x.name) : 0, done = ok && x.target > 0 && sold >= x.target;
+      return WC.edit ? `<div class="wc-r"><input type="text" class="wa-lob-name" value="${esc(x.name)}" placeholder="Nama LOB (mis. iPhone 15)" aria-label="Nama LOB" oninput="updateClosingLobFocusRow(${i}, 'name', this.value)"><button type="button" class="wc-del" onclick="removeClosingLobFocusRow(${i})" aria-label="Hapus ${esc(x.name)}">${ic('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div>`
+        : `<div class="wc-r"><span class="wc-st${done ? ' ok' : ''}">${done ? '✓' : ok ? sold : '-'}</span><div class="wc-nm">${esc(x.name.trim() || '(tanpa nama)')}<small>${ok ? sold + ' terjual' : ''}</small></div><div class="wc-stp"><button type="button" data-i="${i}" data-n="-1" ${x.target > 0 ? '' : 'disabled'} aria-label="Kurangi target ${esc(x.name)}">−</button><output>${x.target}</output><button type="button" data-i="${i}" data-n="1" aria-label="Tambah target ${esc(x.name)}">+</button></div></div>`;
+    }).join('') + (WC.edit ? '<div class="wc-act"><button type="button" onclick="addClosingLobFocusRow()">+ Tambah LOB</button><button type="button" class="rs" onclick="resetClosingLobFocus()">Reset</button></div>' : '');
+    $('wcEd').textContent = WC.edit ? 'Selesai' : 'Ubah';
+  }
+  window.renderClosingLobFocusEditor = list;
+  window.refreshClosingReportPreview = function () { if (WC.state === 'ok' && WC.data) { T.value = buildClosingReportMessage(WC.data); lock(true); } fit(); paint(); };
+  window.loadClosingReport = async function (force) {
+    const iso = cur(), q = ++WC.seq; head();
+    const hit = !force && closingReportCache[iso];
+    if (hit) { WC.data = hit; WC.state = 'ok'; list(); refreshClosingReportPreview(); return; }
+    WC.state = 'load'; WC.data = null; T.value = 'Mengambil data laporan...'; lock(true); fit(); paint(); list(); $('wcRf').classList.add('go');
+    try {
+      const j = await (await fetch(`${API_URL}?action=getClosingReport&date=${encodeURIComponent(iso)}`, { redirect: 'follow' })).json();
+      if (q !== WC.seq) return; // tanggal sudah diganti
+      if (!j || j.success === false) throw new Error((j && j.message) || 'Data tidak tersedia');
+      closingReportCache[iso] = j; WC.data = j; WC.state = 'ok';
+    } catch (e) { if (q !== WC.seq) return; WC.state = 'bad'; T.value = 'Gagal memuat laporan: ' + (e.message || 'periksa koneksi internet'); }
+    $('wcRf').classList.remove('go'); list(); refreshClosingReportPreview();
+  };
+  D.addEventListener('change', go);
+  wgTap(D, () => { try { D.showPicker(); } catch (e) {} });
+  wgTap($('wcPrev'), () => move(-1)); wgTap($('wcNext'), () => move(1)); wgTap($('wcRf'), () => loadClosingReport(true));
+  wgTap($('wcEd'), () => { WC.edit = !WC.edit; list(); });
+  wgTap($('wcTe'), () => { const on = !T.readOnly; lock(on); if (!on) T.focus(); });
+  T.addEventListener('input', fit); window.addEventListener('resize', () => { if (T.offsetParent) fit(); });
+  wgTap($('closingLobFocusList'), e => { const b = e.target.closest('[data-n]'); if (!b) return; const i = +b.dataset.i, x = getClosingLobFocusList()[i]; if (!x) return; updateClosingLobFocusRow(i, 'target', Math.max(0, x.target + +b.dataset.n)); list(); });
+  const op = window.openClosingReportModal;
+  window.openClosingReportModal = function () { WC.edit = false; const r = op.apply(this, arguments); $('wcBody').scrollTop = 0; return r; };
 }
 
 // =========================================================
