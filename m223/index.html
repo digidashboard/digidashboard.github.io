@@ -11873,7 +11873,6 @@ function slidesHtml(d) {
     <table class="sl-table"><thead><tr><th>#</th><th style="text-align:left">Nama</th><th>Sales MTD</th><th>Target</th><th>% Capai</th><th>Estimasi</th><th>Accy</th><th>% Accy</th><th>Qoala</th><th>% Qoala</th></tr></thead><tbody>
       ${d.mtdStaff.length ? d.mtdStaff.map((s, i) => `<tr><td>${i + 1}</td><td class="sl-name">${esc(s.name)}</td><td>${fmt(s.sales)}</td><td>${s.target ? fmt(s.target) : '-'}</td>${pctTd(s.sales, s.target)}<td>${fmt(s.est)}</td><td>${fmt(s.acc)}</td>${pctTd(s.acc, s.accTarget)}<td>${fmt(s.qoala)}</td>${pctTd(s.qoala, s.qoalaTarget)}</tr>`).join('') : '<tr><td colspan="10">Belum ada penjualan</td></tr>'}
     </tbody></table>
-    <div class="sl-note">Timegone ${pct1(d.tgPct)} · hijau = sudah sesuai timegone, merah = tertinggal</div>
     ${foot(3)}</div>`);
 
   const w = d.wk;
@@ -12052,7 +12051,6 @@ function buildPptx(d) {
   d.mtdStaff.forEach((x, i) => rowsM.push([{ text: String(i + 1), options: { align: 'center' } }, { text: x.name, options: { bold: true } }, numCell(fmt(x.sales)), numCell(x.target ? fmt(x.target) : '-'), pctP(x.sales, x.target), numCell(fmt(x.est)), numCell(fmt(x.acc)), pctP(x.acc, x.accTarget), numCell(fmt(x.qoala)), pctP(x.qoala, x.qoalaTarget)]));
   if (!d.mtdStaff.length) rowsM.push([{ text: 'Belum ada penjualan', options: { colspan: 10 } }]);
   s.addTable(rowsM, Object.assign(tableOpts([0.4, 2.75, 1.4, 1.4, 0.85, 1.4, 1.15, 0.8, 1.15, 0.83], 1.5), { fontSize: 11, rowH: 0.38 }));
-  s.addText('Timegone ' + pct1(d.tgPct) + ' · hijau = sudah sesuai timegone, merah = tertinggal', { x: 0.6, y: 6.5, w: 12, h: 0.3, fontSize: 10, color: C.muted, fontFace: FONT });
   footer(s, 3);
 
   // 4 Weekly per kategori
