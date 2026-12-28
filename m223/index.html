@@ -11801,8 +11801,9 @@ async function buildDeck(mon) {
   reports.filter(r => !r.noIssue).forEach(r => { const n = staffLabel(r.name) || '-'; (byStaff[n] = byStaff[n] || []).push({ date: r.date, text: String(r.text || '').trim() }); });
   const kendala = Object.keys(byStaff).sort((a, b) => a.localeCompare(b)).map(n => ({ name: n, items: byStaff[n].sort((a, b) => a.date < b.date ? -1 : 1) }));
 
-  // MTD per staff, urut dari sales terbesar
-  const mtdStaff = dash.staffList.filter(x => !window.isRankExcluded(x.name)).sort((a, b) => b.sales - a.sales).map(x => ({
+  // MTD per staff, urut dari % capai tertinggi (tanpa target di bawah)
+  const capai = x => x.target > 0 ? x.sales / x.target : -1;
+  const mtdStaff = dash.staffList.filter(x => !window.isRankExcluded(x.name)).sort((a, b) => capai(b) - capai(a) || b.sales - a.sales).map(x => ({
     name: staffLabel(x.name), sales: x.sales, target: x.target, est: tgPct > 0 ? x.sales / (tgPct / 100) : 0,
     acc: x.accSales, accTarget: x.accTarget, qoala: x.qoalaSales, qoalaTarget: x.qoalaTarget
   }));
