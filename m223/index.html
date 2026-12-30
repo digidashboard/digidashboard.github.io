@@ -7706,7 +7706,7 @@ function lostSetup() {
     <div class="wc-nav ls-nav"><button type="button" id="lsPrev" aria-label="Sebelumnya"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><b id="lsLabel"></b><button type="button" id="lsNext" aria-label="Berikutnya"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div><div id="lsBody"></div>`;
   sub.append(tab, main, rek);
   const box = document.createElement('div'); box.className = 'ls-form';
-  box.innerHTML = '<div class="wg-top"><b class="rep-form-title">Lost device</b><span class="wg-lb">kalau ada yang batal beli</span></div><div id="lsMine"></div><button type="button" class="ls-add" id="lsAdd">+ Tambah device</button><div class="ls-tot" id="lsTot"></div>';
+  box.innerHTML = '<div class="wg-top"><b class="rep-form-title">Lost device</b></div><div id="lsMine"></div><button type="button" class="ls-add" id="lsAdd">+ Tambah device</button><div class="ls-tot" id="lsTot"></div>';
   main.querySelector('.rep-form-meta').after(box);
 
   const ov = document.createElement('div'); ov.className = 'link-modal-overlay'; ov.id = 'lsModal';
