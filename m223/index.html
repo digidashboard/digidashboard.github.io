@@ -10,7 +10,7 @@
 (function () {
   var STORES = {
     m223: {
-      code: 'M223', features: { reportReminder: true, navV2: true, reportNumbering: true, staffCompare: true, hallOfFame: true, rankPhoto: true, bioNames: true, tidy: true, payrollRecover: true, pettyCash: true, widget: true }, rankExclude: ['digimapcoid'], name: 'Jember Roxy', full: 'Jember Roxy Square', short: 'Roxy', city: 'Jember',
+      code: 'M223', features: { reportReminder: true, navV2: true, reportNumbering: true, staffCompare: true, hallOfFame: true, rankPhoto: true, bioNames: true, tidy: true, payrollRecover: true, pettyCash: true, widget: true, lostDevice: true }, rankExclude: ['digimapcoid'], name: 'Jember Roxy', full: 'Jember Roxy Square', short: 'Roxy', city: 'Jember',
       config: {
         apiKey: "AIzaSyCc_fPd_l76hRawwLPMH6tAxf-8H2UeGF0",
         authDomain: "digidashboard-6336a.firebaseapp.com",
@@ -391,7 +391,7 @@ window.DigimapLogic = (function () {
   // Sheet "DIGIMAP PL APPLE DEVICE": kolom SAP Article (B) + kode alternatif (E), harga promo (G)
   function plKey(a) { return String(a || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
   function parsePriceList(rows) {
-    var title = '', hdr = -1, cArt = 1, cAlt = 4, cNorm = 5, cPromo = 6;
+    var title = '', hdr = -1, cArt = 1, cAlt = 4, cName = 2, cNorm = 5, cPromo = 6;
     for (var i = 0; i < Math.min((rows || []).length, 30); i++) {
       var r = rows[i] || [];
       for (var j = 0; j < r.length; j++) {
@@ -400,6 +400,7 @@ window.DigimapLogic = (function () {
         if (hdr < 0 && /^\s*promotion\s*price\s*$/i.test(v)) { hdr = i; cPromo = j; }
         if (/^\s*SAP\s*Article/i.test(v)) cArt = j;
         if (/normal\s*price/i.test(v)) cNorm = j;
+        if (/^\s*SAP\s*Description/i.test(v)) cName = j;
       }
       if (hdr >= 0) break;
     }
@@ -411,7 +412,7 @@ window.DigimapLogic = (function () {
       if (!(price > 0)) continue;
       [row[cArt], row[cAlt]].forEach(function (a) {
         var key = plKey(a);
-        if (key.length >= 6 && !items[key]) { items[key] = norm > price ? [price, norm] : [price]; }
+        if (key.length >= 6 && !items[key]) { items[key] = [price, norm > price ? norm : 0, String(row[cName] == null ? '' : row[cName]).replace(/\s+/g, ' ').trim().slice(0, 90)]; }
       });
       n++;
     }
@@ -2731,6 +2732,20 @@ window.DigimapLogic = (function () {
     }
     @media (prefers-reduced-motion:reduce) { .wg-bars i, .wg-ring-f, .wg-track i, .wg-vs i, .wg-weeks i { transition:none; } }
 
+    /* ===== Lost device ===== */
+    .ls-seg { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; margin-bottom:8px; } .ls-nav { justify-content:space-between; margin-bottom:8px; } .ls-nav b { font-size:14px; font-weight:600; } .ls-nav .ic { width:18px; height:18px; margin:0; } #lsBody { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+    .ls-form { border-top:1px solid var(--border); margin-top:12px; padding-top:12px; } .ls-form .rep-form-title { margin:0; } .ls-form #lsMine { margin-top:8px; }
+    .ls-it { display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--border); } .ls-it > div { flex:1; min-width:0; } .ls-it b { display:block; font-size:13px; font-weight:600; line-height:1.35; overflow-wrap:anywhere; } .ls-it small { font-size:12px; color:var(--text-muted); } .ls-v { flex:none; font-size:13.5px; font-weight:700; font-variant-numeric:tabular-nums; } .ls-q { flex:none; min-width:32px; height:32px; border-radius:11px; display:flex; align-items:center; justify-content:center; background:#FDEEEA; color:#A93A25; font-size:13px; font-weight:700; }
+    .ls-x { width:38px; height:38px; margin-right:-10px; border:0; background:none; color:var(--text-muted); font-size:21px; line-height:1; cursor:pointer; flex:none; }
+    .ls-add { width:100%; min-height:44px; margin-top:8px; border:0; border-radius:14px; background:#EAF2FD; color:#1D5FB8; font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; } .ls-tot { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:8px; padding:11px 14px; border-radius:14px; background:#FDEEEA; color:#A93A25; font-size:13.5px; font-weight:600; } .ls-tot b { font-size:16.5px; font-weight:700; font-variant-numeric:tabular-nums; }
+    .ls-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; } .ls-chips span { background:#FDEEEA; color:#A93A25; border-radius:10px; padding:5px 10px; font-size:12px; font-weight:600; line-height:1.4; overflow-wrap:anywhere; } .ls-chips small { font-weight:400; margin-left:6px; opacity:.85; }
+    .ls-pill { font-size:12px; font-weight:700; border-radius:10px; padding:3px 9px; background:#FDEEEA; color:#A93A25; white-space:nowrap; } .ls-cmp { display:flex; gap:2px; height:10px; border-radius:5px; overflow:hidden; background:#CBDDF6; margin:13px 0 7px; } .ls-cmp i { background:#E89A8A; } .ls-lg { display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); } .ls-lg b { color:var(--text-main); font-weight:600; }
+    .ls-bars { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:5px; height:140px; margin-top:8px; } .ls-bars button { all:unset; box-sizing:border-box; cursor:pointer; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:5px; font-size:11px; color:var(--text-muted); white-space:nowrap; -webkit-tap-highlight-color:transparent; } .ls-bars button:focus-visible { outline:2px solid var(--primary); border-radius:8px; } .ls-bars em { font-style:normal; font-size:10px; font-weight:600; } .ls-bars i { width:100%; max-width:32px; border-radius:10px; background:#F4C7BD; transition:height .4s; } .ls-bars .on { color:#A93A25; font-weight:700; } .ls-bars .on i { background:#D9573F; }
+    .ls-ct { padding-top:10px; } .ls-ct > div { display:flex; justify-content:space-between; gap:10px; font-size:13px; font-weight:500; } .ls-ct > div > span { min-width:0; overflow-wrap:anywhere; } .ls-ct small { font-size:11.5px; color:var(--text-muted); font-weight:400; } .ls-ct b { flex:none; font-weight:600; font-variant-numeric:tabular-nums; } .ls-ct .wg-track { margin:6px 0 2px; } .ls-ct .wg-track i { background:#E89A8A; }
+    .ls-box { border-radius:24px; padding:14px 16px 18px; } .ls-h { font-size:17px; font-weight:600; } .ls-box label { display:block; margin:12px 2px 6px; padding:0; font-size:12.5px; font-weight:400; color:var(--text-muted); } .f-widget .ls-box input { width:100%; height:46px; margin:0; padding:0 14px; box-sizing:border-box; border:1px solid var(--border); border-radius:14px; background:#F8F9FB; font:inherit; font-size:16px; color:var(--text-main); }
+    .ls-sg { margin-top:6px; border:1px solid var(--border); border-radius:14px; overflow:hidden; } .ls-sg button { display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; min-height:44px; padding:8px 14px; border:0; border-top:1px solid var(--border); background:#fff; font:inherit; font-size:12.5px; text-align:left; color:var(--text-main); cursor:pointer; } .ls-sg button:first-child { border-top:0; } .ls-sg b { font-weight:500; min-width:0; overflow-wrap:anywhere; } .ls-sg span { flex:none; color:var(--text-muted); font-variant-numeric:tabular-nums; }
+    .ls-two { display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px; } .ls-two .wc-stp { height:46px; box-sizing:border-box; padding:0 3px; border-radius:23px; } .ls-chs { display:flex; flex-wrap:wrap; gap:7px; } .ls-chs button { min-height:38px; padding:0 14px; border:1px solid var(--border); border-radius:19px; background:#fff; font:inherit; font-size:13px; font-weight:500; color:var(--text-main); cursor:pointer; } .ls-chs .on { background:#EAF2FD; border-color:var(--primary); color:#1D5FB8; font-weight:600; } .ls-box .ls-tot { margin-top:14px; } .ls-box .btn-primary { margin-top:10px; } .ls-box .btn-primary:disabled { opacity:.45; }
+    @media (max-width:640px) { #lsModal { align-items:flex-end; padding:0; } .link-modal-box.ls-box { max-width:none; max-height:94vh; max-height:94dvh; border-radius:24px 24px 0 0; padding-bottom:calc(18px + env(safe-area-inset-bottom)); } }
     /* Petty Cash */
     .ks-card h2 { text-align:left; margin-bottom:0 !important; } .ks-card .fb-sub { text-align:left !important; margin:2px 0 12px !important; }
     .ks-sum { background:#EAF2FD; border:1px solid #D6E6FB; border-radius:16px; padding:14px; margin-top:10px; }
@@ -7644,6 +7659,150 @@ window.DigimapLogic = (function () {
   </script>
   <script type="module">
 // =========================================================
+// LOST DEVICE (fitur per toko: lostDevice)
+// Device yang batal terjual dicatat di dalam laporan harian: reports/{tanggal}_{uid}.lost = [{n, q, h, r}]
+// n = nama, q = jumlah, h = harga per unit, r = alasan
+// =========================================================
+var LOST_R = ['Stok kosong', 'Harga', 'Cicilan ditolak', 'Beli di toko lain', 'Masih pikir-pikir', 'Lainnya'];
+var LS = { mine: [], q: 1, r: 0, cat: null, mode: 1, date: '', sel: -1, all: false, seq: 0, tab: 0 };
+function lostOf(r) {
+  return (r && Array.isArray(r.lost) ? r.lost : []).slice(0, 30).map(x => ({ n: String((x && x.n) || '').trim().slice(0, 120), q: Math.max(0, Math.round(Number(x && x.q) || 0)), h: Math.max(0, Math.round(Number(x && x.h) || 0)), r: String((x && x.r) || 'Lainnya').slice(0, 40) })).filter(x => x.n && x.q > 0 && x.h > 0);
+}
+function lostSum(l) { return l.reduce((s, x) => s + x.q * x.h, 0); }
+function lostUnits(l) { return l.reduce((s, x) => s + x.q, 0); }
+function lostText(r) { const l = lostOf(r); return l.length ? 'Lost: ' + l.map(x => `${x.q}× ${x.n} (${x.r})`).join(', ') : ''; }
+function lostChips(r) { const l = lostOf(r); return l.length ? `<div class="ls-chips">${l.map(x => `<span>${x.q}× ${esc(x.n)} · ${wgShort(x.q * x.h)}<small>${esc(x.r)}</small></span>`).join('')}</div>` : ''; }
+function lostIso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function lostAdd(iso, n) { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return lostIso(d); }
+function lostRow(x, sub, i) {
+  return `<div class="ls-it"><span class="ls-q">${x.q}×</span><div><b>${esc(x.n)}</b><small>${esc(sub)}</small></div><span class="ls-v">${fmt(x.q * x.h)}</span>${i != null ? `<button type="button" class="ls-x" data-x="${i}" aria-label="Hapus ${esc(x.n)}">×</button>` : ''}</div>`;
+}
+
+// Nama dan harga device: price list, dilengkapi nama dari stok dan penjualan
+async function lostCatalog() {
+  if (LS.cat) return LS.cat;
+  const price = {}, name = {}, out = new Map();
+  const [pl, soh, meta] = await Promise.all([getDoc(doc(db, 'pricelist', 'current')).catch(() => null), getDoc(doc(db, 'soh', 'current')).catch(() => null), getMeta().catch(() => null)]);
+  const items = (pl && pl.exists() && pl.data().items) || {};
+  Object.keys(items).forEach(k => { price[k] = Number(items[k][0]) || 0; });
+  if (meta && meta.activeYm) try { (await loadMonth(meta.activeYm)).forEach(r => { const k = L.plKey(r.k); if (price[k] && r.p) name[k] = String(r.p).trim(); }); } catch (e) {}
+  ((soh && soh.exists() && soh.data().items) || []).forEach(x => { const k = L.plKey(x.article || x.sku), n = String(x.description || x.name || '').trim(); if (price[k] && n) name[k] = n; });
+  const known = {};
+  Object.keys(items).forEach(k => { const n = String(items[k][2] || '').trim(); if (n && name[k]) known[n + '|' + price[k]] = 1; });
+  Object.keys(items).forEach(k => { const pn = String(items[k][2] || '').trim(); if (!name[k] && known[pn + '|' + price[k]]) return; const n = name[k] || pn; if (n && price[k] > 0 && !out.has(n.toUpperCase())) out.set(n.toUpperCase(), { n, h: price[k] }); });
+  LS.cat = [...out.values()].sort((a, b) => a.n.localeCompare(b.n));
+  return LS.cat;
+}
+
+function lostSetup() {
+  const sub = $('sub-laporan'); if (!sub || $('lsTab')) return;
+  const hd = sub.querySelector('.hero-header');
+  const main = document.createElement('div'); main.id = 'repMain';
+  while (hd.nextSibling) main.appendChild(hd.nextSibling);
+  const tab = document.createElement('div'); tab.id = 'lsTab'; tab.className = 'lfl-seg ls-seg';
+  tab.innerHTML = '<button type="button" class="active">Laporan</button><button type="button">Rekap lost</button>';
+  const rek = document.createElement('div'); rek.id = 'lsRekap'; rek.style.display = 'none';
+  rek.innerHTML = `<div class="lfl-seg ls-seg" id="lsMode"><button type="button">Hari</button><button type="button" class="active">Minggu</button><button type="button">Bulan</button></div>
+    <div class="wc-nav ls-nav"><button type="button" id="lsPrev" aria-label="Sebelumnya"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><b id="lsLabel"></b><button type="button" id="lsNext" aria-label="Berikutnya"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div><div id="lsBody"></div>`;
+  sub.append(tab, main, rek);
+  const box = document.createElement('div'); box.className = 'ls-form';
+  box.innerHTML = '<div class="wg-top"><b class="rep-form-title">Lost device</b><span class="wg-lb">kalau ada yang batal beli</span></div><div id="lsMine"></div><button type="button" class="ls-add" id="lsAdd">+ Tambah device</button><div class="ls-tot" id="lsTot"></div>';
+  main.querySelector('.rep-form-meta').after(box);
+
+  const ov = document.createElement('div'); ov.className = 'link-modal-overlay'; ov.id = 'lsModal';
+  ov.innerHTML = `<div class="link-modal-box ls-box" role="dialog" aria-modal="true" aria-label="Tambah lost device"><div class="wg-top"><b class="ls-h">Lost device</b><button type="button" class="ls-x" id="lsClose" aria-label="Tutup">×</button></div>
+    <label for="lsName">Device</label><input type="text" id="lsName" autocomplete="off" maxlength="120" placeholder="Ketik, misal: iphone 17 256"><div class="ls-sg" id="lsSug" hidden></div>
+    <div class="ls-two"><div><label>Jumlah</label><div class="wc-stp"><button type="button" id="lsMin" aria-label="Kurangi">−</button><output id="lsQty">1</output><button type="button" id="lsPlus" aria-label="Tambah">+</button></div></div><div><label for="lsPrice">Harga per unit</label><input type="text" id="lsPrice" inputmode="numeric" autocomplete="off" placeholder="Dari price list"></div></div>
+    <label>Kenapa batal?</label><div class="ls-chs" id="lsWhy"></div><div class="ls-tot"><span>Lost revenue</span><b id="lsSub">0</b></div><button type="button" class="btn-primary" id="lsOk">Tambahkan</button></div>`;
+  document.body.appendChild(ov);
+
+  const price = () => Number($('lsPrice').value.replace(/\D/g, '')) || 0;
+  const paint = () => { $('lsQty').textContent = LS.q; $('lsMin').disabled = LS.q < 2; $('lsPlus').disabled = LS.q > 98; $('lsSub').textContent = fmt(LS.q * price()); $('lsWhy').innerHTML = LOST_R.map((r, i) => `<button type="button" class="${i === LS.r ? 'on' : ''}" data-r="${i}">${r}</button>`).join(''); $('lsOk').disabled = !$('lsName').value.trim() || !price(); };
+  const close = () => ov.classList.remove('open');
+  const suggest = () => {
+    const w = $('lsName').value.toUpperCase().split(/\s+/).filter(Boolean), box2 = $('lsSug');
+    if (!w.length) { box2.hidden = true; return; }
+    if (!LS.cat) { box2.hidden = false; box2.innerHTML = '<div class="wg-none">Memuat daftar barang...</div>'; return; }
+    const m = LS.cat.filter(x => { const n = x.n.toUpperCase().replace(/\bMBA\b/, 'MBA MACBOOK AIR').replace(/\bMBP\b/, 'MBP MACBOOK PRO').replace(/\bMBN\b/, 'MBN MACBOOK NEO'), z = n.replace(/\s+/g, ''); return w.every(k => n.includes(k) || z.includes(k)); }).slice(0, 6);
+    box2.hidden = !m.length; box2.innerHTML = m.map(x => `<button type="button" data-i="${LS.cat.indexOf(x)}"><b>${esc(x.n)}</b><span>${fmt(x.h)}</span></button>`).join('');
+  };
+  wgTap($('lsAdd'), () => {
+    if (isDemo()) { showLinkToast('Mode demo: hanya bisa melihat'); return; }
+    if (LS.mine.length >= 20) { showLinkToast('Maksimal 20 device per laporan'); return; }
+    LS.q = 1; LS.r = 0; $('lsName').value = ''; $('lsPrice').value = ''; $('lsSug').hidden = true; paint(); ov.classList.add('open'); setTimeout(() => $('lsName').focus(), 200);
+    lostCatalog().then(() => { if (document.activeElement === $('lsName')) suggest(); }).catch(e => { $('lsSug').hidden = true; console.warn('Daftar barang gagal dimuat:', e); });
+  });
+  wgTap($('lsClose'), close); wgTap(ov, e => { if (e.target === ov) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  $('lsName').addEventListener('input', () => { suggest(); paint(); });
+  wgTap($('lsSug'), e => { const b = e.target.closest('[data-i]'); if (!b) return; const x = LS.cat[+b.dataset.i]; $('lsName').value = x.n; $('lsPrice').value = fmt(x.h); $('lsSug').hidden = true; paint(); });
+  $('lsPrice').addEventListener('input', () => { const v = Math.min(price(), 999999999); $('lsPrice').value = v ? fmt(v) : ''; paint(); });
+  wgTap($('lsMin'), () => { LS.q--; paint(); }); wgTap($('lsPlus'), () => { LS.q++; paint(); });
+  wgTap($('lsWhy'), e => { const b = e.target.closest('[data-r]'); if (b) { LS.r = +b.dataset.r; paint(); } });
+  wgTap($('lsOk'), () => { LS.mine.push({ n: $('lsName').value.trim(), q: LS.q, h: price(), r: LOST_R[LS.r] }); close(); lostForm(true); });
+  wgTap($('lsMine'), e => { const b = e.target.closest('[data-x]'); if (b) { LS.mine.splice(+b.dataset.x, 1); lostForm(true); } });
+
+  const show = i => { LS.tab = i; [...tab.children].forEach((b, j) => b.classList.toggle('active', i === j)); main.style.display = i ? 'none' : ''; rek.style.display = i ? '' : 'none'; if (i) { LS.sel = -1; lostRekap(); } };
+  [...tab.children].forEach((b, i) => wgTap(b, () => { if (i && !LS.date) LS.date = todayIso(); show(i); }));
+  [...$('lsMode').children].forEach((b, i) => wgTap(b, () => { LS.mode = i; LS.date = todayIso(); LS.sel = -1; LS.all = false; [...$('lsMode').children].forEach((x, j) => x.classList.toggle('active', i === j)); lostRekap(); }));
+  const move = n => { if (LS.mode === 2) { const d = new Date(LS.date.slice(0, 7) + '-01T12:00:00'); d.setMonth(d.getMonth() + n); LS.date = lostIso(d); } else LS.date = lostAdd(LS.date, n * (LS.mode ? 7 : 1)); LS.sel = -1; LS.all = false; lostRekap(); };
+  wgTap($('lsPrev'), () => move(-1)); wgTap($('lsNext'), () => move(1));
+  wgTap($('lsBody'), e => { const b = e.target.closest('[data-b]'); if (b) { LS.sel = LS.sel === +b.dataset.b ? -1 : +b.dataset.b; lostDraw(); return; } if (e.target.closest('#lsAll')) { LS.all = true; lostDraw(); } });
+  const op = window.openStaffSubMenu;
+  window.openStaffSubMenu = function (n) { if (n === 'laporan') show(0); return op.apply(this, arguments); };
+  lostForm();
+}
+function lostForm(dirty) {
+  if (!$('lsMine')) return;
+  $('lsMine').innerHTML = LS.mine.map((x, i) => lostRow(x, x.r, i)).join('');
+  $('lsTot').style.display = LS.mine.length ? '' : 'none';
+  $('lsTot').innerHTML = `<span>Total lost, ${lostUnits(LS.mine)} unit</span><b>${fmt(lostSum(LS.mine))}</b>`;
+  if (dirty) $('repMeta').textContent = 'Belum disimpan';
+}
+
+// ---------- Rekap ----------
+function lostRange() {
+  const d = LS.date, M = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'], N = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'], b = [];
+  if (LS.mode === 0) return { a: d, z: d, label: N[new Date(d + 'T12:00:00').getDay()] + ', ' + shortDate(d) + ' ' + d.slice(0, 4), b };
+  if (LS.mode === 1) { const a = lostAdd(d, -new Date(d + 'T12:00:00').getDay()), z = lostAdd(a, 6); for (let i = 0; i < 7; i++) { const x = lostAdd(a, i); b.push({ t: N[i], a: x, z: x, full: N[i] + ', ' + shortDate(x) }); } return { a, z, label: shortDate(a) + ' – ' + shortDate(z), b }; }
+  const y = +d.slice(0, 4), m = +d.slice(5, 7), end = new Date(y, m, 0).getDate(), p = d.slice(0, 8); let s = 1;
+  while (s <= end) { const e = Math.min(end, s + 6 - new Date(y, m - 1, s).getDay()); b.push({ t: s === e ? '' + s : s + '–' + e, a: p + String(s).padStart(2, '0'), z: p + String(e).padStart(2, '0'), full: (s === e ? s : s + '–' + e) + ' ' + M[m - 1].slice(0, 3) }); s = e + 1; }
+  return { a: p + '01', z: p + end, label: M[m - 1] + ' ' + y, b };
+}
+async function lostRekap() {
+  const R = lostRange(), q = ++LS.seq, today = todayIso(), body = $('lsBody');
+  $('lsLabel').textContent = R.label; $('lsNext').disabled = R.z >= today;
+  const end = window.softLoad(body, ProgressLoader.inline('Menghitung lost'));
+  try {
+    const to = R.z > today ? today : R.z;
+    const [reps, sales] = await Promise.all([fetchReports(R.a, R.z, true), loadRange(R.a, to), ensureNames()]);
+    if (q !== LS.seq) return;
+    const items = [], by = {};
+    reps.forEach(r => lostOf(r).forEach(x => items.push(Object.assign(x, { d: r.date, s: staffLabel(r.name) || '-' }))));
+    sales.forEach(r => { by[r.date] = (by[r.date] || 0) + (Number(r.a) || 0); });
+    LS.data = { R, items, by }; lostDraw();
+  } catch (e) { if (q === LS.seq) body.innerHTML = `<div class="rep-empty">Gagal memuat rekap: ${esc(e.message)}</div>`; }
+  finally { end(); }
+}
+function lostGroup(l, key) {
+  const m = {}; l.forEach(x => { const k = String(x[key]).toUpperCase().replace(/\s+/g, ' '), a = m[k] = m[k] || { n: x[key], q: 0, v: 0 }; a.q += x.q; a.v += x.q * x.h; });
+  return Object.values(m).sort((a, b) => b.v - a.v);
+}
+function lostDraw() {
+  const { R, items, by } = LS.data, sub = R.b[LS.sel], a = sub ? sub.a : R.a, z = sub ? sub.z : R.z, inr = (d, x, y) => d >= x && d <= y;
+  const l = items.filter(x => inr(x.d, a, z)), v = lostSum(l), s = Object.keys(by).reduce((t, d) => t + (inr(d, a, z) ? by[d] : 0), 0);
+  const bv = R.b.map(b => lostSum(items.filter(x => inr(x.d, b.a, b.z)))), mx = Math.max(1, ...bv);
+  const group = (t, g) => { const m = Math.max(1, ...g.map(x => x.v)); return `<div class="wg"><b class="wg-h">${t}</b>${g.slice(0, 6).map(x => `<div class="ls-ct"><div><span>${esc(x.n)} <small>${x.q} unit</small></span><b>${wgShort(x.v)}</b></div><span class="wg-track"><i style="width:${(x.v / m * 100).toFixed(1)}%"></i></span></div>`).join('')}</div>`; };
+  const rows = l.slice().sort((x, y) => x.d < y.d ? 1 : x.d > y.d ? -1 : 0), cut = LS.all ? rows : rows.slice(0, 8);
+  $('lsBody').innerHTML = `<div class="wg"><div class="wg-top"><span class="wg-lb">Total lost revenue${sub ? ' · ' + sub.full : ''}</span>${v && s > 0 ? `<span class="ls-pill">${Math.round(v / s * 100)}% dari sales</span>` : ''}</div><div class="wg-big">${fmt(v)}</div>
+      <div class="ls-cmp"><i style="flex:${v}"></i><span style="flex:${Math.max(1, s)}"></span></div><div class="ls-lg"><span>Lost <b>${wgShort(v)}</b></span><span>Sales <b>${s ? wgShort(s) : 'belum ada data'}</b></span></div>
+      ${R.b.length ? `<div class="ls-bars">${R.b.map((b, i) => `<button type="button" class="${i === LS.sel ? 'on' : ''}" data-b="${i}" aria-label="${b.full}: ${wgShort(bv[i])}"><em>${bv[i] ? Math.round(bv[i] / 1e6) + ' jt' : ''}</em><i style="height:${Math.max(4, bv[i] / mx * 92).toFixed(0)}px"></i>${b.t}</button>`).join('')}</div>` : ''}</div>
+    <div class="wg-grid"><div class="wg wg-sm"><div class="wg-lb">Unit lost</div><div class="wg-n lg">${lostUnits(l)}</div></div><div class="wg wg-sm"><div class="wg-lb">Rata-rata per unit</div><div class="wg-n lg">${l.length ? wgShort(v / lostUnits(l)) : '-'}</div></div></div>
+    ${l.length ? group('Alasan', lostGroup(l, 'r')) + group('Device paling banyak lost', lostGroup(l, 'n')) + (isAdmin() ? group('Per staff', lostGroup(l, 's')) : '') + `<div class="wg"><div class="wg-top"><b class="wg-h">Rincian</b><span class="wg-lb">${l.length} catatan</span></div>${cut.map(x => lostRow(x, [LS.mode ? shortDate(x.d) : '', isAdmin() ? x.s.split(/\s+/).slice(0, 2).join(' ') : '', x.r].filter(Boolean).join(' · '))).join('')}${rows.length > cut.length ? `<button type="button" class="lfl-more" id="lsAll">Lihat semua (${rows.length})</button>` : ''}</div>`
+      : '<div class="wg"><div class="wg-none">Tidak ada lost device yang dicatat di periode ini</div></div>'}`;
+}
+
+// =========================================================
 // TAMPILAN WIDGET (fitur per toko: widget)
 // Semua angka memakai sumber yang sama dengan tampilan lama; di sini hanya cara menampilkannya.
 // =========================================================
@@ -10493,7 +10652,7 @@ function reportCardHtml(r, sales, opts) {
       <div class="rep-card-who">${opts.showDate ? `<span class="rep-date">${esc(shortDate(r.date))}</span>` : ''}<b>${esc(staffLabel(r.name) || '-')}</b></div>
       <div class="rep-card-sales">${sales ? fmt(sales.total) : '<span class="wow-muted">Tidak ada sales</span>'}</div>
     </div>
-    <div class="rep-card-text${r.noIssue ? ' rep-ok' : ''}">${r.noIssue ? '✓ Tidak ada kendala' : esc(r.text || '')}</div>
+    <div class="rep-card-text${r.noIssue ? ' rep-ok' : ''}">${r.noIssue ? '✓ Tidak ada kendala' : esc(r.text || '')}</div>${hasFeature('lostDevice') ? lostChips(r) : ''}
     <div class="rep-card-foot">${r.updatedAt ? 'Diperbarui ' + jamDari(r.updatedAt) : ''}</div>
   </div>`;
 }
@@ -10610,6 +10769,7 @@ function buildReportFeature() {
     <div id="repTeam"></div>`;
   const ref = $('sub-links');
   ref.parentNode.insertBefore(sub, ref);
+  if (hasFeature('lostDevice')) lostSetup();
   $('repText').addEventListener('input', () => { $('repCount').textContent = $('repText').value.length + '/1000'; });
 
   const origOpen = window.openStaffSubMenu, origHub = window.showStaffHubChoice;
@@ -10650,6 +10810,7 @@ async function renderReportPage() {
     const d = snap.exists() ? snap.data() : null;
     $('repText').value = d && !d.noIssue ? (d.text || '') : '';
     if ($('repNoIssueBtn')) { $('repNoIssueBtn').classList.toggle('on', !!(d && d.noIssue)); $('repNoIssueBtn').textContent = d && d.noIssue ? '✓ Sudah lapor: tidak ada kendala' : '✓ Tidak ada kendala hari ini'; }
+    LS.mine = lostOf(d); lostForm();
     $('repCount').textContent = $('repText').value.length + '/1000';
     $('repMeta').textContent = d && d.updatedAt ? 'Tersimpan, diperbarui pukul ' + jamDari(d.updatedAt) : '';
     $('repDelBtn').style.display = d ? '' : 'none';
@@ -10668,11 +10829,12 @@ async function renderReportPage() {
 window.repSave = async function () {
   if (isDemo()) { if (typeof showLinkToast === 'function') showLinkToast('Mode demo: hanya bisa melihat'); return; }
   const text = $('repText').value.trim();
-  if (!text) return setStatus('repStatus', false, 'Tulis kendalanya dulu.');
+  const lost = hasFeature('lostDevice') ? lostOf({ lost: LS.mine }) : [];
+  if (!text && !lost.length) return setStatus('repStatus', false, hasFeature('lostDevice') ? 'Tulis kendalanya atau tambahkan lost device dulu.' : 'Tulis kendalanya dulu.');
   const date = repDate || todayIso();
   const btn = $('repSaveBtn'); btn.disabled = true;
   try {
-    await setDoc(doc(db, 'reports', date + '_' + ME.uid), { date, uid: ME.uid, name: ME.name || ME.username, text: text.slice(0, 1000), noIssue: false, updatedAt: Date.now() });
+    await setDoc(doc(db, 'reports', date + '_' + ME.uid), Object.assign({ date, uid: ME.uid, name: ME.name || ME.username, text: text.slice(0, 1000), noIssue: false, updatedAt: Date.now() }, lost.length ? { lost } : {}));
     clearReportCache();
     setStatus('repStatus', true, 'Laporan tersimpan.');
     refreshReminder();
@@ -12075,6 +12237,7 @@ async function saveNoIssue(date) {
 window.repNoIssue = async function () {
   if (isDemo()) { if (typeof showLinkToast === 'function') showLinkToast('Mode demo: hanya bisa melihat'); return; }
   const date = repDate || todayIso();
+  if (LS.mine.length && !confirm('Lost device yang kamu catat di tanggal ini akan dihapus. Lanjut?')) return;
   const b = $('repNoIssueBtn'); b.disabled = true;
   try { await saveNoIssue(date); setStatus('repStatus', true, 'Tersimpan: tidak ada kendala.'); await renderReportPage(); }
   catch (e) { setStatus('repStatus', false, 'Gagal menyimpan: ' + e.message); }
@@ -12377,7 +12540,7 @@ async function buildDeck(mon) {
 
   // Kendala dikelompokkan per staf
   const byStaff = {};
-  reports.filter(r => !r.noIssue).forEach(r => { const n = staffLabel(r.name) || '-'; (byStaff[n] = byStaff[n] || []).push({ date: r.date, text: String(r.text || '').trim() }); });
+  reports.filter(r => !r.noIssue).forEach(r => { const n = staffLabel(r.name) || '-'; (byStaff[n] = byStaff[n] || []).push({ date: r.date, text: String(r.text || '').trim() || lostText(r) }); });
   const kendala = Object.keys(byStaff).sort((a, b) => a.localeCompare(b)).map(n => ({ name: n, items: byStaff[n].sort((a, b) => a.date < b.date ? -1 : 1) }));
 
   // MTD per staff, urut dari % capai tertinggi (tanpa target di bawah)
