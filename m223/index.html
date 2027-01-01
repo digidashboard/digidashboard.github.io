@@ -2672,6 +2672,8 @@ window.DigimapLogic = (function () {
     .f-widget #lflBody { display:block; } .f-widget #wowBody { display:block; }
     .wg-area { display:block; width:100%; height:auto; margin-top:8px; touch-action:pan-y; cursor:pointer; } .wg-leg { display:flex; flex-wrap:wrap; gap:4px 16px; font-size:12px; color:var(--text-muted); margin:6px 0 4px; } .wg-leg i { display:inline-block; width:14px; height:3px; border-radius:2px; margin-right:6px; vertical-align:3px; } .wg-leg i.dot { background:repeating-linear-gradient(90deg,#9BA6B5 0 3px,transparent 3px 6px); }
     .wg-line { display:flex; justify-content:space-between; gap:10px; font-size:12.5px; color:var(--text-muted); padding-top:7px; } .wg-line b { font-weight:600; color:var(--text-main); font-variant-numeric:tabular-nums; }
+    .wg-tg { display:flex; align-items:center; gap:14px; margin-bottom:4px; } .wg-tg > div { flex:1; min-width:0; } .wg-tg .wg-big { font-size:clamp(20px,6.4vw,26px); } .wg-tg .wg-ring { width:84px; height:84px; } .wg-tg .wg-ring b { font-size:14.5px; }
+    .wg-tgm { border-top:1px solid var(--border); margin-top:12px; padding-top:12px; } .wg-tgm .wg-weeks { height:128px; margin-bottom:0; } .wg-weeks .full i { background:#BFE8CC; } .wg-weeks .full.on i { background:#16A34A; } .wg-weeks .full.on { color:#15803D; }
     #wgLflCap b { color:var(--text-main); }
     .wg-cat { all:unset; box-sizing:border-box; display:block; width:100%; padding:11px 0 9px; border-top:1px solid var(--border); } .wg-top + .wg-cat { border-top:0; padding-top:8px; } button.wg-cat { cursor:pointer; -webkit-tap-highlight-color:transparent; } .wg-cat:last-child { padding-bottom:0; }
     .wg-cat-t, .wg-cat-f { display:flex; justify-content:space-between; align-items:center; gap:10px; } .wg-cat-t { font-size:13.5px; font-weight:600; } .wg-cat-t small { font-size:11.5px; font-weight:400; color:var(--text-muted); margin-left:4px; } .wg-cat-t b { font-weight:600; font-variant-numeric:tabular-nums; } .wg-go { font-style:normal; color:var(--primary); margin-left:5px; }
@@ -8010,6 +8012,7 @@ window.wgLfl = function (h) {
       <div class="wg-leg"><span><i style="background:#2F7DE1"></i>${d.tyYear}</span><span><i class="dot"></i>${d.lyYear}: ${h.rp(d.ly.totalSales)}</span></div>
       <div class="wg-line"><span>Selisih</span><b class="${dif >= 0 ? 'up' : 'dn'}">${dif >= 0 ? '+' : '−'}${h.rp(Math.abs(dif))}</b></div>
       <details class="lfl-details"><summary>Lihat tabel harian</summary><div class="lfl-table-wrap"><table class="lfl-table"><thead><tr><th>Tgl</th><th>${d.tyYear}</th><th>${d.lyYear}</th><th>Growth</th></tr></thead><tbody>${daily.map(x => `<tr><td>${x.day}</td><td>${h.short(x.tySales)}</td><td>${h.short(x.lySales)}</td><td>${h.pctText(x.pct, x.lySales !== 0)}</td></tr>`).join('')}</tbody></table></div></details></div>
+    <div class="wg wg-full" id="wgLflTg">${ProgressLoader.inline('Memuat target')}</div>
     ${kp.map(k => `<div class="wg wg-sm"><div class="wg-top"><span class="wg-lb">${k[0]}</span>${h.badge(h.growth(k[1], k[2]), hasLy && k[2] !== 0)}</div><div class="wg-n lg">${k[3](k[1])}</div><div class="wg-lb">${d.lyYear}: ${k[3](k[2])}</div></div>`).join('')}
     <div class="wg wg-full wg-half"><div class="wg-top"><b class="wg-h">Per Grup</b>${leg}</div>${rowsOf(['Device', 'Accessories', 'VAS'].map(n => ({ n, t: d.ty.groups[n] || 0, l: d.ly.groups[n] || 0 })))}</div>
     <div class="wg wg-full wg-half"><div class="wg-top"><b class="wg-h">Per Kategori</b>${leg}</div>${lobs.length ? rowsOf(lobs) : '<div class="wg-none">Belum ada data</div>'}</div>
@@ -8019,6 +8022,7 @@ window.wgLfl = function (h) {
   </div>`;
   body.style.display = '';
   wgArea($('wgLflCh'), daily, $('wgLflCap'), h, d);
+  wgTarget(d, mon);
   return true;
 };
 // Akumulasi sales: area tahun ini, titik-titik tahun lalu. Geser atau ketuk untuk membaca angkanya.
@@ -8256,6 +8260,34 @@ function wgClosing() {
   wgTap($('closingLobFocusList'), e => { const b = e.target.closest('[data-n]'); if (!b) return; const i = +b.dataset.i, x = getClosingLobFocusList()[i]; if (!x) return; updateClosingLobFocusRow(i, 'target', Math.max(0, x.target + +b.dataset.n)); list(); });
   const op = window.openClosingReportModal;
   window.openClosingReportModal = function () { WC.edit = false; const r = op.apply(this, arguments); $('wcBody').scrollTop = 0; return r; };
+}
+
+// ---------- PENCAPAIAN TARGET PER BULAN (Performa > LFL) ----------
+async function wgTarget(d, mon) {
+  const ym = d.tyYm, q = WG.tgSeq = (WG.tgSeq || 0) + 1, MS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const box = () => q === WG.tgSeq ? $('wgLflTg') : null;
+  try {
+    const meta = await getMeta(), yms = Object.keys(meta.months || {}).sort().reverse().filter(m => m <= todayIso().slice(0, 7)).slice(0, 12);
+    const tg = {}; await Promise.all([...new Set([ym].concat(yms))].map(async m => { tg[m] = await getTargets(m); }));
+    const el = box(); if (!el) return;
+    const t = tg[ym] || {}, T = Number(t.store) || 0, s = d.ty.totalSales, days = new Date(d.tyYear, d.month, 0).getDate();
+    const run = ym === todayIso().slice(0, 7), gone = run ? d.maxTyDay / days * 100 : 0, pc = (a, b) => b > 0 ? a / b * 100 : 0;
+    const p1 = v => (Math.round(v * 10) / 10).toLocaleString('id-ID') + '%', gap = (a, b) => a >= b ? `<b class="up">Lebih ${wgShort(a - b)}</b>` : `Kurang ${wgShort(b - a)}`;
+    let h = '';
+    if (T > 0) {
+      const p = pc(s, T), ok = p >= 100;
+      h = `<div class="wg-tg"><div><span class="wg-lb">Target ${esc(mon)} ${d.tyYear}</span><div class="wg-big">${fmt(T)}</div><span class="wg-lb">${ok ? `<b class="up">Tercapai, lebih ${fmt(s - T)}</b>` : `Kurang ${fmt(T - s)}`}</span></div>${wgRing(p, ok ? '#16A34A' : '#2F7DE1', p1(p))}</div>
+        ${[['Device', 'device', 'Device'], ['Accessories', 'acc', 'Accessories'], ['VAS', 'vas', 'VAS']].filter(x => Number(t[x[1]]) > 0).map(x => { const a = d.ty.groups[x[2]] || 0, b = Number(t[x[1]]); return wgCat({ label: x[0], val: p1(pc(a, b)), w: pc(a, b), mark: gone, foot: wgShort(a) + ' dari ' + wgShort(b), right: gap(a, b) }); }).join('')}
+        ${run && gone ? `<div class="wg-line"><span>garis = timegone</span><span>${p1(gone)}</span></div>` : ''}`;
+    } else h = `<b class="wg-h">Target ${esc(mon)} ${d.tyYear}</b><div class="wg-none">Target bulan ini belum diisi${isAdmin() ? '. Bisa diisi di Saya → Target Bulanan, pilih bulannya.' : ''}</div>`;
+    const list = yms.filter(m => Number((tg[m] || {}).store) > 0).slice(0, 6).reverse().map(m => ({ m, p: pc(m === ym ? s : Number((meta.months[m] || {}).sales) || 0, Number(tg[m].store)) }));
+    if (list.length > 1) {
+      const mx = Math.max(100, ...list.map(x => x.p));
+      h += `<div class="wg-tgm"><b class="wg-h">Capai per bulan</b><div class="wg-weeks" style="grid-template-columns:repeat(${list.length},1fr)">${list.map(x => `<button type="button" class="${x.m === ym ? 'on' : ''}${x.p >= 100 ? ' full' : ''}" data-ym="${x.m}" aria-label="${MS[+x.m.slice(5) - 1]} ${x.m.slice(0, 4)}: ${Math.round(x.p)}%"><em>${Math.round(x.p)}%</em><i style="height:${Math.max(4, Math.max(0, x.p) / mx * 84).toFixed(0)}px"></i><span>${MS[+x.m.slice(5) - 1]}</span></button>`).join('')}</div></div>`;
+    }
+    el.innerHTML = h;
+    el.querySelectorAll('[data-ym]').forEach(b => wgTap(b, () => { if (b.dataset.ym === ym) return; const sel = $('lflMonthSelect'); sel.value = b.dataset.ym; sel.dispatchEvent(new Event('change', { bubbles: true })); }));
+  } catch (e) { const el = box(); if (el) el.innerHTML = '<div class="wg-none">Target gagal dimuat</div>'; console.warn('Target LFL gagal dimuat:', e); }
 }
 
 // =========================================================
