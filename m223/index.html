@@ -10,7 +10,7 @@
 (function () {
   var STORES = {
     m223: {
-      code: 'M223', features: { reportReminder: true, navV2: true, reportNumbering: true, staffCompare: true, hallOfFame: true, rankPhoto: true, bioNames: true, tidy: true, payrollRecover: true, pettyCash: true, widget: true, lostDevice: true }, rankExclude: ['digimapcoid'], name: 'Jember Roxy', full: 'Jember Roxy Square', short: 'Roxy', city: 'Jember',
+      code: 'M223', features: { reportReminder: true, navV2: true, reportNumbering: true, staffCompare: true, hallOfFame: true, rankPhoto: true, bioNames: true, tidy: true, payrollRecover: true, pettyCash: true, widget: true, lostDevice: true, targetPct: true }, rankExclude: ['digimapcoid'], name: 'Jember Roxy', full: 'Jember Roxy Square', short: 'Roxy', city: 'Jember',
       config: {
         apiKey: "AIzaSyCc_fPd_l76hRawwLPMH6tAxf-8H2UeGF0",
         authDomain: "digidashboard-6336a.firebaseapp.com",
@@ -2733,7 +2733,10 @@ window.DigimapLogic = (function () {
       .f-widget .wg-duty .wg-shs { grid-template-columns:repeat(4,minmax(0,1fr)); }
     }
     @media (prefers-reduced-motion:reduce) { .wg-bars i, .wg-ring-f, .wg-track i, .wg-vs i, .wg-weeks i { transition:none; } }
-
+    /* Target per staff pakai persen */
+    .tp-seg { margin:2px 0 10px; } .tp-in { position:relative; } .tp-in.pc input[type="text"] { padding-right:24px !important; } .tp-in.pc::after { content:'%'; position:absolute; right:9px; top:50%; transform:translateY(-50%); font-size:12px; color:var(--text-muted); pointer-events:none; }
+    .tp-sub { display:block; min-height:15px; margin-top:3px; font-size:10.5px; color:var(--text-muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .tp-sum { display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) minmax(0,1fr); gap:4px 6px; border-top:1px solid var(--border); padding:11px 0 4px; font-size:12.5px; } .tp-sum > b { grid-column:1 / -1; font-size:13px; } .tp-sum .ok { color:#15803D; } .tp-sum small { display:block; font-size:10.5px; color:var(--text-muted); font-variant-numeric:tabular-nums; }
     /* ===== Lost device ===== */
     .ls-seg { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; margin-bottom:8px; } .ls-nav { justify-content:space-between; margin-bottom:8px; } .ls-nav b { font-size:14px; font-weight:600; } .ls-nav .ic { width:18px; height:18px; margin:0; } #lsBody { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
     .ls-form { border-top:1px solid var(--border); margin-top:12px; padding-top:12px; } .ls-form .rep-form-title { margin:0; } .ls-form #lsMine { margin-top:8px; }
@@ -8290,6 +8293,60 @@ async function wgTarget(d, mon) {
   } catch (e) { const el = box(); if (el) el.innerHTML = '<div class="wg-none">Target gagal dimuat</div>'; console.warn('Target LFL gagal dimuat:', e); }
 }
 
+// ---------- TARGET PER STAFF PAKAI PERSEN (fitur: targetPct) ----------
+const TP = { mode: 'pct', rows: {}, base: {} };
+const TP_COL = [['total', 'fbTgStore', 'Target Toko'], ['acc', 'fbTgAcc', 'Target Accessories'], ['qoala', 'fbTgQoala', 'Target Qoala']];
+const tpPct = v => v == null ? '' : (Math.round(v * 100) / 100).toLocaleString('id-ID', { maximumFractionDigits: 2 });
+const tpRead = s => { s = String(s).replace(/[^\d.,]/g, '').replace(',', '.'); const n = parseFloat(s); return isNaN(n) ? null : n; };
+function tpRender(keys, names, st, tg) {
+  const body = $('fbTgStaff'), wrap = body.closest('.fb-table-wrap');
+  if (!$('fbTgQoala')) {
+    const g = $('fbTgStore').closest('.fb-grid2'); $('fbTgStore').parentElement.style.gridColumn = '1 / -1';
+    g.insertAdjacentHTML('beforeend', '<div><label>Target Qoala</label><input type="text" inputmode="numeric" id="fbTgQoala"></div>');
+    wrap.insertAdjacentHTML('beforebegin', '<div class="lfl-seg tp-seg"><button type="button" data-m="pct">Persen (%)</button><button type="button" data-m="rp">Rupiah</button></div>');
+    wrap.insertAdjacentHTML('afterend', '<div class="tp-sum" id="tpSum"></div>');
+    wrap.previousElementSibling.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { TP.mode = b.dataset.m; tpDraw(); }));
+    TP_COL.forEach(c => $(c[1]).addEventListener('change', () => tpBase(c[0])));
+    body.addEventListener('input', e => { if (e.target.dataset.c) tpEdit(e.target); });
+  }
+  const sumQ = keys.reduce((a, k) => a + (Number((st[k] || {}).qoala) || 0), 0), q = Number(tg.qoala) || sumQ;
+  $('fbTgQoala').value = q ? fmt(q) : '';
+  TP.keys = keys; TP.names = names; TP.rows = {};
+  TP_COL.forEach(c => { TP.base[c[0]] = num($(c[1]).value); });
+  keys.forEach(k => { const r = TP.rows[k] = {}; TP_COL.forEach(c => { const rp = Number((st[k] || {})[c[0]]) || 0, b = TP.base[c[0]]; r[c[0]] = { rp, pct: rp && b ? rp / b * 100 : null }; }); });
+  tpDraw();
+}
+function tpDraw() {
+  const pc = TP.mode === 'pct';
+  document.querySelectorAll('.tp-seg button').forEach(b => b.classList.toggle('active', b.dataset.m === TP.mode));
+  $('fbTgStaff').innerHTML = TP.keys.map(k => `<tr data-key="${esc(k)}" data-name="${esc(TP.names[k])}"><td>${esc(staffLabel(TP.names[k]))}</td>${TP_COL.map(c => { const x = TP.rows[k][c[0]]; return `<td><div class="tp-in${pc ? ' pc' : ''}"><input type="text" inputmode="${pc ? 'decimal' : 'numeric'}" class="fb-t-${c[0]}" data-c="${c[0]}" aria-label="${c[2]} ${esc(staffLabel(TP.names[k]))}" value="${pc ? tpPct(x.pct) : x.rp ? fmt(x.rp) : ''}"></div><small class="tp-sub"></small></td>`; }).join('')}</tr>`).join('');
+  tpSubs();
+}
+function tpSubs() {
+  document.querySelectorAll('#fbTgStaff input[data-c]').forEach(i => { const x = TP.rows[i.closest('tr').dataset.key][i.dataset.c]; i.closest('td').querySelector('.tp-sub').textContent = TP.mode === 'pct' ? (x.rp ? fmt(x.rp) : '') : x.pct == null ? '' : tpPct(x.pct) + '%'; });
+  $('tpSum').innerHTML = '<b>Jumlah semua staff</b>' + TP_COL.map(c => {
+    const s = TP.keys.reduce((a, k) => a + (TP.rows[k][c[0]].pct || 0), 0), rp = TP.keys.reduce((a, k) => a + TP.rows[k][c[0]].rp, 0), ok = Math.abs(s - 100) < 0.05;
+    return `<div><b class="${ok ? 'ok' : ''}">${tpPct(s) || 0}%</b><small>${fmt(rp)}</small></div>`; }).join('');
+}
+function tpSet(k, c, pct) { const b = TP.base[c]; TP.rows[k][c] = { pct, rp: pct ? Math.round(b * pct / 100) : 0 }; }
+function tpEdit(i) {
+  const tr = i.closest('tr'), k = tr.dataset.key, c = i.dataset.c, old = TP.rows[k][c].pct;
+  if (TP.mode === 'pct') {
+    const v = tpRead(i.value); tpSet(k, c, v);
+    // Accessories dan Qoala ikut persen Total selama belum dibedakan
+    if (c === 'total') ['acc', 'qoala'].forEach(o => { const p = TP.rows[k][o].pct; if (p == null ? !TP.rows[k][o].rp : old != null && Math.abs(p - old) < 0.005) { tpSet(k, o, v); tr.querySelector(`[data-c="${o}"]`).value = tpPct(v); } });
+  } else { const rp = num(i.value), b = TP.base[c]; TP.rows[k][c] = { rp, pct: rp && b ? rp / b * 100 : null }; }
+  tpSubs();
+}
+function tpBase(c) {
+  const b = TP.base[c] = num($(TP_COL.find(x => x[0] === c)[1]).value);
+  TP.keys.forEach(k => { const x = TP.rows[k][c]; if (TP.mode === 'pct' && x.pct != null) x.rp = Math.round(b * x.pct / 100); else x.pct = x.rp && b ? x.rp / b * 100 : null; });
+  tpDraw();
+}
+// Persen sudah diketik tapi target tokonya kosong: jangan sampai tersimpan nol diam-diam
+function tpMissing() { const c = TP_COL.find(c => !TP.base[c[0]] && TP.keys.some(k => TP.rows[k][c[0]].pct)); return c ? c[2] : ''; }
+function tpStaff(out) { TP.keys.forEach(k => { const r = TP.rows[k]; out[k] = { name: TP.names[k], total: r.total.rp, acc: r.acc.rp, qoala: r.qoala.rp }; }); return out; }
+
 // =========================================================
 // FIREBASE: login, database, dan pengganti semua endpoint Apps Script
 // =========================================================
@@ -9099,6 +9156,7 @@ async function loadTargetForm(ym) {
   tgKeep = {};
   Object.keys(st).forEach(k => { if (window.isRankExcluded(st[k].name || k)) tgKeep[k] = st[k]; });
   const keys = Object.keys(names).filter(k => !window.isRankExcluded(names[k])).sort((a, b) => staffLabel(names[a]).localeCompare(staffLabel(names[b])));
+  if (hasFeature('targetPct') && keys.length) return tpRender(keys, names, st, tg);
   $('fbTgStaff').innerHTML = keys.length ? keys.map(k => {
     const t = st[k] || {};
     return `<tr data-key="${esc(k)}" data-name="${esc(names[k])}"><td>${esc(staffLabel(names[k]))}</td>
@@ -9111,12 +9169,13 @@ async function loadTargetForm(ym) {
 async function saveTargetForm() {
   const ym = $('fbTgMonth').value;
   if (!ym) return setStatus('fbTgStatus', false, 'Pilih bulan dulu.');
-  const staff = Object.assign({}, tgKeep);
-  document.querySelectorAll('#fbTgStaff tr[data-key]').forEach(tr => {
+  const staff = Object.assign({}, tgKeep), tp = hasFeature('targetPct') && $('fbTgQoala') && $('fbTgStaff').querySelector('tr[data-key]');
+  if (tp) { const miss = tpMissing(); if (miss) return setStatus('fbTgStatus', false, 'Isi ' + miss + ' dulu supaya persennya bisa dihitung.'); tpStaff(staff); }
+  else document.querySelectorAll('#fbTgStaff tr[data-key]').forEach(tr => {
     staff[tr.dataset.key] = { name: tr.dataset.name, total: num(tr.querySelector('.fb-t-total').value), acc: num(tr.querySelector('.fb-t-acc').value), qoala: num(tr.querySelector('.fb-t-qoala').value) };
   });
   try {
-    await setDoc(doc(db, 'targets', ym), { store: num($('fbTgStore').value), device: num($('fbTgDevice').value), acc: num($('fbTgAcc').value), vas: num($('fbTgVas').value), staff, updatedAt: new Date().toISOString() });
+    await setDoc(doc(db, 'targets', ym), { store: num($('fbTgStore').value), device: num($('fbTgDevice').value), acc: num($('fbTgAcc').value), vas: num($('fbTgVas').value), ...(tp ? { qoala: num($('fbTgQoala').value) } : {}), staff, updatedAt: new Date().toISOString() });
     delete targetCache[ym];
     resetDashboardClientCache();
     setStatus('fbTgStatus', true, 'Target ' + ym + ' tersimpan.');
