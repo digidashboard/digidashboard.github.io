@@ -7,7 +7,7 @@ AKSI=$(echo "${1:-}" | tr 'A-Z' 'a-z'); KODE=$(echo "${2:-}" | tr 'A-Z' 'a-z'); 
 declare -A PROJ=(
   [m223]=digidashboard-6336a
   [m246]=digimap-m246-101610
-  [m229]=digimap-m229-110943
+  [m231]=digimap-m229-110943
   [m250]=digimap-m250-141604
 )
 if [[ "$AKSI" != "bekukan" && "$AKSI" != "aktifkan" ]] || [ -z "${PROJ[$KODE]:-}" ]; then

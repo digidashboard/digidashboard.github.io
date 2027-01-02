@@ -38,10 +38,11 @@
   var STORES = [
     { key: 'm223', code: 'M223', name: 'Jember Roxy Square', city: 'Jember' },
     { key: 'm246', code: 'M246', name: 'Malang Town Square', city: 'Malang' },
-    { key: 'm229', code: 'M229', name: 'Trans Icon Surabaya', city: 'Surabaya' },
+    { key: 'm231', code: 'M231', name: 'Gresik Mall', city: 'Gresik' },
     { key: 'm250', code: 'M250', name: 'Lippo Plaza Batu', city: 'Batu' }
   ];
   var last = ''; try { last = localStorage.getItem('lastStore') || ''; } catch (e) {}
+  if (last === 'm229') last = 'm231';
   document.getElementById('list').innerHTML = STORES.map(function (s) {
     return '<a class="store' + (s.key === last ? ' last' : '') + '" href="./' + s.key + '/" data-k="' + s.key + '">' +
       '<div class="code">' + s.code + '</div><div class="info"><div class="name">' + s.name +
