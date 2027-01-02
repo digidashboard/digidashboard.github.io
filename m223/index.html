@@ -32,8 +32,8 @@
         appId: "1:229446098118:web:8874594c87f0dde6800bc7"
       }
     },
-    m229: {
-      code: 'M229', name: 'Trans Icon Surabaya', full: 'Trans Icon Surabaya', short: 'Trans Icon', city: 'Surabaya',
+    m231: { // dulu M229 Trans Icon Surabaya, database Firebase-nya tetap yang lama
+      code: 'M231', name: 'Gresik Mall', full: 'Gresik Mall', short: 'Gresik', city: 'Gresik',
       config: {
         apiKey: "AIzaSyBuTc7vfjYFIjMbpK9suVzbcxxMZJRT4wE",
         authDomain: "digimap-m229-110943.firebaseapp.com",
@@ -2768,6 +2768,7 @@ window.DigimapLogic = (function () {
     .tt-tb { display:grid; grid-template-columns:1fr auto auto; margin-top:4px; font-size:13.5px; font-variant-numeric:tabular-nums; } .tt-tb > * { padding:10px 0 10px 12px; border-top:1px solid var(--border); text-align:right; } .tt-tb > :nth-child(3n+1) { padding-left:0; text-align:left; color:var(--text-muted); } .tt-tb > :nth-child(-n+3) { border:none; padding-bottom:6px; font-size:12px; color:var(--text-muted); } .tt-tb b { font-weight:600; }
     .tt-it { display:flex; align-items:center; gap:11px; padding:11px 0; border-top:1px solid var(--border); } .wg-h + .tt-it { border-top:none; } .tt-it > div { flex:1; min-width:0; } .tt-it b { display:block; font-size:13px; font-weight:600; overflow-wrap:anywhere; } .tt-it small { display:block; } .tt-it button { all:unset; cursor:pointer; padding:9px 13px; border-radius:11px; background:#FDEEEA; color:#A93A25; font-size:12.5px; font-weight:600; } .tt-warn p { margin:4px 0 6px; font-size:12.5px; color:var(--text-muted); }
     .tt-sel select { -webkit-appearance:none; appearance:none; padding-right:34px !important; background:#F8F9FB url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236B7686' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 11px center !important; }
+    .tt-who { display:inline-block; margin-top:5px; padding:3px 9px; border-radius:999px; background:#E8F1FD; color:#1D5FB8; font-size:11.5px; font-weight:600; } .tt-it .tt-to { display:inline; font-size:inherit; color:var(--text-main); } .wg-h + .tt-2 { margin-top:8px; }
     /* Petty Cash */
     .ks-card h2 { text-align:left; margin-bottom:0 !important; } .ks-card .fb-sub { text-align:left !important; margin:2px 0 12px !important; }
     .ks-sum { background:#EAF2FD; border:1px solid #D6E6FB; border-radius:16px; padding:14px; margin-top:10px; }
@@ -7685,10 +7686,11 @@ window.DigimapLogic = (function () {
 // Barang yang dijual supervisor tapi memakai nama staff di SPW. Tandanya disimpan terpisah di meta/titip-<bulan>,
 // data SPW di koleksi sales tidak pernah diubah. Saat data bulan dibaca, baris yang ditandai dipindah ke nama TT_NAME,
 // yang tidak ikut klasemen tapi tetap masuk total toko. Insentif selalu memakai nama asli (ttRaw).
+// Tanda yang punya isian 'to' (mis. dari Digimap.co.id) dipindah ke nama staff itu, bukan ke TT_NAME.
 // =========================================================
 const TT_NAME = 'TITIPAN SPV';
-const TT = { tab: 0, ym: '', day: '', staff: '', docs: {}, pend: {}, view: [], req: 0, busy: false, ok: false };
-const TT_MENU = { key: 'titip', label: 'Titipan', title: 'Penjualan Titipan', desc: 'Pisahkan penjualanmu dari nama staff', color: 'blue',
+const TT = { owner: '', tab: 0, ym: '', day: '', staff: '', docs: {}, pend: {}, view: [], req: 0, busy: false, ok: false };
+const TT_MENU = { key: 'titip', label: 'Titipan', title: 'Penjualan Titipan', desc: 'Titipan di staff dan Digimap.co.id', color: 'blue',
   icon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/></svg>' };
 const ttDn = (d, n) => d + '|' + L.staffKey(n);
 const ttKey = (d, n, i, k, a) => [ttDn(d, n), i || '', k || '', Math.round(Number(a) || 0)].join('|');
@@ -7700,20 +7702,20 @@ const ttRaw = rows => rows.map(r => { if (!r.on) return r; const x = Object.assi
 
 function ttMark(rows, items) {
   if (!items || !items.length) return rows;
-  const want = {}, all = {}, mine = {}, seenR = {};
-  items.forEach(x => { want[ttItemKey(x)] = Number(x.q) || 0; });
+  const want = {}, to = {}, all = {}, mine = {}, own = {}, seenR = {};
+  items.forEach(x => { const k = ttItemKey(x); want[k] = Number(x.q) || 0; to[k] = x.to || TT_NAME; });
   rows.forEach(r => { if (!r.rt) { const v = ttInv(ttRowKey(r)); all[v] = (all[v] || 0) + 1; } });
-  const move = r => Object.assign({}, r, { n: TT_NAME, on: r.n });
+  const move = (r, n) => Object.assign({}, r, { n, on: r.n });
   const out = rows.map(r => {
     if (r.rt) return r;
     const k = ttRowKey(r); if (!(want[k] > 0)) return r;
-    want[k]--; const v = ttInv(k); mine[v] = (mine[v] || 0) + 1; return move(r);
+    want[k]--; const v = ttInv(k); mine[v] = (mine[v] || 0) + 1; own[v] = to[k]; return move(r, to[k]);
   });
   // Retur mengikuti pemilik barangnya. Kalau sebagian saja yang dititipkan, retur dianggap dari bagian staff dulu.
   return out.map(r => {
     if (!r.rt) return r;
     const v = ttInv(ttRowKey(r)); if (!mine[v]) return r;
-    seenR[v] = (seenR[v] || 0) + 1; return seenR[v] > all[v] - mine[v] ? move(r) : r;
+    seenR[v] = (seenR[v] || 0) + 1; return seenR[v] > all[v] - mine[v] ? move(r, own[v]) : r;
   });
 }
 async function ttApply(ym, rows) {
@@ -7738,6 +7740,7 @@ function buildTitipPage(wrap) {
   const body = sub.querySelector('#ttBody');
   body.addEventListener('change', e => {
     if (e.target.id === 'ttStaff') { TT.staff = e.target.value; try { localStorage.setItem('ttStaff', TT.staff); } catch (x) {} loadTitip(); }
+    if (e.target.id === 'ttOwner') { TT.owner = e.target.value; try { localStorage.setItem('ttOwner', TT.owner); } catch (x) {} ttDraw(); }
     if (e.target.id === 'ttDate' && /^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { TT.day = e.target.value; TT.ym = TT.day.slice(0, 7); loadTitip(); }
   });
   body.addEventListener('click', e => {
@@ -7747,9 +7750,9 @@ function buildTitipPage(wrap) {
     if (d.a === 'retry') return loadTitip();
     if (d.a === 'save') return ttSave();
     if (d.del) return ttDrop(d.del);
-    const P = ttPend();
-    if (d.nota) { const g = TT.view[Number(d.nota)], all = g.items.every(x => (P[x.key] || 0) === x.t); g.items.forEach(x => { P[x.key] = all ? 0 : x.t; }); }
-    else if (d.key !== undefined) { const x = ttItem(d.key); P[x.key] = P[x.key] ? 0 : x.t; }
+    const P = ttPend(), O = ttOwn(), give = x => { if (P[x.key]) O[x.key] = ttWeb(TT.staff) ? TT.owner : ''; else delete O[x.key]; };
+    if (d.nota) { const g = TT.view[Number(d.nota)], all = g.items.every(x => (P[x.key] || 0) === x.t); g.items.forEach(x => { const had = P[x.key]; P[x.key] = all ? 0 : x.t; if (all || !had) give(x); }); }
+    else if (d.key !== undefined) { const x = ttItem(d.key); P[x.key] = P[x.key] ? 0 : x.t; give(x); }
     else if (d.q !== undefined) { const x = ttItem(d.q); P[x.key] = Math.min(x.t, Math.max(1, (P[x.key] || 0) + Number(d.v))); }
     else return;
     TT.ok = false; ttDraw();
@@ -7758,9 +7761,15 @@ function buildTitipPage(wrap) {
 const ttItem = s => { const [g, i] = s.split('.').map(Number); return TT.view[g].items[i]; };
 // Tanda yang tersimpan untuk satu staff di satu tanggal
 function ttSaved(dn) { const o = {}; (TT.docs[dn.slice(0, 7)] || []).forEach(x => { if (ttDn(x.d, x.n) === dn && x.q > 0) o[ttItemKey(x)] = x.q; }); return o; }
-function ttPend() { const dn = ttDn(TT.day, TT.staff); return (TT.pend[dn] = TT.pend[dn] || { map: ttSaved(dn), info: {} }).map; }
-const ttSig = o => JSON.stringify(Object.entries(o).filter(x => x[1] > 0).sort());
-const ttDirty = () => Object.keys(TT.pend).filter(dn => ttSig(TT.pend[dn].map) !== ttSig(ttSaved(dn)));
+function ttSavedOwn(dn) { const o = {}; (TT.docs[dn.slice(0, 7)] || []).forEach(x => { if (ttDn(x.d, x.n) === dn && x.q > 0) o[ttItemKey(x)] = x.to || ''; }); return o; }
+function ttEdit() { const dn = ttDn(TT.day, TT.staff); return TT.pend[dn] = TT.pend[dn] || { map: ttSaved(dn), own: ttSavedOwn(dn), info: {} }; }
+const ttPend = () => ttEdit().map, ttOwn = () => ttEdit().own;
+// Nama yang bukan orang di SPW (Digimap.co.id): penjualannya bisa diberikan ke staff mana pun
+const ttWeb = n => window.isRankExcluded(n) && n !== TT_NAME;
+const ttLabel = n => ttWeb(n) ? 'Digimap.co.id' : staffShort(n);
+const ttWho = n => n && n !== TT_NAME ? staffShort(n) : 'Aku';
+const ttSig = (o, w) => JSON.stringify(Object.entries(o).filter(x => x[1] > 0).map(x => [x[0], x[1], w[x[0]] || '']).sort());
+const ttDirty = () => Object.keys(TT.pend).filter(dn => ttSig(TT.pend[dn].map, TT.pend[dn].own) !== ttSig(ttSaved(dn), ttSavedOwn(dn)));
 const ttDayLabel = iso => ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'][new Date(iso + 'T00:00:00').getDay()] + ', ' + shortDate(iso) + ' ' + iso.slice(0, 4);
 const ttHas = (rows, name) => [...new Set(rows.filter(r => !r.rt && r.a >= 0 && L.staffKey(r.n) === L.staffKey(name)).map(r => r.date))].sort();
 
@@ -7774,14 +7783,24 @@ async function loadTitip() {
     const [rows, tg] = await Promise.all([loadMonth(TT.ym), getTargets(TT.ym), ensureNames()]);
     if (req !== TT.req) return;
     TT.rows = rows; TT.raw = ttRaw(rows); TT.tg = tg; TT.months = Object.keys(meta.months || {}).sort();
-    const names = {}; TT.raw.forEach(r => { const k = L.staffKey(r.n); if (k && !window.isRankExcluded(r.n)) names[k] = String(r.n).trim(); });
+    const names = {}, webs = {}; TT.raw.forEach(r => { const k = L.staffKey(r.n); if (k) (ttWeb(r.n) ? webs : names)[k] = String(r.n).trim(); });
+    // Awal bulan belum semua staff punya penjualan: lengkapi dari bulan sebelumnya supaya tetap bisa dipilih
+    const prev = TT.months.filter(m => m < TT.ym).pop();
+    const own = Object.assign({}, names);
+    if (prev) ttRaw(await loadMonth(prev)).forEach(r => { const k = L.staffKey(r.n); if (k && !own[k] && !window.isRankExcluded(r.n)) own[k] = String(r.n).trim(); });
+    if (req !== TT.req) return;
+    const byLabel = (a, b) => staffLabel(a).localeCompare(staffLabel(b));
+    TT.owners = Object.values(own).sort(byLabel); TT.webs = Object.values(webs);
     if (!TT.staff) {
       let s = ''; try { s = localStorage.getItem('ttStaff') || ''; } catch (x) {}
       const last = (TT.docs[TT.ym] || []).slice(-1)[0];
       TT.staff = s || (last && last.n) || Object.values(names).sort((a, b) => staffLabel(a).localeCompare(staffLabel(b)))[0] || '';
     }
-    if (TT.staff && !names[L.staffKey(TT.staff)]) names[L.staffKey(TT.staff)] = TT.staff;
-    TT.names = Object.values(names).sort((a, b) => staffLabel(a).localeCompare(staffLabel(b)));
+    if (TT.staff && ttWeb(TT.staff)) { if (!webs[L.staffKey(TT.staff)]) TT.webs.push(TT.staff); }
+    else if (TT.staff && !names[L.staffKey(TT.staff)]) names[L.staffKey(TT.staff)] = TT.staff;
+    TT.names = Object.values(names).sort(byLabel);
+    if (!TT.owner) { try { TT.owner = localStorage.getItem('ttOwner') || ''; } catch (x) {} }
+    if (TT.owner !== TT_NAME && TT.owners.indexOf(TT.owner) === -1) TT.owner = TT.owners[0] || TT_NAME;
     if (!TT.day) TT.day = ttHas(TT.raw, TT.staff).pop() || meta.lastDate || todayIso();
     ttDraw();
   } catch (e) {
@@ -7822,23 +7841,24 @@ function ttGroups() {
 }
 const ttCk = s => `<span class="tt-ck">${s === 2 ? '✓' : s === 1 ? '–' : ''}</span>`;
 function ttTandai() {
-  const P = ttPend(), V = TT.view = ttGroups(), info = TT.pend[ttDn(TT.day, TT.staff)].info;
+  const P = ttPend(), O = ttOwn(), web = ttWeb(TT.staff), V = TT.view = ttGroups(), info = TT.pend[ttDn(TT.day, TT.staff)].info;
   V.forEach(g => g.items.forEach(x => { info[x.key] = { d: TT.day, n: TT.staff, i: g.i, k: x.k, a: x.a, p: x.p }; }));
   const tot = V.reduce((a, g) => a + g.items.reduce((b, x) => b + x.a * x.t, 0), 0), mine = V.reduce((a, g) => a + g.items.reduce((b, x) => b + x.a * (P[x.key] || 0), 0), 0);
-  const nick = esc(staffShort(TT.staff)), ch = ttDirty().length > 0, pc = tot ? mine / tot * 100 : 0;
+  const nick = esc(ttLabel(TT.staff)), own = x => web && P[x.key] ? `<span class="tt-who">${esc(ttWho(O[x.key]))}</span>` : '', ch = ttDirty().length > 0, pc = tot ? mine / tot * 100 : 0;
   const item = (g, gi) => g.items.map((x, j) => {
     const q = P[x.key] || 0, id = gi + '.' + j;
-    return `<button type="button" class="tt-row${q ? ' on' : ''}" data-key="${id}" aria-pressed="${!!q}">${ttCk(q ? 2 : 0)}<span class="tt-t"><b>${esc(x.p)}</b>${x.t > 1 || x.ret ? `<small>${x.t > 1 ? `${x.t} unit × ${fmt(x.a)}` : ''}${x.ret ? `${x.t > 1 ? ' · ' : ''}<em>${x.ret} diretur</em>` : ''}</small>` : ''}</span><span class="tt-n">${fmt(x.a * (q || x.t))}</span></button>
-      ${q && x.t > 1 ? `<div class="tt-un"><span>Punyaku</span><div><button type="button" data-q="${id}" data-v="-1" aria-label="Kurangi" ${q < 2 ? 'disabled' : ''}>−</button><output>${q} dari ${x.t}</output><button type="button" data-q="${id}" data-v="1" aria-label="Tambah" ${q >= x.t ? 'disabled' : ''}>+</button></div></div>` : ''}`;
+    return `<button type="button" class="tt-row${q ? ' on' : ''}" data-key="${id}" aria-pressed="${!!q}">${ttCk(q ? 2 : 0)}<span class="tt-t"><b>${esc(x.p)}</b>${x.t > 1 || x.ret ? `<small>${x.t > 1 ? `${x.t} unit × ${fmt(x.a)}` : ''}${x.ret ? `${x.t > 1 ? ' · ' : ''}<em>${x.ret} diretur</em>` : ''}</small>` : ''}${own(x)}</span><span class="tt-n">${fmt(x.a * (q || x.t))}</span></button>
+      ${q && x.t > 1 ? `<div class="tt-un"><span>${web ? 'Jumlahnya' : 'Punyaku'}</span><div><button type="button" data-q="${id}" data-v="-1" aria-label="Kurangi" ${q < 2 ? 'disabled' : ''}>−</button><output>${q} dari ${x.t}</output><button type="button" data-q="${id}" data-v="1" aria-label="Tambah" ${q >= x.t ? 'disabled' : ''}>+</button></div></div>` : ''}`;
   }).join('');
   const nota = (g, gi) => {
     const any = g.items.some(x => P[x.key]), all = g.items.every(x => P[x.key] === x.t), n = g.items.reduce((a, x) => a + x.t, 0), solo = n === 1;
-    return `<div class="wg tt-nota"><button type="button" class="tt-row top${all ? ' on' : any ? ' half' : ''}" data-nota="${gi}" aria-pressed="${all}">${ttCk(all ? 2 : any ? 1 : 0)}<span class="tt-t"><b>${solo ? esc(g.items[0].p) : esc(g.i || 'Tanpa nomor nota')}</b><small>${solo ? esc(g.i || 'Tanpa nomor nota') + (g.items[0].ret ? ' · <em>diretur</em>' : '') : n + ' barang'}</small></span><span class="tt-n">${fmt(g.items.reduce((a, x) => a + x.a * x.t, 0))}</span></button>${solo ? '' : item(g, gi)}</div>`;
+    return `<div class="wg tt-nota"><button type="button" class="tt-row top${all ? ' on' : any ? ' half' : ''}" data-nota="${gi}" aria-pressed="${all}">${ttCk(all ? 2 : any ? 1 : 0)}<span class="tt-t"><b>${solo ? esc(g.items[0].p) : esc(g.i || 'Tanpa nomor nota')}</b><small>${solo ? esc(g.i || 'Tanpa nomor nota') + (g.items[0].ret ? ' · <em>diretur</em>' : '') : n + ' barang'}</small>${solo ? own(g.items[0]) : ''}</span><span class="tt-n">${fmt(g.items.reduce((a, x) => a + x.a * x.t, 0))}</span></button>${solo ? '' : item(g, gi)}</div>`;
   };
-  return `<div class="wg tt-sel"><label for="ttStaff">Dititipkan ke</label><select id="ttStaff">${TT.names.map(n => `<option value="${esc(n)}"${L.staffKey(n) === L.staffKey(TT.staff) ? ' selected' : ''}>${esc(staffShort(n))}</option>`).join('')}</select></div>
+  return `<div class="wg tt-sel"><label for="ttStaff">Nama di SPW</label><select id="ttStaff">${TT.names.concat(TT.webs).map(n => `<option value="${esc(n)}"${L.staffKey(n) === L.staffKey(TT.staff) ? ' selected' : ''}>${esc(ttLabel(n))}</option>`).join('')}</select></div>
+    ${web ? `<div class="wg tt-sel"><label for="ttOwner">Milik siapa</label><select id="ttOwner">${TT.owners.concat(TT_NAME).map(n => `<option value="${esc(n)}"${n === TT.owner ? ' selected' : ''}>${esc(n === TT_NAME ? 'Aku' : staffShort(n))}</option>`).join('')}</select></div>` : ''}
     ${ttNav(`<label class="tt-date"><b>${ttDayLabel(TT.day)}</b><input type="date" id="ttDate" value="${TT.day}" max="${todayIso()}" aria-label="Pilih tanggal"></label>`, TT.edge !== -1, TT.edge !== 1, 'Tanggal')}
-    ${V.length ? `<div class="wg"><div class="tt-sp"><i class="a" style="width:${100 - pc}%"></i><i class="m" style="width:${pc}%"></i></div><div class="tt-2"><div><small><i class="a"></i>${nick}</small><b>${fmt(tot - mine)}</b></div><div><small><i class="m"></i>Punyaku</small><b class="me">${fmt(mine)}</b></div></div></div>
-    <div class="tt-h">Centang yang punyamu</div>${V.map(nota).join('')}` : `<div class="wg"><div class="wg-none">Tidak ada penjualan ${nick} di tanggal ini</div></div>`}
+    ${V.length ? `<div class="wg"><div class="tt-sp"><i class="a" style="width:${100 - pc}%"></i><i class="m" style="width:${pc}%"></i></div><div class="tt-2"><div><small><i class="a"></i>${nick}</small><b>${fmt(tot - mine)}</b></div><div><small><i class="m"></i>${web ? 'Sudah diberikan' : 'Punyaku'}</small><b class="me">${fmt(mine)}</b></div></div></div>
+    <div class="tt-h">${web ? 'Centang yang punya ' + esc(TT.owner === TT_NAME ? 'kamu' : staffShort(TT.owner)) : 'Centang yang punyamu'}</div>${V.map(nota).join('')}` : `<div class="wg"><div class="wg-none">Tidak ada penjualan ${nick} di tanggal ini</div></div>`}
     ${ch || TT.ok || TT.err ? `<div class="tt-bar">${TT.err ? `<p>${esc(TT.err)}</p>` : ''}<button type="button" class="btn-primary${TT.ok ? ' ok' : ''}" data-a="save" ${TT.ok ? 'disabled' : ''}>${TT.ok ? 'Tersimpan' : 'Simpan'}</button></div>` : ''}`;
 }
 
@@ -7864,7 +7884,7 @@ async function ttSave() {
       const dns = dirty.filter(x => x.slice(0, 7) === ym);
       await ttWrite(ym, old => {
         const keep = old.filter(x => dns.indexOf(ttDn(x.d, x.n)) === -1);
-        dns.forEach(dn => { const p = TT.pend[dn]; Object.keys(p.map).forEach(k => { const q = p.map[k], i = p.info[k] || old.find(x => ttItemKey(x) === k); if (q > 0 && i) keep.push({ d: i.d, n: i.n, i: i.i, k: i.k, a: i.a, p: i.p, q }); }); });
+        dns.forEach(dn => { const p = TT.pend[dn]; Object.keys(p.map).forEach(k => { const q = p.map[k], i = p.info[k] || old.find(x => ttItemKey(x) === k); if (q > 0 && i) keep.push(Object.assign({ d: i.d, n: i.n, i: i.i, k: i.k, a: i.a, p: i.p, q }, p.own[k] && p.own[k] !== TT_NAME ? { to: p.own[k] } : {})); }); });
         return keep;
       });
       dns.forEach(dn => delete TT.pend[dn]);
@@ -7882,23 +7902,25 @@ async function ttDrop(key) {
 }
 
 function ttRekap() {
-  const ym = TT.ym, mineRows = TT.rows.filter(r => r.on), k = L.computeWeekKpi(mineRows, ym + '-01', ym + '-31');
+  const ym = TT.ym, mineRows = TT.rows.filter(r => r.on), k = L.computeWeekKpi(mineRows.filter(r => r.n === TT_NAME), ym + '-01', ym + '-31');
   const sum = rows => { const o = {}; rows.forEach(r => { if (window.isRankExcluded(r.n)) return; const n = L.staffKey(r.n); o[n] = (o[n] || 0) + (Number(r.a) || 0); }); return o; };
   const A = sum(TT.raw), B = sum(TT.rows), rank = (o, n) => 1 + Object.keys(o).filter(x => o[x] > (o[n] || 0)).length;
-  const who = {}; mineRows.forEach(r => { who[L.staffKey(r.on)] = r.on; });
+  const who = {}; mineRows.forEach(r => { [r.on, r.n].forEach(n => { if (!window.isRankExcluded(n)) who[L.staffKey(n)] = n; }); });
+  const total = (rows, f) => rows.reduce((a, r) => a + (f(r) ? Number(r.a) || 0 : 0), 0), webAll = total(TT.raw, r => ttWeb(r.n)), webGiven = total(mineRows, r => ttWeb(r.on));
   const pct = (v, t) => t > 0 ? (v / t * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%' : '-';
   const table = n => { const a = A[n] || 0, b = B[n] || 0, t = Number((((TT.tg || {}).staff || {})[n] || {}).total) || 0;
-    return `<div class="wg"><b class="wg-h">Angka ${esc(staffShort(who[n]))}</b><div class="tt-tb"><span></span><span>Di SPW</span><span>Setelah dipisah</span><span>Sales</span><span>${fmt(a)}</span><b>${fmt(b)}</b><span>Capai target</span><span>${pct(a, t)}</span><b>${pct(b, t)}</b><span>Klasemen</span><span>#${rank(A, n)}</span><b>#${rank(B, n)}</b><span>Insentif</span><span>Tetap</span><b>Tetap</b></div></div>`; };
-  const g = {}; mineRows.forEach(r => { const key = ttInv(ttRowKey(Object.assign({}, r, { n: r.on }))), x = g[key] = g[key] || { d: r.date, i: r.i, p: r.p, n: r.on, q: 0, ret: 0, a: 0 }; if (r.rt) x.ret++; else { x.q++; x.p = r.p; } x.a += Number(r.a) || 0; });
-  const list = Object.values(g).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : b.a - a.a), many = Object.keys(who).length > 1;
+    return `<div class="wg"><b class="wg-h">Angka ${esc(staffShort(who[n]))}</b><div class="tt-tb"><span></span><span>Di SPW</span><span>Di dashboard</span><span>Sales</span><span>${fmt(a)}</span><b>${fmt(b)}</b><span>Capai target</span><span>${pct(a, t)}</span><b>${pct(b, t)}</b><span>Klasemen</span><span>#${rank(A, n)}</span><b>#${rank(B, n)}</b><span>Insentif</span><span>Tetap</span><b>Tetap</b></div></div>`; };
+  const g = {}; mineRows.forEach(r => { const key = ttInv(ttRowKey(Object.assign({}, r, { n: r.on }))), x = g[key] = g[key] || { d: r.date, i: r.i, p: r.p, n: r.on, to: r.n, q: 0, ret: 0, a: 0 }; if (r.rt) x.ret++; else { x.q++; x.p = r.p; } x.a += Number(r.a) || 0; });
+  const list = Object.values(g).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : b.a - a.a);
   const have = {}; TT.raw.forEach(r => { if (!r.rt) { const x = ttRowKey(r); have[x] = (have[x] || 0) + 1; } });
   const lost = (TT.docs[ym] || []).filter(x => (have[ttItemKey(x)] || 0) < x.q), i = TT.months.indexOf(ym);
   return `${ttNav(`<b>${kasMonth(ym)}</b>`, TT.months.some(m => m < ym), TT.months.some(m => m > ym), 'Bulan')}
     <div class="wg"><span class="wg-lb">Penjualanku ${kasMonth(ym)}</span><div class="wg-big">${fmt(k.sales)}</div></div>
     <div class="wg-grid"><div class="wg wg-sm"><span class="wg-lb">Transaksi</span><div class="wg-n lg">${fmt(k.trx)}</div></div><div class="wg wg-sm"><span class="wg-lb">Unit</span><div class="wg-n lg">${fmt(k.items)}</div></div></div>
+    ${webAll ? `<div class="wg"><b class="wg-h">Digimap.co.id</b><div class="tt-2"><div><small>Sudah diberikan</small><b class="me">${fmt(webGiven)}</b></div><div><small>Belum diberikan</small><b>${fmt(webAll - webGiven)}</b></div></div></div>` : ''}
     ${lost.length ? `<div class="wg tt-warn"><b class="wg-h">Perlu dicek</b><p>Barang ini tidak ada lagi di SPW terbaru, jadi tidak ikut dihitung.</p>${lost.map(x => `<div class="tt-it"><div><b>${esc(x.p)}</b><small>${shortDate(x.d)} · ${esc(x.i)} · ${fmt(x.a)}</small></div><button type="button" data-del="${esc(ttItemKey(x))}">Hapus</button></div>`).join('')}</div>` : ''}
     ${Object.keys(who).sort((a, b) => (A[b] || 0) - (A[a] || 0)).map(table).join('')}
-    <div class="wg"><b class="wg-h">Yang sudah ditandai</b>${list.length ? list.map(x => `<div class="tt-it"><div><b>${esc(x.p)}</b><small>${ttDayLabel(x.d).slice(0, -5)} · ${esc(x.i || 'tanpa nota')}${x.q > 1 ? ' · ' + x.q + ' unit' : ''}${many ? ' · ' + esc(staffShort(x.n)) : ''}${x.ret ? ' · <em>' + (x.q > 1 ? x.ret + ' ' : '') + 'diretur</em>' : ''}</small></div><span class="tt-n">${fmt(x.a)}</span></div>`).join('') : '<div class="wg-none">Belum ada yang ditandai</div>'}</div>`;
+    <div class="wg"><b class="wg-h">Yang sudah ditandai</b>${list.length ? list.map(x => `<div class="tt-it"><div><b>${esc(x.p)}</b><small>${ttDayLabel(x.d).slice(0, -5)} · ${esc(x.i || 'tanpa nota')}${x.q > 1 ? ' · ' + x.q + ' unit' : ''}${x.ret ? ' · <em>' + (x.q > 1 ? x.ret + ' ' : '') + 'diretur</em>' : ''}</small><small>${esc(ttLabel(x.n))} → <b class="tt-to">${esc(ttWho(x.to))}</b></small></div><span class="tt-n">${fmt(x.a)}</span></div>`).join('') : '<div class="wg-none">Belum ada yang ditandai</div>'}</div>`;
 }
 
 // =========================================================
